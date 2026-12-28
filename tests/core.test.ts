@@ -193,6 +193,17 @@ describe("client review and brief", () => {
     expect(part(done, "Changes to approve")).toBeUndefined();
     expect(sections(done)[0].facts).toContainEqual({ name: "Budget", text: "₹25,000" });
   });
+  it("treats a correction that starts with No as something the client wants", () => {
+    const says = (text: string, question = "") => {
+      const item = { id: "x", topic: "features" as const, from: "freelancer" as const, question, text: question ? "" : "Orders on WhatsApp", hours: "", verdict: "different" as const, thread: [{ by: "client" as const, text }], drafts: { client: "", freelancer: "" }, settled: 1 };
+      const list = sections(makeBrief(buildBrief([item], {}, []), [], PLAIN, "", null));
+      return list.find((s) => s.rows.some((r) => r.id === "x"))!;
+    };
+    for (const text of ["No, a cart and payment on the website", "No, a cart, not WhatsApp"]) expect(says(text).title).toBe("Deliverables checklist");
+    expect(says("No, a cart and payment on the website").rows[0].text).toBe("a cart and payment on the website");
+    for (const text of ["No, that is not needed", "No, thanks", "No orders at all"]) expect(says(text).title).toBe("Not included");
+    expect(says("No, maybe next year", "Do you need a blog?").title).not.toBe("Deliverables checklist");
+  });
   it("keeps the AI's wording only when no number or no was changed", () => {
     const l = (id: string, text: string, quote?: string) => ({ id, topic: "features" as const, text, label: "answered" as const, quote });
     const lines = [l("a", "we need 5 pages"), l("b", "no blog pls"), l("c", "Which 2 dates? 20 feb", "20 feb"), l("d", "orders on whatsapp")];

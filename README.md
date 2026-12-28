@@ -1,73 +1,234 @@
+<div align="center">
+
+<img src="docs/img/logo.png" alt="BriefReady logo" width="110">
+
 # BriefReady
 
-BriefReady turns a client's message into a clear project brief. It shows what is confirmed, unclear and missing, with the client's own words as proof. **Guess Check** then compares what the freelancer understood with what the client actually wants, before any work starts.
+**Find the wrong guess before it becomes the wrong project.**
 
-Built by **Aariyan Kumar** (team Black Order) for HackTheFuture, BuildX.
+BriefReady turns a client's message into a project brief that both sides have checked. The freelancer writes down what they understood, the client corrects it, and only then does the work start.
 
-## Run it on your computer
+![Next.js](https://img.shields.io/badge/Next.js-16-121211)
+![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6)
+![Tests](https://img.shields.io/badge/tests-32%20passing-3f7d4e)
+![AI](https://img.shields.io/badge/AI-Gemini%20free%20tier-6a4be0)
 
-You need [Node.js](https://nodejs.org) 20.9 or newer.
+**[The problem](#the-problem)** ·
+**[How it works](#how-it-works)** ·
+**[How it is different](#how-it-is-different)** ·
+**[Run it](#run-it-in-2-minutes)** ·
+**[Limits](#honest-limits)** ·
+**[Docs](docs/)**
 
-1. Install the packages: `npm install`
-2. Copy `.env.example` to a new file named `.env.local`
-3. Paste your Gemini key after `GEMINI_API_KEY=` and save
-4. Start the site: `npm run dev`
-5. Open http://localhost:3000
+*HackTheFuture, BuildX · Team Black Order · Aariyan Kumar*
 
-The site also works without a key. It then uses the basic check, which has no AI.
+<img src="docs/img/2-guess-check.jpg" alt="Guess Check: the freelancer got 7 of 8 points right, and one wrong guess about food ordering would add 5 hours" width="880">
 
-**To avoid any charge,** create the key in a Google project with no billing account.
+</div>
 
-## Where to find things
+## The problem
 
-| I want to change... | Open |
+A client writes: *"I want a modern website for my restaurant. Customers should be able to order food."*
+
+The freelancer thinks of a WhatsApp button. The client means a cart with online payment. Nobody notices until the website is built.
+
+This is a common and costly problem:
+
+| What the research found | Who was asked |
 |---|---|
-| The API key | `.env.local` (private, never uploaded) |
-| Colours, fonts and layout | `src/app/globals.css` |
-| The sidebar, search and Client or Freelancer switch | `src/app/page.tsx` |
-| The dashboard | `src/components/Dashboard.tsx` |
-| Each stage of the chat | `src/components/`, one file per stage |
-| The instructions given to the AI | `src/app/api/review/route.ts` |
-| The rules that check quotes | `src/lib/quotes.ts` and `src/lib/review.ts` |
-| The questions and topics | `src/lib/types.ts` |
-| The free AI models | `src/lib/gemini.ts` |
-| Tests | `tests/` |
-| Plans and design | `docs/` |
+| **48%** named incomplete or hidden requirements as a main problem, and **41%** named poor communication with the customer [[1]](#sources) | 228 companies in 10 countries |
+| **80%** of marketers think they write good briefs. Only **10%** of creative agencies agree [[2]](#sources) | 1,700+ people in 70+ countries |
+| **47%** of unsuccessful projects miss their goals because of poor requirements management [[3]](#sources) | 2,000+ project professionals |
+| **57%** of agencies lose $1,000 to $5,000 a month to unbilled extra work, and another **30%** lose more [[4]](#sources) | 273 agency leaders |
+
+The second row matters most. **Clients believe they were clear, so nobody thinks to check.**
 
 ## How it works
 
-The buttons at the top right switch between the **Client** and **Freelancer** sides. A wavy line separates each stage.
+| Stage | Who | What happens |
+|---|---|---|
+| **1. Request** | Client | Describes the project in their own words. The freelancer sees what is **Confirmed**, **Unclear** and **Missing**, highlighted in the original message. |
+| **2. Understanding** | Both | The freelancer writes what they understood. The client answers "Yes, that's right" or says what they want instead. |
+| **3. Guess Check** | Freelancer | Sees what they got right, what was different, and the extra hours each change needs. |
+| **4. Final brief** | Both | The freelancer sends a formatted brief. The client confirms it or requests changes. After that, the freelancer sees "You can start the project". |
 
-1. **Request:** the client describes what they want. Gemini suggests points for the freelancer. Code accepts one only if its quote is really in the message, then adds vague words and missing topics.
-2. **Understanding:** the freelancer writes everything they understood in one text box. AI turns it into points and questions, and the freelancer checks them before sending. The client confirms each point, or says what they want instead, and answers the questions.
-3. **Comparison:** only the freelancer sees what they got right, what was different, and the extra time for changes. Each side accepts the changes the other side asks for.
-4. **Final brief:** agreed details and the client's own words are filled in. Everything else stays "To be confirmed". The freelancer creates a formatted brief, summarised by AI or spelled out in full, and sends it. The client accepts or refuses each proposed change, then confirms the brief or asks for changes.
+<table>
+<tr>
+<td width="50%"><img src="docs/img/1-request.jpg" alt="Stage 1: the client's message with confirmed and unclear words highlighted, and lists of confirmed, unclear and missing details"><br><b>Stage 1.</b> Every label points to the client's own words.</td>
+<td width="50%"><img src="docs/img/3-brief.jpg" alt="Stage 4: the project brief with a summary, key facts and a deliverables checklist"><br><b>Stage 4.</b> A brief people can read, not code.</td>
+</tr>
+</table>
 
-If the AI fails, it retries, tries a second free model, and then uses the basic check.
+### AI suggests, code checks, people decide
+
+```mermaid
+flowchart LR
+    A["Client's message"] --> B["Gemini suggests points"]
+    B --> C{"Is the quote really<br/>in the message?"}
+    C -->|Yes| D["Shown with its proof"]
+    C -->|No| E["Thrown away"]
+    D --> F["Freelancer writes<br/>what they understood"]
+    F --> G{"Client:<br/>is this right?"}
+    G -->|"Yes"| H["Agreed"]
+    G -->|"No, I want..."| I["Corrected before<br/>any work starts"]
+    H --> J["Brief both sides confirm"]
+    I --> J
+```
+
+- **No proof, no point.** Code throws away any AI point whose quote is not in the client's message.
+- **Numbers and "no" are protected.** If the AI changes a number or drops a "no" while tidying the brief, the original wording stays.
+- **Gaps stay visible.** Unanswered details say "To be confirmed". They are never filled with a guess.
+- **It works without AI.** If Gemini is busy, the app retries, tries a second free model, then uses a basic check.
+
+## How it is different
+
+Many good tools help with briefs, proposals or client work. This is what their own public pages describe, checked on 29 December 2026:
+
+| Tool | What it does well | What happens to a wrong guess | Price for one person |
+|---|---|---|---|
+| **HoneyBook** [[5]](#sources) | Lead forms, proposals, contracts, payments, AI email drafts and meeting notes | The client approves a proposal. Its assumptions are not listed one by one. | From $29 a month, billed yearly |
+| **Bonsai** [[6]](#sources) | Questionnaires, proposals, contracts, invoices | The client fills in a form. The freelancer's understanding is not checked. | Proposals and forms from $19 a month, billed yearly |
+| **Upwork's job post generator** [[7]](#sources) | Turns one or two sentences into a full job post | The client edits an AI draft before a freelancer is involved. | Part of Upwork |
+| **ClickUp's Creative Brief Builder** [[8]](#sources) | Writes a brief and notes what is missing | It still writes the brief from the best details available. | Part of ClickUp |
+| **ChatPRD** [[9]](#sources) | Product documents for product managers | The document reflects what one person typed. | Free for 3 chats, then $15 a month |
+| **BriefReady** | Checks the freelancer's understanding with the client, point by point | **The client corrects it before work starts, and the freelancer sees the extra hours.** | Free to run on Gemini's free tier |
+
+### What makes BriefReady better at this one job
+
+**1. It checks the freelancer, not only the client.** Other tools ask the client for more information. BriefReady also asks: *did you understand it correctly?* We found no step like Guess Check on the pages above.
+
+**2. It shows proof.** Each confirmed point links to the client's exact words, so nobody has to trust the AI.
+
+**3. It puts a size on a wrong guess.** "Different, +5 hours" is easier to discuss than "that is not what I meant". The freelancer enters the hours.
+
+**4. Both sides agree to the same page.** Each proposed change needs its own yes. One "no" blocks the brief until it is settled.
+
+<div align="center">
+<img src="docs/img/4-client-confirms.jpg" alt="The client's side: a proposed change with the buttons Yes, this is okay and No, request change, and a bar to confirm the brief" width="760">
+</div>
+
+### Why not just ask a chatbot?
+
+A chatbot can write a brief in seconds, and that is the risk: it may fill the gaps by itself. In a 2025 study of AI coding agents, models **struggled to tell clear instructions from incomplete ones**. When they asked for the missing details, results improved by **up to 74%** [[10]](#sources). The study is about coding, but the lesson fits here: ask first, then build.
+
+### What the others do better
+
+BriefReady does not send contracts, take payments, track time or manage leads. HoneyBook and Bonsai do. BriefReady covers the step before them: making sure the thing being sold is the thing the client wants.
+
+## Who it helps
+
+- **Freelancers** know what is settled, what to ask and which changes need more time.
+- **Clients** answer simple questions and see what they will get, and what they will not.
+- **Small teams** get one agreed page instead of a long chat history.
+
+India alone had about **7.7 million** gig workers in 2020–21, expected to reach **23.5 million** by 2029–30 [[11]](#sources). That count covers all gig work, not only freelancers who write briefs.
+
+> We have not measured how many hours BriefReady saves. The numbers above show the size of the problem, not our results.
+
+## Run it in 2 minutes
+
+You need [Node.js](https://nodejs.org) 20.9 or newer.
+
+```bash
+git clone https://github.com/aariyan-kumar21/Brief-Ready.git
+cd Brief-Ready
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. **It works without an API key**, using the basic check.
+
+<details>
+<summary><b>Turn on the AI (free)</b></summary>
+
+1. Create a key at [Google AI Studio](https://aistudio.google.com/apikey). Use a Google project with **no billing account**, so you can never be charged.
+2. Copy `.env.example` to a new file named `.env.local`
+3. Paste the key after `GEMINI_API_KEY=` and save
+4. Restart `npm run dev`
+
+`.env.local` is ignored by git, so the key is never uploaded.
+
+</details>
+
+### Try this
+
+1. Add a client, switch to **Client** at the top right, and paste:
+   > Hi, I want a modern website for my restaurant in Bangalore. Customers should be able to order food and book a table. Need it before 20 February. My budget is around 25,000 rupees. We will send the photos.
+2. Switch to **Freelancer** and check the request.
+3. Write what you understood. Get one thing wrong on purpose, such as "Customers order food through WhatsApp".
+4. Switch to **Client** and correct it.
+5. Switch back to see your score, then create and send the brief.
+
+## What has been tested
+
+| Check | Result |
+|---|---|
+| Automated tests | **32 of 32** pass. They cover quotes, lost numbers, "no", hidden contacts, AI failures and approvals. |
+| Screen sizes | The full workflow works at desktop and phone width (375 px) |
+| Real AI summaries in stage 2 | **4 of 5** worked, in 3 to 10 seconds. In the fifth, Google was busy and the basic version was used. |
+| Real AI briefs in stage 4 | **4 of 4** worked |
+
+The AI rows are small trials from development, not an accuracy score.
+
+## Honest limits
+
+- **One browser for now.** The Client and Freelancer switch shows both sides on one computer. There are no accounts or separate logins yet.
+- **Hours are estimates.** The freelancer types them. They are not measured.
+- **A matching quote is not full understanding.** It proves the client wrote those words. People should still read every label.
+- **The basic check** knows common English requests only.
+- **The request limit** is counted per server, so it is approximate when hosted.
+- **Confirming a brief is not a legal contract.**
 
 ## Privacy
 
-- On the free tier, Google may use submitted text to improve its products. The page says this before anything is sent.
+- On the free tier, Google may use submitted text to improve its products. The app says this before anything is sent.
 - Emails and phone numbers are hidden from the AI. Names and addresses are not detected.
 - The basic check sends nothing to an AI.
-- There is no database. Clients are saved in your browser until you delete them, so anyone using the same browser can see them.
+- There is no database. Clients stay in your browser until you delete them, so anyone using the same browser can see them.
 
-## Known limits
+## Repository map
 
-- Both sides run in the same browser. The switch shows the workflow, but there are no accounts or separate logins yet.
-- The hours come from the freelancer's own estimates. They are not measured.
-- A matching quote proves the client wrote the words, not that the AI understood them. People should always check the labels.
-- The basic check knows common English requests only.
-- The request limit is counted per server, so it is approximate when hosted.
+| Path | What it is |
+|---|---|
+| `src/app/page.tsx` | The sidebar, search and Client or Freelancer switch |
+| `src/app/api/` | The three AI steps: `review` (request), `plan` (understanding), `brief` (final brief) |
+| `src/components/` | The dashboard and one file for each stage |
+| `src/lib/quotes.ts`, `src/lib/review.ts` | Check that every quote is real |
+| `src/lib/understanding.ts` | Guess Check: answers, changes and the score |
+| `src/lib/brief.ts`, `src/lib/document.ts` | Build the brief and check the AI's wording |
+| `src/lib/gemini.ts` | The free AI models and what happens when they fail |
+| `src/app/globals.css` | Colours, fonts and layout |
+| `tests/` | Automated tests |
+| `docs/` | [Product](docs/PRD.md) · [Technical](docs/TRD.md) · [Design](docs/Design.md) · [Plan](docs/Implementation-Plan.md) |
 
-## Tools and AI use
+```bash
+npm test            # automated tests
+npm run typecheck   # types
+npm run build       # production version
+```
 
-- **Libraries:** Next.js, React, Zod, Vitest and TypeScript
+## Built with
+
+- **Libraries:** Next.js, React, TypeScript, Zod and Vitest
 - **AI inside the product:** Google Gemini, free tier
 - **AI used to build it:** Claude helped with research, planning, code, tests and documentation, with the [Ponytail](https://github.com/DietrichGebert/ponytail) skill used to keep the code short
 
-## Checks
+## Sources
 
-- `npm test` runs the automated tests
-- `npm run typecheck` checks the types
-- `npm run build` makes the production version
+Prices and features change, so check the linked pages for current details.
+
+1. Méndez Fernández et al., [Naming the Pain in Requirements Engineering](https://arxiv.org/abs/1611.10288), Table 9. Survey from 2014/15.
+2. [BetterBriefs Project](https://ipa.co.uk/news/betterbriefs), reported by the IPA, 2021. About marketing briefs.
+3. Project Management Institute, [Requirements Management: Core Competency for Project and Program Success](https://www.pmi.org/learning/thought-leadership/pulse/core-competency-project-program-success), 2014.
+4. Ignition, 2025 agency report, from [Ignition](https://www.ignitionapp.com/blog/preventing-agency-scope-creep) and [The Drum](https://www.thedrum.com/news/2025/05/22/cash-flow-crunch-us-agencies-struggle-grow-late-payments-and-scope-creep-bite). Ignition sells billing software.
+5. [HoneyBook pricing](https://www.honeybook.com/pricing)
+6. [Bonsai pricing](https://www.hellobonsai.com/pricing)
+7. Upwork, [How to post a job](https://www.upwork.com/resources/how-to-post-job-on-upwork)
+8. ClickUp Help, [Creative Brief Builder](https://help.clickup.com/hc/en-us/articles/37999668297239-Creative-Brief-Builder)
+9. [ChatPRD pricing](https://www.chatprd.ai/pricing)
+10. Vijayvargiya et al., [Ambig-SWE: Interactive Agents to Overcome Underspecificity in Software Engineering](https://arxiv.org/abs/2502.13069)
+11. NITI Aayog, [India's Booming Gig and Platform Economy](https://pib.gov.in/PressReleasePage.aspx?PRID=1837277), 2022
+
+## Team
+
+**Black Order:** Aariyan Kumar, Jain University, Bangalore. Built solo for HackTheFuture, BuildX.

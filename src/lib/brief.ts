@@ -1,4 +1,4 @@
-import { findVague, UNSURE } from "./quotes";
+import { findVague, NEGATIVE, UNSURE } from "./quotes";
 import { TOPIC_KEYS, type Item, type Topic } from "./types";
 import { agreedChange, clientWords } from "./understanding";
 
@@ -6,12 +6,19 @@ export type Label = "confirmed" | "agreed" | "answered" | "to_be_confirmed" | "p
 export type BriefLine = { id: string; topic: Topic; text: string; label: Label; quote?: string; question?: string };
 export const TBC = "To be confirmed";
 
+/** "No, a cart on the website" corrects a point, so only "a cart on the website" is what they want. "No, that is not needed" keeps its "No". */
+function wanted(words: string) {
+  const rest = words.replace(/^no\s*[,.!:;-]\s*/i, "");
+  return !rest || /^thank/i.test(rest) || NEGATIVE.test(rest.split(/[,.;]/)[0]) ? words : rest;
+}
+
 function toLine(item: Item): BriefLine {
   const { id, topic, text, quote, question, verdict } = item;
+  const own = (words: string) => (question ? words : wanted(words));
   const change = agreedChange(item);
-  if (change) return { id, topic, text: change, label: "agreed", question: question || undefined };
+  if (change) return { id, topic, text: own(change), label: "agreed", question: question || undefined };
   if (verdict === "right") return item.from === "client" ? { id, topic, text, label: "confirmed", quote } : { id, topic, text, label: "agreed" };
-  const said = clientWords(item);
+  const said = own(clientWords(item));
   // "As soon as possible" is an answer, but it does not settle a date.
   const settled = said && !UNSURE.test(said) && !findVague(said).some((v) => v.topic === topic);
   if (!settled) return { id, topic, text: TBC, label: "to_be_confirmed", quote: said || quote };
