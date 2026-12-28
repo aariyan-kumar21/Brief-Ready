@@ -35,16 +35,19 @@ src/app/page.tsx                  Sidebar, search, side switch, notifications an
 src/components/Dashboard.tsx      Totals, client cards and what happens next
 src/app/globals.css               All colours, sizes and layout
 src/app/api/review/route.ts       Review endpoint
+src/app/api/plan/route.ts         Summary endpoint for the freelancer's notes
+src/components/post.ts            Calls the endpoints and explains errors
 src/components/project.ts         What is saved for each client, and its progress
 src/components/Chat.tsx           Puts the stages together and sends requests
 src/components/RequestStage.tsx   Stage 1: confirmed, unclear and missing
-src/components/UnderstandStage.tsx  Stage 2: freelancer form and client review
+src/components/UnderstandStage.tsx  Stage 2: freelancer notes, summary and client review
 src/components/CompareStage.tsx   Stage 3: comparison
 src/components/BriefStage.tsx     Stage 4: final brief
 src/components/ui.tsx             Wavy line, comments, icons and labels
 src/lib/types.ts                  Topics, shared types and Zod schemas
 src/lib/quotes.ts                 Quote checker, vague words and contact masking
 src/lib/review.ts                 Turns suggestions into a safe review and picks questions
+src/lib/plan.ts                   Checks the summary of the freelancer's notes
 src/lib/basic.ts                  Review without AI
 src/lib/understanding.ts          Builds the points to review and counts the results
 src/lib/brief.ts                  Builds and exports the brief
@@ -81,7 +84,7 @@ Checked in Google's documentation on 28 December 2026:
 |---|---|
 | **Point** | id, topic, text, status, quote, quote position, reason, edited |
 | **Question** | id, topic, text, priority |
-| **Guess** | text, rework hours |
+| **Plan** | the notes it came from, points, questions, mode used |
 | **Item** | topic, who it came from, question, text, hours, client's verdict, comments |
 | **Brief line** | id, topic, text, label, quote |
 
@@ -111,13 +114,23 @@ This is the most important code in the product. It treats all AI output as untru
 - Questions are ordered by how much rework a wrong guess could cause: features and deliverables first, then pages, content, deadline, budget and the rest.
 - At most five questions are used, and no more than two on the same topic.
 
+### Summary of the freelancer's notes
+
+- The AI returns points, each with a quote from the notes, and up to five questions.
+- A point that changes a number or drops a "no" is replaced by the freelancer's own words.
+- A point without a matching quote is kept and marked for a closer look.
+- Gaps that neither the notes nor the AI covered fill the remaining questions. Topics nobody raised appear in the brief as "To be confirmed".
+- Nothing is sent until the freelancer has checked it.
+- Without AI, every sentence becomes one point. This never replaces an AI summary that already exists.
+- Summaries took 3 to 10 seconds in testing on 28 December 2026, and once failed because Google's servers were busy. Time limits are 1.8 times longer than for a review.
+
 ## 7. Comparing both versions
 
 - The client decides whether each point is right, so no AI is needed to compare them.
 - "Not quite" needs a comment. Text the client typed but did not add is still sent with the review.
 - Questions the client leaves empty stay "To be confirmed".
 - The score counts only the freelancer's own guesses. Details quoted from the client's message do not raise it.
-- **Hours wasted** is the sum of the freelancer's own hours for guesses marked different.
+- **Hours wasted** is the sum of the freelancer's own hours for points marked different. They are entered in stage 3.
 - Comments made after the review do not change the comparison.
 
 ## 8. API
@@ -125,6 +138,7 @@ This is the most important code in the product. It treats all AI output as untru
 | Endpoint | Input | Output |
 |---|---|---|
 | `POST /api/review` | `message` (10 to 6,000 characters), `basic` (true or false) | points, vague words, questions, mode used |
+| `POST /api/plan` | `notes` (10 to 6,000 characters), `message`, `open` points, `basic` | points, questions, mode used |
 
 Errors return a short plain message and a suitable status: 400 for bad input, 429 for too many requests. An AI failure is not an error, because the basic check takes over.
 

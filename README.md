@@ -39,8 +39,8 @@ The site also works without a key. It then uses the basic check, which has no AI
 The buttons at the top right switch between the **Client** and **Freelancer** sides. A wavy line separates each stage.
 
 1. **Request:** the client describes what they want. Gemini suggests points for the freelancer. Code accepts one only if its quote is really in the message, then adds vague words and missing topics.
-2. **Understanding:** the freelancer writes what they think the client wants, with private rework hours. The client confirms each point or comments with what they want instead.
-3. **Comparison:** only the freelancer sees what they got right, what was different, and the hours that would have been wasted.
+2. **Understanding:** the freelancer writes everything they understood in one text box. AI turns it into points and questions, and the freelancer checks them before sending. The client confirms each point, or says what they want instead, and answers the questions.
+3. **Comparison:** only the freelancer sees what they got right, what was different, and the hours it would take to redo.
 4. **Final brief:** agreed details and the client's own words are filled in. Everything else stays "To be confirmed".
 
 If the AI fails, it retries, tries a second free model, and then uses the basic check.

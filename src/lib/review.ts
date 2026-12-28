@@ -85,7 +85,7 @@ export function buildPoints(raw: RawPoint[], message: string): Point[] {
 }
 
 /** At most five questions, at most two per topic, costliest topics first. */
-export function pickQuestions(points: Point[]): Question[] {
+export function pickQuestions(points: Pick<Point, "id" | "topic" | "status" | "question">[]): Question[] {
   const perTopic: Partial<Record<Topic, number>> = {};
   return points
     .filter((p) => p.status !== "confirmed")

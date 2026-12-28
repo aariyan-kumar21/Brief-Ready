@@ -1,5 +1,5 @@
 import type { BriefLine } from "@/lib/brief";
-import type { Extra, Guess, Item, Review, Role } from "@/lib/types";
+import type { Item, Plan, Review, Role } from "@/lib/types";
 
 /** One client and everything that happens in their chat. */
 export type Project = {
@@ -9,9 +9,14 @@ export type Project = {
   basic: boolean;
   messages: string[];
   review: Review | null;
-  /** The freelancer's understanding while it is being written. */
-  guesses: Record<string, Guess>;
-  extras: Extra[];
+  /** Everything the freelancer understood, in their own words. */
+  notes: string;
+  /** The notes as points and questions, which the freelancer checks before sending. */
+  plan: Plan | null;
+  /** The freelancer wants their notes split without AI. */
+  planBasic: boolean;
+  /** How long the freelancer needs to build it. The client sees this. */
+  estimate: string;
   /** The understanding once it is sent. Null until then. */
   items: Item[] | null;
   reviewed: boolean;
@@ -34,8 +39,10 @@ export const newProject = (name: string): Project => ({
   basic: false,
   messages: [],
   review: null,
-  guesses: {},
-  extras: [],
+  notes: "",
+  plan: null,
+  planBasic: false,
+  estimate: "",
   items: null,
   reviewed: false,
   briefOpen: false,

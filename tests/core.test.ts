@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { basicPoints } from "@/lib/basic";
 import { briefText, buildBrief, checklist } from "@/lib/brief";
+import { basicPlan, buildPlan } from "@/lib/plan";
 import { locate, maskContacts } from "@/lib/quotes";
 import { buildPoints, checkPoint, pickQuestions } from "@/lib/review";
 import type { Item, RawPoint } from "@/lib/types";
-import { makeItems, score } from "@/lib/understanding";
+import { makeItems, openPoints, score } from "@/lib/understanding";
 
 const RESTAURANT = "Build a website where customers can order food.";
 const raw = (p: Partial<RawPoint>): RawPoint => ({ topic: "features", text: "", status: "confirmed", quote: "", question: "", ...p });
@@ -66,12 +67,19 @@ describe("review without AI", () => {
 
 describe("client review and brief", () => {
   const points = review(RESTAURANT);
-  const [ordering, deadline] = pickQuestions(points).map((q) => q.id);
-  const items = makeItems(
-    points,
-    { [ordering]: { text: "Orders by WhatsApp", hours: "20" }, [deadline]: { text: "End of January", hours: "5" }, "missing-budget": { text: "  ", hours: "9" } },
-    [{ id: "extra", topic: "features", text: "Photo gallery", hours: "3" }, { id: "empty", topic: "features", text: "", hours: "" }],
-  );
+  const [ordering, deadline, budget, extra] = ["point-0", "point-1", "question-0", "extra"];
+  const items = makeItems(points, {
+    points: [
+      { id: ordering, topic: "features", text: "Customers order by WhatsApp" },
+      { id: deadline, topic: "deadline", text: "Ready by the end of January" },
+      { id: extra, topic: "features", text: "Photo gallery" },
+      { id: "empty", topic: "features", text: "  " },
+    ],
+    questions: [
+      { id: budget, topic: "budget", text: "What budget do you have for this project?" },
+      { id: "ordering-question", topic: "features", text: "How should customers pay?" },
+    ],
+  }).map((i): Item => (i.id === ordering ? { ...i, hours: "20" } : i));
   /** Applies the client's review: a comment means "not quite", anything else is agreed. */
   const reviewed = (comments: Record<string, string>, change: Partial<Item> = {}) =>
     items.map((i): Item => {
@@ -80,13 +88,13 @@ describe("client review and brief", () => {
     });
   const line = (list: Item[], id: string) => buildBrief(list, {}, []).find((l) => l.id === id)!;
 
-  it("sends guesses, extras and confirmed details, and asks about the rest", () => {
-    expect(items.find((i) => i.id === "missing-budget")).toMatchObject({ text: "", question: "What budget do you have for this project?" });
+  it("sends points, questions and confirmed details, without empty lines", () => {
+    expect(items.find((i) => i.id === budget)).toMatchObject({ text: "", question: "What budget do you have for this project?" });
     expect(items.some((i) => i.id === "empty")).toBe(false);
     expect(items.filter((i) => i.from === "client")).toMatchObject([{ text: "a website", verdict: "right" }]);
   });
   it("scores only the freelancer's guesses", () => {
-    const comments = { [ordering]: "Cart and online payment", "missing-budget": "₹20,000" };
+    const comments = { [ordering]: "Cart and online payment", [budget]: "₹20,000" };
     expect(score(reviewed(comments))).toEqual({ total: 3, right: 2, wrong: 1, hours: 20 });
     expect(score(reviewed(comments, { overruled: true }))).toEqual({ total: 3, right: 3, wrong: 0, hours: 0 });
   });
@@ -94,22 +102,58 @@ describe("client review and brief", () => {
     const list = reviewed({ [ordering]: "Cart and online payment", [deadline]: "As soon as possible" });
     expect(line(list, ordering)).toMatchObject({ label: "answered", text: "Cart and online payment" });
     expect(line(list, deadline)).toMatchObject({ label: "to_be_confirmed", quote: "As soon as possible" });
-    expect(line(list, "missing-budget").label).toBe("to_be_confirmed");
-    expect(line(list, "extra").label).toBe("agreed");
+    expect(line(list, budget).label).toBe("to_be_confirmed");
+    expect(line(list, extra).label).toBe("agreed");
   });
   it("ignores notes written after the review was sent", () => {
     const list = reviewed({ [ordering]: "Cart and online payment" }).map((i) => (i.id === ordering ? { ...i, thread: [...i.thread, { by: "client" as const, text: "Thanks!" }] } : i));
     expect(line(list, ordering).text).toBe("Cart and online payment");
   });
   it("keeps the question with a short answer, and leaves refusals out of the checklist", () => {
-    expect(line(reviewed({ [ordering]: "Online" }), ordering).text).toBe("How should customers order and pay? Online");
+    expect(line(reviewed({ "ordering-question": "Online" }), "ordering-question").text).toBe("How should customers pay? Online");
     const names = (said: string) => checklist(buildBrief(reviewed({ [ordering]: said }), {}, [])).map((l) => l.text);
     expect(names("No")).toEqual(["Photo gallery", "a website"]);
     expect(names("Cart and card")).toContain("Cart and card");
+    for (const said of ["There is no online payment for now.", "Skip the blog.", "The website should not have a login."]) expect(names(said)).not.toContain(said);
+    expect(names("Order without an account")).toContain("Order without an account");
   });
   it("marks edits as proposed", () => {
-    const lines = buildBrief(reviewed({}), { "missing-budget": "₹20,000" }, []);
-    expect(lines.find((l) => l.id === "missing-budget")?.label).toBe("proposed");
+    const lines = buildBrief(reviewed({}), { [budget]: "₹20,000" }, []);
+    expect(lines.find((l) => l.id === budget)?.label).toBe("proposed");
     expect(briefText(lines)).toContain("Budget: ₹20,000 (proposed, not agreed yet)");
+  });
+  it("shows topics nobody raised as still to be confirmed", () => {
+    const lines = buildBrief(reviewed({}), {}, []);
+    expect(lines.filter((l) => l.id.startsWith("open-")).map((l) => l.topic)).toEqual(["pages", "content", "design", "done", "responsibilities"]);
+    expect(lines.filter((l) => l.topic === "budget")).toHaveLength(1);
+    expect(briefText(lines, "3 weeks")).toContain("Time to build: 3 weeks (freelancer's estimate)");
+  });
+});
+
+describe("summary of the freelancer's notes", () => {
+  const open = openPoints(review(RESTAURANT));
+  const notes = "I think you want online ordering. We don't need a blog. It will take 5 pages.";
+  const plan = (points: { text: string; quote: string }[], questions: string[] = []) =>
+    buildPlan({ points: points.map((p) => ({ topic: "features", ...p })), questions: questions.map((text) => ({ topic: "features", text })) }, notes, open);
+
+  it("goes back to the freelancer's words when a number or a no is changed", () => {
+    expect(plan([{ text: "The website has 8 pages.", quote: "5 pages" }]).points[0].text).toBe("5 pages");
+    expect(plan([{ text: "The website has a blog.", quote: "don't need a blog" }]).points[0].text).toBe("don't need a blog");
+    expect(plan([{ text: "The website has no blog.", quote: "don't need a blog" }]).points[0].text).toBe("The website has no blog.");
+  });
+  it("keeps a point without a matching quote, but drops one with an invented number", () => {
+    expect(plan([{ text: "Customers can order online.", quote: "ordering online" }]).points).toMatchObject([{ text: "Customers can order online.", quote: undefined }]);
+    expect(plan([{ text: "It costs 900.", quote: "costs 900" }]).points).toEqual([]);
+  });
+  it("adds questions for gaps the notes did not cover, up to five", () => {
+    const { questions } = plan([{ text: "Customers order online.", quote: "online ordering" }], ["How should they pay?"]);
+    expect(questions).toHaveLength(5);
+    expect(questions[0].text).toBe("How should they pay?");
+    expect(questions.slice(1).some((q) => q.topic === "features")).toBe(false);
+  });
+  it("works without AI", () => {
+    const raw = basicPlan("- Home and menu page\n- No blog\nDo you have a logo? Budget is ₹20,000.");
+    expect(raw.points.map((p) => p.text)).toEqual(["Home and menu page", "No blog", "Budget is ₹20,000."]);
+    expect(raw.questions.map((q) => q.text)).toEqual(["Do you have a logo?"]);
   });
 });

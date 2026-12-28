@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { POST as plan } from "@/app/api/plan/route";
 import { POST as review } from "@/app/api/review/route";
 
 vi.mock("server-only", () => ({}));
@@ -59,4 +60,21 @@ it("refuses bad input and too many AI requests", async () => {
   expect((await review(new Request("http://localhost", { method: "POST", body: "not json" }))).status).toBe(400);
   for (let i = 0; i < 10; i++) expect((await review(send({ message: MESSAGE, basic: false }, "busy"))).status).toBe(200);
   expect((await review(send({ message: MESSAGE, basic: false }, "busy"))).status).toBe(429);
+});
+
+it("summarises the freelancer's notes, hides contacts and falls back without AI", async () => {
+  const body = { notes: "You want online ordering. Call me on +91 98765 43210.", message: MESSAGE, open: [], basic: false };
+  const fetch = vi.fn(async (_url: string, _init: RequestInit) =>
+    gemini({ points: [{ topic: "features", text: "Customers can order online.", quote: "online ordering" }], questions: [{ topic: "budget", text: "What is your budget?" }] }),
+  );
+  vi.stubGlobal("fetch", fetch);
+  const data = await (await plan(send(body))).json();
+  expect(fetch.mock.calls[0][1].body).not.toMatch(/98765|me@shop/);
+  expect(data).toMatchObject({ mode: "ai", points: [{ text: "Customers can order online.", quote: "online ordering" }], questions: [{ text: "What is your budget?" }] });
+
+  vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 429 })));
+  const basic = await (await plan(send(body))).json();
+  expect(basic).toMatchObject({ mode: "basic", notice: expect.stringContaining("unavailable") });
+  expect(basic.points.map((p: { text: string }) => p.text)).toEqual(["You want online ordering.", "Call me on +91 98765 43210"]);
+  expect((await plan(send({ ...body, notes: "short" }))).status).toBe(400);
 });

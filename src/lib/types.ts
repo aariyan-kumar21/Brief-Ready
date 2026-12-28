@@ -44,8 +44,18 @@ export type Point = {
 export type Mode = "ai" | "basic";
 export type Review = { message: string; points: Point[]; mode: Mode; notice?: string };
 export type Question = { id: string; topic: Topic; text: string };
-export type Guess = { text: string; hours: string };
-export type Extra = Guess & { id: string; topic: Topic };
+
+/** What the AI or the basic check makes of the freelancer's notes, before plan.ts has checked it. */
+export const RawPlan = z.object({
+  points: z.array(z.object({ topic: z.enum(TOPIC_KEYS), text: z.string(), quote: z.string() })),
+  questions: z.array(z.object({ topic: z.enum(TOPIC_KEYS), text: z.string() })),
+});
+export type RawPlan = z.infer<typeof RawPlan>;
+
+/** One thing the freelancer understood. `quote` is the part of their notes it came from. */
+export type PlanPoint = Question & { quote?: string };
+/** The summary of the freelancer's notes. `request` and `notes` are the texts it was made from. */
+export type Plan = { request: string; notes: string; points: PlanPoint[]; questions: Question[]; mode: Mode; notice?: string };
 
 export type Role = "client" | "freelancer";
 export type Note = { by: Role; text: string };
@@ -54,11 +64,12 @@ export type Note = { by: Role; text: string };
 export type Item = {
   id: string;
   topic: Topic;
-  /** Who the detail came from. Only the freelancer's own guesses are scored. */
+  /** Who the detail came from. Only the freelancer's own points are scored. */
   from: Role;
   question: string;
-  /** Empty when the freelancer had no guess and is only asking. */
+  /** Empty when the freelancer is only asking. */
   text: string;
+  /** How long the freelancer needs to change this. Filled in after the review, and never shown to the client. */
   hours: string;
   quote?: string;
   verdict?: "right" | "different";
@@ -72,3 +83,7 @@ export type Item = {
 
 export const MAX_TEXT = 6000;
 export const ReviewInput = z.object({ message: z.string().trim().min(10).max(MAX_TEXT), basic: z.boolean() });
+
+const OpenPoint = z.object({ id: z.string(), topic: z.enum(TOPIC_KEYS), text: z.string().max(MAX_TEXT), status: z.enum(["unclear", "missing"]), question: z.string().max(1000) });
+export type OpenPoint = z.infer<typeof OpenPoint>;
+export const PlanInput = z.object({ notes: z.string().trim().min(10).max(MAX_TEXT), message: z.string().max(MAX_TEXT), open: z.array(OpenPoint).max(60), basic: z.boolean() });

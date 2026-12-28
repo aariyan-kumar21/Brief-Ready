@@ -1,90 +1,200 @@
 "use client";
 
-import { TOPICS, TOPIC_KEYS, type Extra, type Guess, type Item, type Topic } from "@/lib/types";
-import { makeItems, openPoints } from "@/lib/understanding";
+import { useRef, useState } from "react";
+import { MAX_TEXT, TOPICS, TOPIC_KEYS, type Item, type Plan, type PlanPoint, type Point, type Question, type Topic } from "@/lib/types";
+import { clientWords, makeItems, openPoints } from "@/lib/understanding";
+import { post } from "./post";
 import type { Project, Tell, Update } from "./project";
-import { Icon, Thread } from "./ui";
+import { CopyButton, Icon, Thread } from "./ui";
 
-const HOURS = { type: "number", min: "0", max: "1000", step: "0.5", placeholder: "0" } as const;
+const GUIDE = [
+  { status: "missing", title: "Missing" },
+  { status: "unclear", title: "Unclear" },
+  { status: "confirmed", title: "Confirmed" },
+] as const;
 
-/** Freelancer: write what you think the client wants, then send it for review. */
+/** What the client said and left out, as a reminder while writing. */
+const Guide = ({ points }: { points: Point[] }) => (
+  <dl className="guide">
+    {GUIDE.map(({ status, title }) => {
+      const group = points.filter((p) => p.status === status);
+      return (
+        group.length > 0 && (
+          <div key={status}>
+            <dt>{title}</dt>
+            <dd>
+              {group.map((p) => (
+                <span key={p.id} className={`tag ${status === "missing" ? "to_be_confirmed" : status === "unclear" ? "different" : "confirmed"}`}>
+                  {p.text}
+                </span>
+              ))}
+            </dd>
+          </div>
+        )
+      );
+    })}
+  </dl>
+);
+
+const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/** Editable list of points or questions. */
+function Lines<T extends PlanPoint | Question>({ lines, name, placeholder, ai, set }: { lines: T[]; name: string; placeholder: string; ai: boolean; set: (lines: T[]) => void }) {
+  const edit = (id: string, change: Partial<Question>) => set(lines.map((l) => (l.id === id ? { ...l, ...change } : l)));
+  return (
+    <>
+      <ol className="lines-edit">
+        {lines.map((l, i) => (
+          <li key={l.id}>
+            <select aria-label={`Topic of ${name} ${i + 1}`} value={l.topic} onChange={(e) => edit(l.id, { topic: e.target.value as Topic })}>
+              {TOPIC_KEYS.map((t) => (
+                <option key={t} value={t}>
+                  {TOPICS[t].label}
+                </option>
+              ))}
+            </select>
+            <div>
+              <textarea rows={1} maxLength={1000} aria-label={`${name} ${i + 1}`} placeholder={placeholder} value={l.text} onChange={(e) => edit(l.id, { text: e.target.value })} />
+              {"quote" in l && l.quote && plain(l.quote) !== plain(l.text) && <p className="muted">You wrote: &quot;{l.quote}&quot;</p>}
+              {ai && name === "Point" && l.id.startsWith("point-") && !("quote" in l && l.quote) && <p className="muted">Check this one. It does not match your words exactly.</p>}
+            </div>
+            <button type="button" className="icon small" aria-label={`Remove ${name.toLowerCase()} ${i + 1}`} onClick={() => set(lines.filter((o) => o.id !== l.id))}>
+              <Icon name="close" />
+            </button>
+          </li>
+        ))}
+      </ol>
+      <button type="button" className="link" onClick={() => set([...lines, { id: crypto.randomUUID(), topic: "features", text: "" } as T])}>
+        Add a {name.toLowerCase()}
+      </button>
+    </>
+  );
+}
+
+/** Freelancer: write everything you understood, turn it into points and questions, check them and send. */
 export function UnderstandForm({ project, update, tell }: { project: Project; update: Update; tell: Tell }) {
-  const { review, guesses, extras } = project;
-  const open = openPoints(review!.points);
-  const setGuess = (id: string, change: Partial<Guess>) => update({ guesses: { ...guesses, [id]: { ...(guesses[id] ?? { text: "", hours: "" }), ...change } } });
-  const setExtra = (id: string, change: Partial<Extra>) => update({ extras: extras.map((e) => (e.id === id ? { ...e, ...change } : e)) });
-  const items = makeItems(review!.points, guesses, extras);
-  const guessed = items.filter((i) => i.from === "freelancer" && i.text).length;
-  const asked = items.filter((i) => !i.text).length;
+  const { notes, estimate } = project;
+  const review = project.review!;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const result = useRef<HTMLDivElement>(null);
+  // A plan made from an older request no longer fits, so it is not shown.
+  const plan = project.plan?.request === review.message ? project.plan : null;
+  // If the client chose not to use AI, their words are not sent to it here either.
+  const basic = project.basic || project.planBasic;
+  const setPlan = (change: Partial<Plan>) => update({ plan: { ...plan!, ...change } });
+  const items = plan ? makeItems(review.points, plan) : [];
+  const written = items.filter((i) => i.from === "freelancer");
+  const questions = written.filter((i) => !i.text);
+
+  const summarise = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const next = await post<Plan>("/api/plan", { notes: notes.trim(), message: review.message, open: openPoints(review.points), basic });
+      // Never swap a summary the freelancer already has for the weaker version made when the AI is down.
+      if (next.notice && plan) throw new Error("The AI is busy right now, so your summary below was kept. Please try again in a minute.");
+      update({ plan: next });
+      requestAnimationFrame(() => result.current?.scrollIntoView({ block: "start" }));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    setBusy(false);
+  };
 
   return (
-    <form
-      className="card"
-      onSubmit={(e) => {
-        e.preventDefault();
-        update({ items });
-        tell("client", "Your freelancer wrote down what they understood. Please check it.");
-      }}
-    >
-      <div className="intro">
-        <h3>What do you think they want?</h3>
-        <p>Write what you would build. Leave a box empty to ask the client instead. They will not see your hours.</p>
+    <>
+      <form
+        className="card notes"
+        onSubmit={(e) => {
+          e.preventDefault();
+          summarise();
+        }}
+      >
+        <div>
+          <h3>What did you understand?</h3>
+          <p className="muted">Use these as a guide, then write everything in your own words.</p>
+        </div>
+        <Guide points={review.points} />
+        <textarea
+          rows={8}
+          maxLength={MAX_TEXT}
+          aria-label="Everything you understood"
+          placeholder={"I think you want…\nThe website should have…\nIt should not have…\nYou did not tell me…\nI would suggest…"}
+          value={notes}
+          onChange={(e) => update({ notes: e.target.value })}
+        />
+        {error && (
+          <p className="note error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="actions">
+          {project.basic ? (
+            <p className="muted">This request was checked without AI, so each sentence you write becomes one point.</p>
+          ) : (
+            <label className="privacy">
+              <input type="checkbox" checked={!basic} onChange={(e) => update({ planBasic: !e.target.checked })} />
+              <span>Use Google AI. Google may use the text to improve its products, so leave out private details.</span>
+            </label>
+          )}
+          <button className={plan ? "" : "main"} disabled={busy || notes.trim().length < 10}>
+            {busy ? "Summarising, please wait…" : plan ? "Summarise again" : "Summarise and make questions"}
+          </button>
+        </div>
+      </form>
+
+      <div role="status" className="sr-only">
+        {busy ? "Summarising your text. This can take up to half a minute." : plan ? `${plan.points.length} points and ${plan.questions.length} questions are ready to check` : ""}
       </div>
-      <ul className="fields">
-        {open.map((p) => (
-          <li key={p.id}>
-            <span className="topic">{TOPICS[p.topic].label}</span>
-            <label htmlFor={`g-${p.id}`}>{p.question}</label>
-            <div className="pair">
-              <textarea id={`g-${p.id}`} rows={1} maxLength={1000} placeholder="I think you want…" value={guesses[p.id]?.text ?? ""} onChange={(e) => setGuess(p.id, { text: e.target.value })} />
-              <label>
-                Hours to redo
-                <input {...HOURS} value={guesses[p.id]?.hours ?? ""} onChange={(e) => setGuess(p.id, { hours: e.target.value })} />
-              </label>
+
+      {plan && (
+        <div className="card check" ref={result}>
+          <div>
+            <h3>Check this before you send it</h3>
+            <p className="muted">
+              {plan.mode === "ai" ? "AI wrote this from your text. Change anything that is not what you meant." : "This was made without AI. Change anything that is not right."}
+              {plan.notes !== notes.trim() && " You have changed your text since. Summarising again replaces everything below."}
+            </p>
+          </div>
+          {plan.notice && <p className="note">{plan.notice}</p>}
+          <section aria-label="What you understood">
+            <h4>What you understood</h4>
+            <Lines lines={plan.points} name="Point" placeholder="The website should…" ai={plan.mode === "ai"} set={(points) => setPlan({ points })} />
+          </section>
+          <section aria-label="Questions for the client">
+            <div className="row wrap">
+              <h4>Questions for {project.name}</h4>
+              {questions.length > 0 && <CopyButton label="Copy questions" text={questions.map((q, i) => `${i + 1}. ${q.question}`).join("\n")} />}
             </div>
-          </li>
-        ))}
-        {extras.map((x) => (
-          <li key={x.id}>
-            <div className="row">
-              <select aria-label="Topic" value={x.topic} onChange={(e) => setExtra(x.id, { topic: e.target.value as Topic })}>
-                {TOPIC_KEYS.map((t) => (
-                  <option key={t} value={t}>
-                    {TOPICS[t].label}
-                  </option>
-                ))}
-              </select>
-              <button type="button" className="icon small" aria-label="Remove this line" onClick={() => update({ extras: extras.filter((o) => o.id !== x.id) })}>
-                <Icon name="close" />
-              </button>
-            </div>
-            <div className="pair">
-              <textarea rows={1} maxLength={1000} aria-label="Something else you would include" placeholder="I would also include…" value={x.text} onChange={(e) => setExtra(x.id, { text: e.target.value })} />
-              <label>
-                Hours to redo
-                <input {...HOURS} value={x.hours} onChange={(e) => setExtra(x.id, { hours: e.target.value })} />
-              </label>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <div className="actions spread">
-        <button type="button" onClick={() => update({ extras: [...extras, { id: crypto.randomUUID(), topic: "features", text: "", hours: "" }] })}>
-          <Icon name="plus" /> Add a feature
-        </button>
-        <span className="muted">
-          {guessed} written, {asked} to ask
-        </span>
-        <button className="main" disabled={!items.length}>
-          Send to client
-        </button>
-      </div>
-    </form>
+            <Lines lines={plan.questions} name="Question" placeholder="What would you like to ask?" ai={false} set={(questions) => setPlan({ questions })} />
+          </section>
+          <div className="actions spread">
+            <label className="inline">
+              Time to build
+              <input maxLength={60} placeholder="For example, 3 weeks" value={estimate} onChange={(e) => update({ estimate: e.target.value })} />
+            </label>
+            <span className="muted">{project.name} will see all of this</span>
+            <button
+              type="button"
+              className="main"
+              disabled={busy || !written.length}
+              onClick={() => {
+                update({ items });
+                tell("client", "Your freelancer wrote down what they understood. Please check it.");
+              }}
+            >
+              Send to client
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
 /** Freelancer: the understanding after it was sent, while the client is reviewing it. */
-export const SentUnderstanding = ({ items }: { items: Item[] }) => (
+export const SentUnderstanding = ({ items, estimate }: { items: Item[]; estimate: string }) => (
   <ul className="card plain">
     {items
       .filter((i) => i.from === "freelancer")
@@ -95,6 +205,12 @@ export const SentUnderstanding = ({ items }: { items: Item[] }) => (
           {!i.text && <p className="muted">You asked the client</p>}
         </li>
       ))}
+    {estimate.trim() && (
+      <li>
+        <span className="topic">Time to build</span>
+        <p className="text">{estimate.trim()}</p>
+      </li>
+    )}
   </ul>
 );
 
@@ -109,6 +225,13 @@ export function ClientReview({ project, update, tell }: { project: Project; upda
     i.drafts.client.trim() ? { ...i, verdict: "different", thread: [...i.thread, { by: "client", text: i.drafts.client.trim() }], drafts: { ...i.drafts, client: "" } } : i;
   const undecided = items.map(withDraft).filter((i) => i.text && (!i.verdict || (i.verdict === "different" && !i.thread.some((n) => n.by === "client"))));
 
+  const unanswered = items.map(withDraft).filter((i) => !i.text && !clientWords({ ...i, settled: i.thread.length })).length;
+  const groups = [
+    { title: "Is this right?", items: items.filter((i) => i.from === "freelancer" && i.text) },
+    { title: "Please answer these", items: items.filter((i) => !i.text) },
+    { title: "From your message", items: items.filter((i) => i.from === "client") },
+  ].filter((g) => g.items.length);
+
   const send = () => {
     setItems((i) => {
       const done = withDraft(i);
@@ -120,52 +243,61 @@ export function ClientReview({ project, update, tell }: { project: Project; upda
 
   return (
     <>
-      <ul className="review">
-        {items.map((i) => {
-          const asked = !i.text;
-          const showThread = asked || i.verdict === "different" || i.thread.length > 0;
-          return (
-            <li key={i.id} className={`card ${i.verdict ?? ""}`}>
-              <div className="row">
-                <span className="topic">{TOPICS[i.topic].label}</span>
-                {i.from === "client" && <span className="muted">From your message</span>}
-              </div>
-              {i.question && <p className={asked ? "text" : "muted"}>{i.question}</p>}
-              {i.text && <p className="text">{i.text}</p>}
-              {i.text && !reviewed && (
-                <div className="choices" role="group" aria-label={`Is this right? ${i.text}`}>
-                  <button type="button" aria-pressed={i.verdict === "right"} onClick={() => set(i.id, { verdict: "right" })}>
-                    <Icon name="check" /> Yes, that&apos;s right
-                  </button>
-                  <button type="button" aria-pressed={i.verdict === "different"} onClick={() => set(i.id, { verdict: "different" })}>
-                    <Icon name="chat" /> Not quite
-                  </button>
-                </div>
-              )}
-              {showThread && (
-                <Thread
-                  item={i}
-                  role="client"
-                  label={reviewed ? "Add a comment" : asked ? "Your answer" : "This is what I want"}
-                  button={reviewed ? "Send" : "Add"}
-                  set={(change) => set(i.id, change)}
-                  onPost={(thread) => {
-                    set(i.id, { thread, drafts: { ...i.drafts, client: "" }, ...(reviewed ? {} : { verdict: "different" as const }) });
-                    if (reviewed) tell("freelancer", `${project.name} added a comment.`);
-                  }}
-                />
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      {project.estimate.trim() && (
+        <p className="note">
+          Your freelancer expects this to take <strong>{project.estimate.trim()}</strong>.
+        </p>
+      )}
+      {groups.map((group) => (
+        <section key={group.title} aria-label={group.title}>
+          <h3 className="group">{group.title}</h3>
+          <ul className="review">
+            {group.items.map((i) => {
+              const asked = !i.text;
+              const showThread = asked || i.verdict === "different" || i.thread.length > 0;
+              return (
+                <li key={i.id} className={`card ${i.verdict ?? ""}`}>
+                  <div className="row">
+                    <span className="topic">{TOPICS[i.topic].label}</span>
+                  </div>
+                  {i.question && <p className={asked ? "text" : "muted"}>{i.question}</p>}
+                  {i.text && <p className="text">{i.text}</p>}
+                  {i.text && !reviewed && (
+                    <div className="choices" role="group" aria-label={`Is this right? ${i.text}`}>
+                      <button type="button" aria-pressed={i.verdict === "right"} onClick={() => set(i.id, { verdict: "right" })}>
+                        <Icon name="check" /> Yes, that&apos;s right
+                      </button>
+                      <button type="button" aria-pressed={i.verdict === "different"} onClick={() => set(i.id, { verdict: "different" })}>
+                        <Icon name="chat" /> Not quite
+                      </button>
+                    </div>
+                  )}
+                  {showThread && (
+                    <Thread
+                      item={i}
+                      role="client"
+                      label={reviewed ? "Add a comment" : asked ? "Your answer" : "This is what I want"}
+                      button={reviewed ? "Send" : "Add"}
+                      set={(change) => set(i.id, change)}
+                      onPost={(thread) => {
+                        set(i.id, { thread, drafts: { ...i.drafts, client: "" }, ...(reviewed ? {} : { verdict: "different" as const }) });
+                        if (reviewed) tell("freelancer", `${project.name} added a comment.`);
+                      }}
+                    />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
       {reviewed ? (
         <p className="note" role="status">
           Your review was sent. Your freelancer is preparing the brief.
         </p>
       ) : (
         <div className="dock">
-          <span role="status">{undecided.length ? `${undecided.length} left to check` : "Everything is checked"}</span>
+          <span role="status">{undecided.length ? `${undecided.length} left to check` : unanswered ? `Points checked, ${unanswered} ${unanswered === 1 ? "question" : "questions"} not answered` : "Everything is done"}</span>
           {undecided.some((i) => !i.verdict) && (
             <button type="button" onClick={() => setItems((i) => (i.text && !i.verdict ? { ...i, verdict: "right" } : i))}>
               The rest is right

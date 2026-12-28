@@ -27,8 +27,9 @@ export function BriefStage({ project, update }: { project: Project; update: Upda
         <div>
           <h3>{open ? `${open} ${open === 1 ? "detail still needs" : "details still need"} an answer` : "Every detail is settled"}</h3>
           <p>Anything you change is marked Proposed, because the client has not agreed to it.</p>
+          {project.estimate.trim() && <p>Time to build: {project.estimate.trim()} (your estimate)</p>}
         </div>
-        <CopyButton label="Copy brief" text={briefText(lines)} />
+        <CopyButton label="Copy brief" text={briefText(lines, project.estimate)} />
       </div>
       <ul className="lines">
         {lines.map((l) => (

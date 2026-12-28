@@ -224,15 +224,32 @@ mark.unclear { background: var(--unclear); }
 .intro { margin-bottom: 8px; }
 .intro h3, .checks h3 { font-size: 22px; }
 .intro p { color: var(--muted); }
-.fields li, .plain li { display: grid; gap: 6px; padding: 14px 0; border-top: 1.5px solid var(--line); }
+.plain li { display: grid; gap: 6px; padding: 14px 0; border-top: 1.5px solid var(--line); }
 .plain li:first-child { border-top: 0; }
 .plain { padding-block: 6px; }
-.fields .topic, .plain .topic, .review .topic, .compare .topic { justify-self: start; padding: 1px 11px; border: 1.5px dashed var(--ink); border-radius: 99px; font-size: 14px; }
-.fields li > label { font-size: 17px; font-weight: 600; }
-.fields .row select { width: auto; }
-.pair { display: grid; grid-template-columns: minmax(0, 1fr) 130px; align-items: end; gap: 12px; }
-.pair label { color: var(--muted); font-size: 14px; }
-.pair input { color: var(--ink); font-size: 16px; }
+.plain .topic, .review .topic, .compare .topic { justify-self: start; padding: 1px 11px; border: 1.5px dashed var(--ink); border-radius: 99px; font-size: 14px; }
+/* Stage 2: the freelancer's notes, then the points and questions made from them */
+.notes, .check { display: grid; gap: 20px; }
+.check { box-shadow: var(--hard); margin-right: 3px; }
+.notes h3, .check h3 { font-size: 22px; }
+.notes > textarea { min-height: 220px; padding: 16px; background: var(--back); font-size: 17px; }
+.notes .actions { justify-content: space-between; }
+.notes .privacy { flex: 1 1 300px; padding: 0; }
+.guide { display: grid; gap: 12px; }
+.guide > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; }
+.guide dt { padding-top: 3px; font-weight: 600; }
+.guide dd { display: flex; flex-wrap: wrap; gap: 8px; }
+.guide .tag { max-width: 100%; overflow-wrap: anywhere; white-space: normal; border-radius: 14px; }
+.check section { display: grid; justify-items: start; gap: 10px; }
+.check section > * { max-width: 100%; }
+.check section > .row, .lines-edit { width: 100%; }
+.check h4, .group { font-size: 18px; }
+.group { margin-bottom: 12px; }
+.lines-edit { display: grid; }
+.lines-edit li { display: grid; grid-template-columns: 190px minmax(0, 1fr) 32px; align-items: start; gap: 12px; padding: 12px 0; border-top: 1.5px solid var(--line); }
+.lines-edit .muted { padding-top: 4px; }
+.lines-edit .icon { margin-top: 5px; }
+.check .inline input:not([type="checkbox"]) { width: 210px; }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px; padding-right: 3px; }
 .actions.spread { padding-top: 14px; border-top: 1.5px solid var(--line); }
 .actions.spread > :first-child { margin-right: auto; }
@@ -280,7 +297,7 @@ mark.unclear { background: var(--unclear); }
   .overview { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 1000px) {
-  .pair, .lines li, .add { grid-template-columns: minmax(0, 1fr); }
+  .lines li, .add { grid-template-columns: minmax(0, 1fr); }
   .lines li { gap: 6px; }
   .lines label { padding: 0; }
   .lines .tag { justify-self: start; margin: 0; }
@@ -302,6 +319,10 @@ mark.unclear { background: var(--unclear); }
   .welcome li button { min-height: 0; }
   .wave h2 { max-width: 60%; }
   .card { padding: 14px; }
+  .guide > div { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .lines-edit li { grid-template-columns: minmax(0, 1fr) 32px; }
+  .lines-edit li > div { grid-row: 2; grid-column: 1 / -1; }
+  .check .actions > .main, .notes .actions > button { width: 100%; }
   .toast { right: 18px; bottom: 130px; left: 14px; }
   .toast > div { flex-wrap: wrap; }
   .toast p { flex-basis: 100%; }

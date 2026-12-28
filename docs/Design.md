@@ -22,7 +22,9 @@ Related: [PRD](PRD.md) | [TRD](TRD.md) | [Implementation plan](Implementation-Pl
                  | "Build a website where customers can order food."
  Test Cafe       | [ Confirmed ]   [ Unclear ]   [ Missing ]
  Spice Garden    | ~~~~~~~~~ Stage 2: What you understood ~~~~~~~~~
-                 | [ I think you want...            ] [ Hours ]
+                 | Missing: Pages, Budget   Unclear: modern
+                 | [ Everything you understood...            ]
+                 | [ Points and questions to check ]
  Switch side     |                                    [ Send to client ]
 ```
 
@@ -40,11 +42,11 @@ Related: [PRD](PRD.md) | [TRD](TRD.md) | [Implementation plan](Implementation-Pl
 | Stage | Client sees | Freelancer sees |
 |---|---|---|
 | 1. Request | A text box and three examples | The request with marked words, and three colour blocks |
-| 2. Understanding | Each point with "Yes, that's right" and "Not quite", plus comments | A form with one box for each open point |
+| 2. Understanding | Each point with "Yes, that's right" and "Not quite", plus comments | What is missing, unclear and confirmed, one large text box, then editable points and questions |
 | 3. Comparison | Nothing | Right, different and wasted hours, then both versions side by side |
 | 4. Final brief | Nothing | An editable brief and a deliverables checklist |
 
-The freelancer's hours never appear on the client side.
+The client sees the time to build. The hours to redo never appear on the client side.
 
 ## 4. Labels
 
@@ -55,7 +57,7 @@ Colour is never the only signal. Each label also has text.
 | **Confirmed** | The client said this |
 | **Unclear** | The client mentioned this, but it could mean several things |
 | **Missing** | The client did not mention this |
-| **Client agreed** | The freelancer's guess, confirmed by the client |
+| **Client agreed** | The freelancer's point, confirmed by the client |
 | **Client's words** | The client explained this in a comment |
 | **Needs answer** | Shown as "To be confirmed" in the copied brief |
 | **Proposed** | Added or changed by you, not agreed yet |
@@ -69,6 +71,7 @@ Colour is never the only signal. Each label also has text.
 | AI unavailable | "The AI is unavailable, so we used the basic check. Please review it carefully." |
 | Too many requests | "Too many requests. Try again in a minute, or use the basic check." |
 | Message too short or long | The limit, shown above the text box |
+| Summary fails when one already exists | The old summary is kept, with a message to try again |
 | Request not checked | "This request has not been checked yet", with a button to try again |
 | Waiting | Who has to act next |
 | Not answered | The question stays in the brief as "To be confirmed" |

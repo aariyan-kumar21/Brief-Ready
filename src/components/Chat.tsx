@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MAX_TEXT, type Review, type Role } from "@/lib/types";
 import { BriefStage } from "./BriefStage";
 import { CompareStage } from "./CompareStage";
+import { post } from "./post";
 import { GAP, type Project, type Tell, type Update } from "./project";
 import { Findings, Marked } from "./RequestStage";
 import { Icon, Stage } from "./ui";
@@ -17,18 +18,6 @@ const EXAMPLES = [
 
 export type Status = { busy: boolean; error: string };
 type Props = { project: Project; role: Role; status: Status; setStatus: (s: Status) => void; update: Update; tell: Tell; switchTo: (role: Role) => void };
-
-async function readRequest(message: string, basic: boolean): Promise<Review> {
-  let response: Response;
-  try {
-    response = await fetch("/api/review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message, basic }) });
-  } catch {
-    throw new Error("Could not reach BriefReady. Check your connection and try again.");
-  }
-  const data = await response.json().catch(() => null);
-  if (!response.ok || !data) throw new Error(data?.error ?? "Something went wrong. Please try again.");
-  return data;
-}
 
 export function Chat({ project, role, status, setStatus, update, tell, switchTo }: Props) {
   const thread = useRef<HTMLDivElement>(null);
@@ -69,7 +58,7 @@ export function Chat({ project, role, status, setStatus, update, tell, switchTo 
   const analyse = async (all: string[]) => {
     setStatus({ busy: true, error: "" });
     try {
-      const next = await readRequest(all.join(GAP), basic);
+      const next = await post<Review>("/api/review", { message: all.join(GAP), basic });
       const labels = new Map(review?.points.filter((p) => p.edited).map((p) => [p.id, p.status]));
       update({ review: { ...next, points: next.points.map((p) => (labels.has(p.id) ? { ...p, status: labels.get(p.id)!, edited: true } : p)) } });
       setStatus({ busy: false, error: "" });
@@ -195,7 +184,7 @@ export function Chat({ project, role, status, setStatus, update, tell, switchTo 
           )}
           {items && (
             <Stage title={freelancer ? "Stage 2: What you understood" : "Stage 2: Is this what you want?"}>
-              {freelancer ? <SentUnderstanding items={items} /> : <ClientReview project={project} update={update} tell={tell} />}
+              {freelancer ? <SentUnderstanding items={items} estimate={project.estimate} /> : <ClientReview project={project} update={update} tell={tell} />}
               {freelancer && !reviewed && (
                 <div className="note row wrap" role="status">
                   <span>Sent. Waiting for {project.name} to review it.</span>

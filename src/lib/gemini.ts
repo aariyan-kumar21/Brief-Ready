@@ -35,13 +35,13 @@ async function ask<T>(model: string, limit: number, key: string, instruction: st
   return shape.parse(JSON.parse(text));
 }
 
-/** Tries each attempt in turn. Returns null when none can answer, so the caller can use the basic check. */
-export async function askGemini<T>(instruction: string, input: string, shape: z.ZodType<T>): Promise<T | null> {
+/** Tries each attempt in turn. Returns null when none can answer, so the caller can use the basic check. `patience` stretches the time limits for longer answers. */
+export async function askGemini<T>(instruction: string, input: string, shape: z.ZodType<T>, patience = 1): Promise<T | null> {
   const key = process.env.GEMINI_API_KEY?.trim();
   if (!key) return null;
   for (const { model, limit } of ATTEMPTS) {
     try {
-      return await ask(model, limit, key, instruction, input, shape);
+      return await ask(model, limit * patience, key, instruction, input, shape);
     } catch (error) {
       // Only the error type is logged, because validation messages can contain the client's words.
       const detail = error instanceof Error ? (error.message.startsWith("status ") ? error.message : error.name) : "unknown";

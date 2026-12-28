@@ -1,17 +1,15 @@
-import { TOPIC_KEYS, type Extra, type Guess, type Item, type Point } from "./types";
+import { TOPIC_KEYS, type Item, type OpenPoint, type Plan, type Point } from "./types";
 
 const blank = { hours: "", thread: [], drafts: { client: "", freelancer: "" }, settled: 0 };
 
 export const openPoints = (points: Point[]) =>
-  points.filter((p) => p.status !== "confirmed").sort((a, b) => TOPIC_KEYS.indexOf(a.topic) - TOPIC_KEYS.indexOf(b.topic));
+  points.filter((p): p is Point & OpenPoint => p.status !== "confirmed").sort((a, b) => TOPIC_KEYS.indexOf(a.topic) - TOPIC_KEYS.indexOf(b.topic));
 
-/** Everything the client is asked to review. A point without a guess is sent as a question. */
-export function makeItems(points: Point[], guesses: Record<string, Guess>, extras: Extra[]): Item[] {
+/** Everything the client is asked to review: the freelancer's points, their questions, and what the client already said. */
+export function makeItems(points: Point[], plan: Pick<Plan, "points" | "questions">): Item[] {
   return [
-    ...openPoints(points).map(
-      ({ id, topic, question, quote }): Item => ({ ...blank, id, topic, question, quote, from: "freelancer", text: guesses[id]?.text.trim() ?? "", hours: guesses[id]?.hours ?? "" }),
-    ),
-    ...extras.filter((e) => e.text.trim()).map(({ id, topic, text, hours }): Item => ({ ...blank, id, topic, question: "", from: "freelancer", text: text.trim(), hours })),
+    ...plan.points.filter((p) => p.text.trim()).map(({ id, topic, text }): Item => ({ ...blank, id, topic, question: "", from: "freelancer", text: text.trim() })),
+    ...plan.questions.filter((q) => q.text.trim()).map(({ id, topic, text }): Item => ({ ...blank, id, topic, question: text.trim(), from: "freelancer", text: "" })),
     ...points
       .filter((p) => p.status === "confirmed")
       .map(({ id, topic, text, quote }): Item => ({ ...blank, id, topic, question: "", quote, from: "client", text, verdict: "right" })),
