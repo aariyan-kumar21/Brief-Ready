@@ -12,7 +12,7 @@ Related: [PRD](PRD.md) | [TRD](TRD.md) | [Design](Design.md)
 | App code | Not started |
 | Free Gemini models checked in Google's documentation | Done |
 | Gemini API key | Needed from Aariyan |
-| Round 2 deadline | **To be confirmed.** It was 30 December, 10:00, before Round 1 was delayed. |
+| Round 2 deadline | **31 December 2026, 10:00 IST** (confirmed by Aariyan on 28 December) |
 
 ## 2. Round 2 build order
 
@@ -77,10 +77,10 @@ Each phase ends with something that works. Later phases can be cut without break
 ### Phase 8: Submit
 
 - [ ] README with architecture, decisions, AI use, libraries, limits and contribution
-- [ ] Repository opened to the judges
 - [ ] Three improvements named
 - [ ] Links checked in a private browser window
-- [ ] Submit at least three hours before the deadline
+- [ ] Make the repository public just before submitting
+- [ ] Submit by 07:00 on 31 December, three hours before the deadline
 
 ## 3. If time runs short
 
@@ -104,7 +104,7 @@ No Round 3 work starts until that window officially opens.
 
 | Aariyan | Claude |
 |---|---|
-| Confirm the deadline and official instructions | Write code and tests from these documents |
+| Share the official Round 2 instructions | Write code and tests from these documents |
 | Create the Gemini key in a project **without billing** and put it in `.env.local` | Keep the key out of code, chat and git |
 | Decide the final UI and review each phase | Apply the design and fix problems |
 | Create the GitHub and Vercel accounts or sign in | Prepare the repository and deployment steps |
@@ -135,6 +135,5 @@ Judges may ask Aariyan to explain any part. After each phase, Claude gives a sho
 | Decision | Needed before |
 |---|---|
 | Approve or change these four documents | Starting the build |
-| Round 2 deadline | Starting the build |
 | Gemini key added to `.env.local` | Testing Phase 2 with real AI |
 | Final UI reference | Phase 7 |
