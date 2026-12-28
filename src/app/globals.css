@@ -276,6 +276,8 @@ mark.unclear { background: var(--unclear); }
 .review .card, .compare .card { display: grid; gap: 10px; min-width: 0; }
 .review .card.right { background: #edf8ef; }
 .review .card.different { background: #fff7e0; }
+.reply { display: grid; gap: 8px; }
+.reply label { font-weight: 600; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .review .right [aria-pressed="true"] { background: var(--confirmed); }
 .review .different [aria-pressed="true"] { background: var(--unclear); }

@@ -57,7 +57,8 @@ export function BriefStage({ project, update, tell }: Props) {
                 .filter((e) => e.ok === false)
                 .map((e) => (
                   <li key={e.id}>
-                    Not okay: {TOPICS[e.topic].label}, {e.text}
+                    Not accepted: {TOPICS[e.topic].label}, {e.text}
+                    {e.reply?.trim() && <strong> They want: &quot;{e.reply.trim()}&quot;</strong>}
                   </li>
                 ))}
             </ul>
@@ -166,7 +167,12 @@ export function ClientBrief({ project, update, tell }: Props) {
     return (
       <div className="note" role="status">
         <p>{brief.status === "changes" ? "Your changes were sent. Your freelancer is updating the brief." : "Your freelancer is updating the brief. You will see the new version here."}</p>
-        {brief.status === "changes" && brief.request && <p className="muted">You wrote: &quot;{brief.request}&quot;</p>}
+        {brief.status === "changes" &&
+          [...brief.entries.map((e) => (e.ok === false && e.reply) || ""), brief.request].filter((text) => text.trim()).map((text, i) => (
+            <p key={i} className="muted">
+              You wrote: &quot;{text.trim()}&quot;
+            </p>
+          ))}
       </div>
     );
 
@@ -197,7 +203,8 @@ export function ClientBrief({ project, update, tell }: Props) {
         brief={brief}
         asked={project.messages.join(GAP)}
         role="client"
-        onDecide={brief.status === "sent" ? (entry, ok) => set({ entries: brief.entries.map((e) => (e.id === entry.id ? { ...e, ok } : e)) }) : undefined}
+        onDecide={brief.status === "sent" ? (entry, answer) => set({ entries: brief.entries.map((e) => (e.id === entry.id ? { ...e, ...answer } : e)) }) : undefined}
+        onSend={send}
       />
       {brief.status === "sent" && asking && (
         <form
@@ -222,7 +229,7 @@ export function ClientBrief({ project, update, tell }: Props) {
       {brief.status === "sent" && !asking && (
         <div className="dock">
           <span role="status">
-            {open ? `${open} ${open === 1 ? "change" : "changes"} to answer in the brief` : refused ? "You did not accept every change, so ask for changes" : "Ready to confirm"}
+            {open ? `${open} ${open === 1 ? "change" : "changes"} to answer in the brief` : refused ? "Write what you want instead, then send your request" : "Ready to confirm"}
           </span>
           <button type="button" onClick={() => setAsking(true)}>
             Request changes

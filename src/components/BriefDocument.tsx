@@ -3,17 +3,17 @@
 import type { Label } from "@/lib/brief";
 import { sections, type Brief, type Entry } from "@/lib/document";
 import { TOPICS, type Role } from "@/lib/types";
-import { Icon } from "./ui";
+import { Icon, submitOnEnter } from "./ui";
 
 const LABELS: Record<Role, Record<Label, string>> = {
   freelancer: { confirmed: "Confirmed", agreed: "Client agreed", answered: "Client's words", proposed: "Proposed", to_be_confirmed: "Needs answer" },
   client: { confirmed: "You said this", agreed: "You agreed", answered: "Your words", proposed: "Needs your OK", to_be_confirmed: "Still open" },
 };
 
-type Props = { name: string; brief: Brief; asked: string; role: Role; onDecide?: (entry: Entry, ok: boolean) => void };
+type Props = { name: string; brief: Brief; asked: string; role: Role; onDecide?: (entry: Entry, answer: Pick<Entry, "ok" | "reply">) => void; onSend?: () => void };
 
 /** The finished brief as people read it. Both sides see the same document. */
-export function BriefDocument({ name, brief, asked, role, onDecide }: Props) {
+export function BriefDocument({ name, brief, asked, role, onDecide, onSend }: Props) {
   const label = (e: Entry) => <span className={`tag ${e.label}`}>{LABELS[role][e.label]}</span>;
   return (
     <article className="card document" aria-label={`Project brief for ${name}`}>
@@ -92,13 +92,34 @@ export function BriefDocument({ name, brief, asked, role, onDecide }: Props) {
                   {r.before && <p className="muted">Before: {r.before}</p>}
                   {onDecide && (
                     <div className="choices" role="group" aria-label={`Is this change okay? ${r.text}`}>
-                      <button type="button" aria-pressed={r.ok === true} onClick={() => onDecide(r, true)}>
+                      <button type="button" aria-pressed={r.ok === true} onClick={() => onDecide(r, { ok: true })}>
                         <Icon name="check" /> Yes, this is okay
                       </button>
-                      <button type="button" aria-pressed={r.ok === false} onClick={() => onDecide(r, false)}>
-                        <Icon name="close" /> No, not okay
+                      <button type="button" aria-pressed={r.ok === false} onClick={() => {
+                          onDecide(r, { ok: false });
+                          requestAnimationFrame(() => document.getElementById(`reply-${r.id}`)?.focus());
+                        }}
+                      >
+                        <Icon name="close" /> No, request change
                       </button>
                     </div>
+                  )}
+                  {onDecide && r.ok === false && (
+                    <form
+                      className="reply"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (r.reply?.trim()) onSend?.();
+                      }}
+                    >
+                      <label htmlFor={`reply-${r.id}`}>What would you like instead?</label>
+                      <textarea id={`reply-${r.id}`} rows={2} maxLength={1000} placeholder="For example, only on the contact page" value={r.reply ?? ""} onChange={(e) => onDecide(r, { reply: e.target.value })} onKeyDown={submitOnEnter} />
+                      <div className="actions">
+                        <button className="main" disabled={!r.reply?.trim()}>
+                          Send request
+                        </button>
+                      </div>
+                    </form>
                   )}
                 </li>
               ))}

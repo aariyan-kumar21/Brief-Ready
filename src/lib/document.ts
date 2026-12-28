@@ -11,6 +11,8 @@ export type Entry = BriefLine & {
   before?: string;
   /** What the client said to a proposed line. */
   ok?: boolean;
+  /** What the client wants instead of a proposed line they refused. */
+  reply?: string;
 };
 
 export type Brief = {
