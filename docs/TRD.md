@@ -31,7 +31,7 @@ AI is used only to read the request. The client's review, the comparison, the ho
 ### Files
 
 ```text
-src/app/page.tsx                  Frame, sidebar, side switch, notifications, overview and saving
+src/app/page.tsx                  Sidebar, dashboard, side switch, notifications and saving
 src/app/globals.css               All colours, sizes and layout
 src/app/api/review/route.ts       Review endpoint
 src/components/project.ts         What is saved for each client, and its progress

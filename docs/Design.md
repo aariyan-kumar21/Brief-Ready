@@ -15,18 +15,18 @@ Related: [PRD](PRD.md) | [TRD](TRD.md) | [Implementation plan](Implementation-Pl
 ## 2. Page structure
 
 ```text
- dark frame
  BriefReady      | Test Cafe                    [Client 1] [Freelancer]
- [+ Add client]  |
- Overview        | ~~~~~~~~~ Stage 1: What they asked for ~~~~~~~~~
+ Dashboard       |
+ Add client      | ~~~~~~~~~ Stage 1: What they asked for ~~~~~~~~~
                  | "Build a website where customers can order food."
- Your clients    | [ Confirmed ]   [ Unclear ]   [ Missing ]
- Test Cafe       | ~~~~~~~~~ Stage 2: What you understood ~~~~~~~~~
-  ====----       | [ I think you want...            ] [ Hours ]
- Spice Garden    |                                    [ Send to client ]
+ Test Cafe       | [ Confirmed ]   [ Unclear ]   [ Missing ]
+ Spice Garden    | ~~~~~~~~~ Stage 2: What you understood ~~~~~~~~~
+                 | [ I think you want...            ] [ Hours ]
+ Switch side     |                                    [ Send to client ]
 ```
 
-- **Sidebar, freelancer:** add a client, open the overview or open a client. Each client shows a progress bar and new activity.
+- **Sidebar, freelancer:** a floating dark panel with rounded corners, based on Aariyan's second reference image. It opens the dashboard, adds a client or opens one, and marks new activity. The current side and a switch button are at the bottom. The small handle on its left hides it.
+- **Dashboard:** a card for every client with progress and next step.
 - **Sidebar, client:** only their own project and its stages.
 - **Top right:** the Client and Freelancer buttons, with a count of new activity on the other side.
 - **Notification:** a yellow pop-up with a button to switch sides.
@@ -77,8 +77,8 @@ Every colour is a variable at the top of `src/app/globals.css`.
 
 | Element | Value |
 |---|---|
-| Theme | Light content in a dark frame |
-| Page and frame | Pale blue `#b7d0da` and charcoal `#2b2a27` |
+| Theme | White page with a dark sidebar |
+| Page and sidebar | White and charcoal `#2b2a27` |
 | Main buttons | Coral, `#ff6a45`, with dark text and a hard shadow |
 | Confirmed or right | Green, `#aeeec0` |
 | Unclear or different | Purple, `#d6bbff` |

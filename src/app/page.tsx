@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Chat, type Status } from "@/components/Chat";
-import { newProject, progress, type Project } from "@/components/project";
+import { newProject, OTHER, progress, type Project } from "@/components/project";
 import { Icon } from "@/components/ui";
 import type { Role } from "@/lib/types";
 import { score } from "@/lib/understanding";
@@ -31,6 +31,7 @@ export default function Home() {
   const [statuses, setStatuses] = useState<Record<string, Status>>({});
   const [toast, setToast] = useState<{ id: string; to: Role; news: string } | null>(null);
   const [unsaved, setUnsaved] = useState(false);
+  const [closed, setClosed] = useState(false);
 
   // shortcut: both sides share this browser, move projects to a database when the client gets their own link.
   useEffect(() => setProjects(load()), []);
@@ -81,41 +82,33 @@ export default function Home() {
   const waiting = (as: Role) => projects.filter((p) => p.alerts[as]).length;
 
   return (
-    <main className={`frame ${open ? "chatting" : ""}`}>
+    <main className={`frame ${open ? "chatting" : ""} ${closed ? "closed" : ""}`}>
+      <button type="button" className="handle" aria-label={closed ? "Show sidebar" : "Hide sidebar"} aria-expanded={!closed} onClick={() => setClosed(!closed)} />
       <aside className="sidebar">
         <p className="brand">
-          Brief<span>Ready</span>
+          <Icon name="plane" /> BriefReady
         </p>
         {role === "freelancer" ? (
-          <nav aria-label="Clients">
-            <button type="button" className="main" onClick={() => add("freelancer")}>
+          <nav aria-label="Main">
+            <button type="button" className="item" aria-current={!open ? "page" : undefined} onClick={() => setOpenId("")}>
+              <Icon name="grid" /> Dashboard
+            </button>
+            <button type="button" className="item" onClick={() => add("freelancer")}>
               <Icon name="plus" /> Add client
             </button>
-            <button type="button" className="item" aria-current={!open ? "page" : undefined} onClick={() => setOpenId("")}>
-              <Icon name="home" /> Overview
-            </button>
-            <h2>Your clients</h2>
-            <ul>
-              {projects.map((p, i) => {
-                const { done, next } = progress(p);
-                return (
-                  <li key={p.id}>
-                    <button type="button" className="item client" aria-current={p.id === openId ? "page" : undefined} onClick={() => setOpenId(p.id)}>
-                      <span className={`avatar c${(projects.length - i) % 4}`} aria-hidden="true">
-                        {initials(p.name)}
-                      </span>
-                      <span className="who">
-                        <span>{p.name}</span>
-                        <small>{p.alerts.freelancer ?? next}</small>
-                        <progress max={4} value={done} aria-label={`${done} of 4 stages`} />
-                      </span>
-                      {p.alerts.freelancer && <span className="dot">New</span>}
-                    </button>
-                  </li>
-                );
-              })}
+            <ul aria-label="Clients">
+              {projects.map((p, i) => (
+                <li key={p.id}>
+                  <button type="button" className="item" aria-current={p.id === openId ? "page" : undefined} onClick={() => setOpenId(p.id)}>
+                    <span className={`avatar c${(projects.length - i) % 4}`} aria-hidden="true">
+                      {initials(p.name)}
+                    </span>
+                    <span className="who">{p.name}</span>
+                    {p.alerts.freelancer && <span className="dot">New</span>}
+                  </button>
+                </li>
+              ))}
             </ul>
-            {!projects.length && <p>Your clients will appear here.</p>}
           </nav>
         ) : (
           <nav aria-label="Your project">
@@ -129,7 +122,6 @@ export default function Home() {
                 ))}
               </select>
             </label>
-            <h2>Your project</h2>
             <ol className="stages">
               {STAGES.map((name, i) => (
                 <li key={name} className={i < (open ? progress(open).done : 0) ? "done" : ""}>
@@ -140,7 +132,15 @@ export default function Home() {
             </ol>
           </nav>
         )}
-        <p className="foot">{unsaved ? "This browser is not saving your work. Copy anything important." : "Saved in this browser only."}</p>
+        {unsaved && <p className="foot">This browser is not saving your work. Copy anything important.</p>}
+        <p className="profile">
+          <span aria-hidden="true">{role === "freelancer" ? "F" : initials(open?.name ?? "")}</span>
+          {role === "freelancer" ? "Freelancer" : open?.name}
+        </p>
+        {/* shortcut: takes the place of Logout until there are real accounts. */}
+        <button type="button" className="leave" onClick={() => go(OTHER[role])}>
+          <Icon name="leave" /> Switch to {OTHER[role]}
+        </button>
       </aside>
 
       <div className="panel">
@@ -165,7 +165,7 @@ export default function Home() {
               </button>
             </>
           ) : (
-            <h1>{open ? "Your project" : "Overview"}</h1>
+            <h1>{open ? "Your project" : "Dashboard"}</h1>
           )}
           <div className="switch" role="group" aria-label="Choose a side">
             {ROLES.map(({ role: r, name }) => (

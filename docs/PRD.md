@@ -97,7 +97,7 @@ In Round 2 both sides run in the same browser. There are no accounts yet.
 |---|---|---|
 | R22 | Add, rename, open and delete clients from a sidebar | Ours |
 | R23 | Give each client a chat that holds every stage | Ours |
-| R24 | Show every client's progress in an overview | Ours |
+| R24 | Show every client's progress on a dashboard | Ours |
 | R25 | Switch between the Client and Freelancer sides | Ours |
 | R26 | Notify the other side when something is sent | Ours |
 | R27 | Never show the freelancer's hours or comparison to the client | Ours |
