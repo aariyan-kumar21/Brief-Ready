@@ -1,9 +1,8 @@
 "use client";
 
-import { pickQuestions } from "@/lib/review";
 import { TOPICS, type Point } from "@/lib/types";
 import type { Project, Update } from "./project";
-import { CopyButton, Icon } from "./ui";
+import { Icon } from "./ui";
 
 /** One of the client's messages, with the quotes behind each point marked. `offset` is where it starts in the full text. */
 export function Marked({ text, offset, points }: { text: string; offset: number; points: Point[] }) {
@@ -34,10 +33,9 @@ const GROUPS = [
 
 /** What the message settles, leaves unclear and never mentions. Labels can be corrected until the understanding is sent. */
 export function Findings({ project, update }: { project: Project; update: Update }) {
-  const { points, notice, mode } = project.review!;
+  const { points, notice } = project.review!;
   const fixed = !!project.items;
   const change = (next: Point[]) => update({ review: { ...project.review!, points: next } });
-  const questions = pickQuestions(points);
 
   return (
     <>
@@ -86,12 +84,6 @@ export function Findings({ project, update }: { project: Project; update: Update
           );
         })}
       </div>
-      {questions.length > 0 && !fixed && (
-        <div className="row wrap">
-          <p className="muted">{mode === "ai" ? "Suggested by AI, with every quote checked. Please check the labels." : "Found by simple rules, without AI. Please check the labels."}</p>
-          <CopyButton label={`Copy top ${questions.length} questions`} text={questions.map((q, i) => `${i + 1}. ${q.text}`).join("\n")} />
-        </div>
-      )}
     </>
   );
 }

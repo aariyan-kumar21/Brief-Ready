@@ -48,7 +48,7 @@ Each phase ends with something that works. Later phases can be cut without break
 ### Phase 4: Guess Check
 
 - [x] Freelancer's understanding and private hours
-- [x] Copying the questions
+- [ ] Copying the questions (button removed from stage 1 on 28 December)
 - [x] Client review with comments
 - [x] Comparison, overruling and wasted hours
 
