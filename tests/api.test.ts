@@ -33,11 +33,12 @@ it("hides contacts from the AI and drops details the client never wrote", async 
   expect(data.points.find((p: { topic: string }) => p.topic === "content").quote).toBe("Mail me@shop.com");
 });
 
-it("tries the second free model, then uses the basic check", async () => {
-  const fetch = vi.fn().mockResolvedValueOnce(new Response("", { status: 429 })).mockResolvedValueOnce(gemini({ points: [website] }));
+it("retries, then uses the basic check", async () => {
+  const busy = async () => new Response("", { status: 503 });
+  const fetch = vi.fn().mockImplementationOnce(busy).mockImplementationOnce(busy).mockResolvedValueOnce(gemini({ points: [website] }));
   vi.stubGlobal("fetch", fetch);
   expect((await (await review(send({ message: MESSAGE, basic: false }))).json()).mode).toBe("ai");
-  expect(fetch.mock.calls.map((c) => JSON.parse(c[1].body).model)).toEqual(["gemini-3.8-flash", "gemini-3.5-flash-lite"]);
+  expect(fetch.mock.calls.map((c) => JSON.parse(c[1].body).model)).toEqual(["gemini-3.5-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash"]);
 
   vi.stubGlobal("fetch", vi.fn(async () => gemini({ wrong: "shape" })));
   const data = await (await review(send({ message: MESSAGE, basic: false }))).json();

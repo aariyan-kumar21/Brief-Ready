@@ -24,7 +24,7 @@ The site also works without a key. It then uses the basic check, which has no AI
 |---|---|
 | The API key | `.env.local` (private, never uploaded) |
 | Colours, fonts and layout | `src/app/globals.css` |
-| The text or layout of a screen | `src/components/` |
+| The chat, sidebar or brief | `src/components/` and `src/app/page.tsx` |
 | The instructions given to the AI | `src/app/api/` |
 | The rules that check quotes | `src/lib/quotes.ts` and `src/lib/review.ts` |
 | The questions and topics | `src/lib/types.ts` |
@@ -34,20 +34,20 @@ The site also works without a key. It then uses the basic check, which has no AI
 
 ## How it works
 
-1. **Message:** the freelancer pastes the client's request.
-2. **Review:** Gemini suggests points. Code accepts one only if its quote is really in the message, then adds vague words and missing topics.
-3. **Your guesses:** the freelancer writes guesses with rework hours, then locks them.
-4. **Client reply:** Gemini compares the reply with the guesses. Code checks its quotes, and the freelancer can overrule it.
-5. **Brief:** confirmed and answered details fill the brief. Everything else stays "To be confirmed".
+1. **Add a client** in the sidebar. Each client has a chat.
+2. **Paste the request.** Gemini suggests points. Code accepts one only if its quote is really in the message, then adds vague words and missing topics.
+3. **Lock your guesses** with rework hours, then copy the questions for the client.
+4. **Paste the reply.** Gemini compares it with the guesses. Code checks its quotes, and the freelancer can overrule it.
+5. **Open the brief.** Confirmed and answered details are filled in. Everything else stays "To be confirmed".
 
-If the first AI model fails, a second free model is tried, then the basic check takes over.
+If the AI fails, it retries, tries a second free model, and then uses the basic check.
 
 ## Privacy
 
 - On the free tier, Google may use submitted text to improve its products. The page says this before anything is sent.
 - Emails and phone numbers are hidden from the AI. Names and addresses are not detected.
 - The basic check sends nothing to an AI.
-- There is no database. Work stays in the browser tab.
+- There is no database. Clients are saved in your browser until you delete them, so anyone using the same browser can see them.
 
 ## Known limits
 

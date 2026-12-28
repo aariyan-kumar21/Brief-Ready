@@ -9,9 +9,9 @@ Related: [PRD](PRD.md) | [TRD](TRD.md) | [Design](Design.md)
 | Item | State |
 |---|---|
 | Project folder, installed packages and empty git repository | Done on 28 December 2026 |
-| App code | Phases 1 to 5 built. Real Gemini responses not tested yet. |
+| App code | Phases 1 to 5 built as a client dashboard with chat, and tried with real Gemini replies |
 | Free Gemini models checked in Google's documentation | Done |
-| Gemini API key | Needed from Aariyan in `.env.local` |
+| Gemini API key | Added and working |
 | Round 2 deadline | **31 December 2026, 10:00 IST** (confirmed by Aariyan on 28 December) |
 
 ## 2. Round 2 build order
@@ -71,7 +71,7 @@ Each phase ends with something that works. Later phases can be cut without break
 
 ### Phase 7: UI and feedback
 
-- [ ] Apply Aariyan's design
+- [x] Dashboard with client sidebar and chat
 - [ ] Try it with freelancers and fix the most important problems
 
 ### Phase 8: Submit
@@ -134,5 +134,4 @@ Judges may ask Aariyan to explain any part. After each phase, Claude gives a sho
 
 | Decision | Needed before |
 |---|---|
-| Gemini key added to `.env.local` | Testing Phase 2 with real AI |
-| Final UI reference | Phase 7 |
+| Any further UI changes | Phase 7 |

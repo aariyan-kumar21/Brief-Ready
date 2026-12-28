@@ -2,8 +2,12 @@ import "server-only";
 import { z } from "zod";
 
 // Free of charge on Google's free tier when checked on 28 December 2026. Never add a paid-only model here.
-const FREE_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
-const TIME_LIMITS = [12_000, 7_000];
+// Flash-Lite goes first, with one retry: it answered in 1 to 2 seconds while the larger models were overloaded.
+const ATTEMPTS = [
+  { model: "gemini-3.5-flash-lite", limit: 8_000 },
+  { model: "gemini-3.5-flash-lite", limit: 6_000 },
+  { model: "gemini-3.8-flash", limit: 5_000 },
+];
 
 const Reply = z.object({
   steps: z.array(
@@ -31,13 +35,13 @@ async function ask<T>(model: string, limit: number, key: string, instruction: st
   return shape.parse(JSON.parse(text));
 }
 
-/** Asks each free model in turn. Returns null when none can answer, so the caller can use the basic check. */
+/** Tries each attempt in turn. Returns null when none can answer, so the caller can use the basic check. */
 export async function askGemini<T>(instruction: string, input: string, shape: z.ZodType<T>): Promise<T | null> {
   const key = process.env.GEMINI_API_KEY?.trim();
   if (!key) return null;
-  for (const [i, model] of FREE_MODELS.entries()) {
+  for (const { model, limit } of ATTEMPTS) {
     try {
-      return await ask(model, TIME_LIMITS[i], key, instruction, input, shape);
+      return await ask(model, limit, key, instruction, input, shape);
     } catch (error) {
       // Only the error type is logged, because validation messages can contain the client's words.
       const detail = error instanceof Error ? (error.message.startsWith("status ") ? error.message : error.name) : "unknown";

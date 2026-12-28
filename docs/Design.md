@@ -2,173 +2,102 @@
 
 Related: [PRD](PRD.md) | [TRD](TRD.md) | [Implementation plan](Implementation-Plan.md)
 
-**Approach:** the workflow is built first with a clean, simple look. Aariyan's own UI design is then applied on top. This document fixes what each screen must do, not its final appearance.
+**Approach:** a light dashboard for the freelancer. Clients are listed on the left, and each client opens as a chat, chosen by Aariyan on 28 December 2026. It replaced the first five-step page.
 
 ## 1. Design principles
 
 1. **Show the proof.** Every confirmed point sits next to the client's words.
-2. **One main action per screen.** The next step is always obvious.
+2. **One conversation per client.** Everything about a client stays in one place, in order.
 3. **Plain words.** A first-time visitor understands every label.
 4. **Never hide uncertainty.** Unclear and missing details are as visible as confirmed ones.
 5. **The person decides.** Every AI result can be corrected.
 
 ## 2. Page structure
 
-One page with five steps. Users can go back without losing work.
-
 ```text
-BriefReady
-1 Message  >  2 Review  >  3 Your guesses  >  4 Client reply  >  5 Brief
--------------------------------------------------------------------------
-                         Current step
--------------------------------------------------------------------------
-Back                                                  Main action button
+BriefReady      | Spice Garden                      [Brief] [Delete] | Project brief  [Copy]
+[+ New client]  |                                                    |
+Overview        |                     "Build a website where..."     | Features    ANSWERED
+                | I found 1 clear, 1 unclear and 7 missing details.  | Deadline    NEEDS ANSWER
+Clients         | [ Clear / Not clear yet / Not mentioned ]          | Budget      PROPOSED
+Spice Garden    | [ Guess Check: questions, guesses, hours ]         |
+  2 still open  |                     "They should add items..."     | Deliverables checklist
+Client 1        | [ 1 of 2 guesses wrong | 20 h at risk ]            |
+                | [ Paste the reply from Spice Garden         Send ] |
 ```
+
+- **Sidebar:** add a client, open the overview, or open a client. Each client shows its next step.
+- **Overview:** every client with next step, settled details and rework at risk.
+- **Chat:** the main area. It works like a normal AI chat.
+- **Brief:** opens beside the chat and updates by itself.
 
 Round 3 adds a separate page for the client.
 
-## 3. Screens
+## 3. The chat, step by step
 
-### Step 1: Message
+1. **Empty chat:** asks "What did Client 1 ask for?" and offers three examples.
+2. **Request pasted:** it appears as a bubble with the clear and unclear words marked.
+3. **Review:** details are grouped as Clear, Not clear yet and Not mentioned. Labels can be changed and details removed.
+4. **Guess Check:** up to five questions, each with a guess and hours to redo. The questions can be reworded, then locked and copied.
+5. **Reply pasted:** the text box asks for the client's reply once the guesses are locked.
+6. **Comparison:** shows wrong guesses and hours at risk first, then each answer, which can be overruled.
+7. **More messages:** more of the request can be pasted before locking, and more replies after it.
 
-```text
-Paste your client's message
-[ Large text box                                             ]
-Try an example
-
-( ) AI review      Finds more detail. Text is sent to Google.
-( ) Basic check    Uses simple rules. Nothing is sent to an AI.
-
-Please remove names, passwords and private details.
-                                              [ Review message ]
-```
-
-### Step 2: Review
-
-```text
-Client's message            | Confirmed 1 | Unclear 1 | Missing 7
-                            |
-"[Build a website] where    | CONFIRMED  A website
-customers [can order food]" |            "Build a website"
-                            | UNCLEAR    How ordering works
-                            |            "can order food"
-                            | MISSING    Launch date
-                                                  [ Check my guesses ]
-```
-
-- Selecting a point highlights its quote in the message.
-- Vague words are underlined, with a short reason.
-- Each point has controls to change its label or remove it.
-
-### Step 3: Your guesses
-
-```text
-What would you have assumed?
-
-1. How should customers order and pay?
-   Your guess            [ Orders by WhatsApp        ]
-   Hours to redo it      [ 20 ]
-
-[ Copy questions for client ]                  [ Lock my guesses ]
-```
-
-Text beside the button: "Lock these before you read the reply, so the comparison is fair."
-
-### Step 4: Client reply
-
-```text
-Paste your client's reply
-[ Large text box                                             ]
-                                                      [ Compare ]
-
-1 of 5 guesses was wrong                         20 hours at risk
-
-DIFFERENT   How should customers order and pay?
-            You guessed:   Orders by WhatsApp
-            Client said:   "add items to a cart and pay online"
-            [ Match ] [ Different ]
-```
-
-This is the main moment of the demo, so the result gets the most visual weight. The hours are labelled "based on your estimates".
-
-### Step 5: Brief
-
-```text
-Project brief                                          [ Copy brief ]
-
-Features         Cart and online payment               ANSWERED
-Deadline         To be confirmed                       NEEDS ANSWER
-Budget           [ editable line ]                     PROPOSED
-
-Deliverables checklist
-[ ] A website
-[ ] Cart and online payment
-```
+The text box also chooses between AI review and the basic check, and says when text goes to Google. Enter sends, and Shift with Enter adds a line.
 
 ## 4. Labels
 
-Colour is never the only signal. Each label also has text and an icon.
+Colour is never the only signal. Each label also has text.
 
-| Label | Meaning shown to the user | Icon |
-|---|---|---|
-| **Confirmed** | The client said this | Tick |
-| **Unclear** | The client mentioned this, but it could mean several things | Question mark |
-| **Missing** | The client did not mention this | Empty circle |
-| **Answered** | The client answered this in their reply | Speech bubble |
-| **To be confirmed** | Still needs an answer | Clock |
-| **Proposed** | Added or changed by you, not agreed yet | Pencil |
+| Label | Meaning shown to the user |
+|---|---|
+| **Confirmed** | The client said this |
+| **Unclear** | The client mentioned this, but it could mean several things |
+| **Missing** | The client did not mention this |
+| **Answered** | The client answered this in their reply |
+| **To be confirmed** | Still needs an answer |
+| **Proposed** | Added or changed by you, not agreed yet |
 
 ## 5. States
 
 | State | What the user sees |
 |---|---|
-| Empty | A short instruction and "Try an example" |
+| Empty | A short question and three examples |
 | Loading | "Reading the message…" and the original text stays visible |
 | AI unavailable | "The AI is unavailable, so we used the basic check. Please review it carefully." |
 | Too many requests | "Too many requests. Try again in a minute, or use the basic check." |
-| Message too short or long | The limit, shown beside the text box |
-| Nothing confirmed | "Nothing is clear enough to confirm yet. Start with these questions." |
+| Message too short or long | The limit, shown above the text box |
+| Nothing confirmed | "0 clear" and the questions to ask |
 | Not answered | The question stays in the brief as "To be confirmed" |
 | Needs review | "We could not match this to the reply." The freelancer chooses Match or Different. |
 | Copied | "Copied" for two seconds. If copying fails, the text is selected for manual copying. |
 
-## 6. Starting style
+## 6. Style
 
-All values are CSS variables in one file, so the final design can replace them.
+Every colour is a variable at the top of `src/app/globals.css`.
 
-| Element | Starting value |
+| Element | Value |
 |---|---|
-| Background and text | White and near black |
-| Confirmed | Green, `#BFEFC0` |
-| Unclear | Purple, `#E3C5F5` |
-| Missing | Pink, `#F6C1C4` |
-| Text on colours | Near black, `#111111` |
-| Font | System sans serif |
-| Body text | 16 px, line height 1.5 |
-| Spacing | 4, 8, 16, 24, 32 and 48 px |
-| Corners | 12 px |
-
-The three colours match the Round 1 deck. The doodle style itself is optional and depends on the final UI.
+| Theme | Light only |
+| Page and sidebar | White and `#f6f5f9` |
+| Main colour | Purple, `#6a3fa0` |
+| Clear | Green, `#dcf3dc` |
+| Unclear | Light purple, `#ede0f8` |
+| Missing or different | Pink, `#fbe0e1` |
+| Font | Figtree, 16 px, line height 1.55 |
 
 ## 7. Phone layout
 
-- Columns stack, with the client's message first and the review below.
-- Buttons are at least 44 px high.
-- The main action stays at the bottom of the step without covering content.
-- Nothing scrolls sideways at 360 px.
+- The client list and the chat are separate views, with a back button.
+- The brief covers the chat when opened.
+- The text box stays at the bottom.
+- Nothing scrolls sideways at 375 px.
 
 ## 8. Accessibility
 
 - Every input has a visible label.
 - The whole workflow can be completed with a keyboard, with visible focus.
 - Text contrast is at least 4.5 to 1.
-- Moving to a new step puts focus on its heading.
 - Results and errors are announced to screen readers.
 - Reduced motion settings are respected.
 
-## 9. Needed from Aariyan for the final UI
-
-- A reference image, sketch or link
-- Preferred colours and fonts
-- Doodle style from the deck, or something new
-- Logo, if there is one

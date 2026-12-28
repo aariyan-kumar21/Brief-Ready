@@ -87,6 +87,15 @@ In Round 2 the freelancer copies the questions to the client and pastes the repl
 | R17 | Label anything the freelancer adds or changes as "Proposed", never Confirmed | Ours |
 | R18 | Copy the brief and the questions | Problem statement |
 
+### Dashboard
+
+| ID | Requirement | Source |
+|---|---|---|
+| R22 | Add, rename, open and delete clients from a sidebar | Ours |
+| R23 | Give each client a chat that holds the request, review, guesses, replies and comparison | Ours |
+| R24 | Show every client's next step, settled details and rework at risk in an overview | Ours |
+| R25 | Accept more messages from the same client without losing guesses | Ours |
+
 ### Reliability and trust
 
 | ID | Requirement | Source |

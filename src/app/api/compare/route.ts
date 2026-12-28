@@ -10,7 +10,7 @@ const INSTRUCTION = `You compare a freelancer's guesses with a client's reply.
 Return one result for every question id.
 
 Rules:
-- "quote" is copied exactly from the reply: the shortest phrase that answers the question. Use an empty string if there is none.
+- "quote" is copied exactly from the reply: one unbroken phrase with every detail that answers the question, such as "add items to a cart and pay online". Use an empty string if there is none.
 - "match" means building the guess would satisfy the client.
 - "different" means the guess would need rework, or there was no guess.
 - "not_answered" means the reply does not settle the question.

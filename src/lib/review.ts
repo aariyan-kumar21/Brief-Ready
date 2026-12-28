@@ -73,7 +73,7 @@ export function buildPoints(raw: RawPoint[], message: string): Point[] {
   const missing = TOPIC_KEYS.filter((t) => t !== "constraints" && !found.some((f) => f.topic === t));
   const order = (t: Topic) => TOPIC_KEYS.indexOf(t);
   return [
-    ...found.sort((a, b) => order(a.topic) - order(b.topic)).map((f, i) => ({ ...f, id: `point-${i}` })),
+    ...found.sort((a, b) => order(a.topic) - order(b.topic)).map((f) => ({ ...f, id: `${f.topic}-${f.start}-${f.quote!.length}` })),
     ...missing.map((topic) => ({
       id: `missing-${topic}`,
       topic,

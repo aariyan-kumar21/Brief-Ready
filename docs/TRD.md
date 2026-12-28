@@ -19,7 +19,7 @@ Related: [PRD](PRD.md) | [Design](Design.md) | [Implementation plan](Implementat
 ## 2. Architecture
 
 ```text
-Browser (five screens, state kept in the tab)
+Browser (dashboard, clients saved in this browser)
    |
    |-- POST /api/review ---> mask contacts -> Gemini -> Zod -> quote checker -> gap checklist
    |                                            |
@@ -35,11 +35,11 @@ The brief and hour totals are calculated in the browser by plain functions, with
 ### Files
 
 ```text
-src/app/page.tsx               The page, its five steps and saved tab state
+src/app/page.tsx               The dashboard, client list, overview and saving
 src/app/globals.css            All colours, sizes and layout
 src/app/api/review/route.ts    Review endpoint
 src/app/api/compare/route.ts   Comparison endpoint
-src/components/                One file per screen, plus shared buttons and state
+src/components/                The chat, its cards, the brief panel and shared buttons
 src/lib/types.ts               Topics, shared types and Zod schemas
 src/lib/quotes.ts              Quote checker, vague words and contact masking
 src/lib/review.ts              Turns suggestions into a safe review and picks questions
@@ -57,9 +57,9 @@ Checked in Google's documentation on 28 December 2026:
 
 | Model | Free tier | Use |
 |---|---|---|
-| `gemini-3.8-flash` | Yes | Starting choice |
-| `gemini-helium` | Yes | To be compared during testing, not in the code yet |
-| `gemini-3.5-flash-lite` | Yes | Second attempt |
+| `gemini-3.8-flash` | Yes | Third attempt |
+| `gemini-helium` | Yes | Not used. It was overloaded during testing. |
+| `gemini-3.5-flash-lite` | Yes | First choice, with one retry |
 | `gemini-4-carbon`, `gemini-4-neon` | **No** | Blocked |
 
 **Rules**
@@ -69,9 +69,9 @@ Checked in Google's documentation on 28 December 2026:
 - Google Search and Maps tools are never used, as they are not in the free tier.
 - Free limits vary by model and account, and apply per project. The actual numbers must be read in Google AI Studio.
 - Requests use the Interactions API with a JSON schema, low thinking and `store: false`.
-- The final model is chosen by testing quote accuracy, missing details found and speed.
+- On 28 December 2026, Flash-Lite answered three out of three timing requests in 1 to 2 seconds. The two larger models failed all three. Accuracy across 20 messages is still to be tested.
 
-**Failure order:** first model, then one attempt with the second model, then the basic check. The user always sees which mode produced the result.
+**Failure order:** Flash-Lite, one retry, `gemini-3.8-flash`, then the basic check. The user always sees which mode produced the result.
 
 ## 4. Data model
 
@@ -131,7 +131,7 @@ Errors return a short plain message and a suitable status: 400 for bad input, 42
 - **Google may use free-tier text to improve its products.** The page says so before submission and asks users to leave out private details.
 - Email addresses and phone numbers are masked with the same number of characters, so quote positions still work. Names and addresses are not detected.
 - The basic check runs without contacting Google.
-- Round 2 has no database. Work is kept in the browser tab's session storage.
+- Round 2 has no database. Clients are kept in the browser's local storage until they are deleted, so anyone using the same browser can see them.
 - Messages and replies are never written to server logs.
 - The API key exists only in `.env.local` and Vercel's settings, and is never committed.
 - Client text is treated as data. Instructions inside it are ignored, and the quote checker still applies.
