@@ -102,7 +102,7 @@ progress::-moz-progress-bar { background: var(--ink); }
 }
 
 /* Main panel */
-.panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.panel { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .panel > header { display: flex; justify-content: flex-end; align-items: center; gap: 20px; padding: 18px 28px 12px; }
 .search { display: flex; flex: 0 1 560px; align-items: center; gap: 10px; min-width: 0; margin-right: auto; }
 .search svg { flex: none; width: 46px; height: 46px; padding: 13px; border: var(--edge); border-radius: 50%; background: var(--pink); }
@@ -119,10 +119,13 @@ h1, .panel .name { font-size: 34px; font-weight: 600; letter-spacing: -0.03em; }
 .panel .name:hover { border-color: var(--ink); }
 
 /* While reading down a chat, only the stage tabs stay on top. Keyboard focus brings a row back. */
-.panel > header, .title { flex: none; interpolate-size: allow-keywords; overflow: hidden; transition: height 0.25s ease, padding 0.25s ease, opacity 0.2s; }
-.tabs { transition: margin 0.25s ease; }
-.panel:has(.reading) > :is(header, .title):not(:has(:focus-visible)) { height: 0; padding-block: 0; opacity: 0; }
-.reading .tabs { margin-top: 16px; }
+.panel > header, .title, .bar { position: relative; z-index: 2; flex: none; background: var(--back); transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+/* A small overlap, so nothing shows through between the rows. */
+.title, .bar { margin-top: -1px; }
+/* The chat scrolls behind these rows, so leave its scrollbar uncovered. */
+.panel:has(.chat) > :is(header, .title), .bar { clip-path: inset(0 12px 0 0); }
+.panel:has(.reading):not(:has(> :is(header, .title) :focus-visible)) :is(.panel > header, .title, .bar) { transform: translateY(calc(16px - var(--rows))); }
+.chat .scroll { margin-top: calc(-1 * (var(--rows, 0px) + var(--bar, 0px))); padding-top: calc(var(--rows, 0px) + var(--bar, 0px)); scroll-padding-top: calc(var(--rows, 0px) + var(--bar, 0px)); }
 
 /* Dashboard */
 .overview { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) 290px; align-items: start; gap: 32px; min-height: 0; padding: 6px 28px 28px; overflow-y: auto; }
@@ -156,7 +159,7 @@ h1, .panel .name { font-size: 34px; font-weight: 600; letter-spacing: -0.03em; }
 
 /* Chat */
 .chat { display: flex; flex: 1; flex-direction: column; min-height: 0; }
-.tabs { margin: 0 28px 20px; }
+.bar { padding: 0 28px 20px; }
 .tabs button { flex: 1; min-width: 0; padding: 0 6px; }
 .tabs button:disabled { background: var(--soft); font-weight: 500; }
 /* Positioned, so hidden screen reader text scrolls with the chat instead of stretching the page. */
@@ -182,7 +185,7 @@ h1, .panel .name { font-size: 34px; font-weight: 600; letter-spacing: -0.03em; }
 .privacy { display: flex; gap: 10px; padding: 12px 6px 0; color: var(--muted); font-size: 14px; }
 .note { padding: 12px 16px; border: 1.5px dashed var(--ink); border-radius: 14px; background: var(--card); }
 .note.error { margin-bottom: 10px; background: var(--pink); }
-.panel > .note { margin: 0 28px 12px; }
+.panel > .note { position: relative; z-index: 1; margin: 0 28px 12px; box-shadow: 0 0 0 28px var(--back); }
 
 /* Wavy line between stages */
 .stage { display: grid; gap: 28px; min-width: 0; scroll-margin-top: 2px; }
@@ -292,7 +295,7 @@ mark.unclear { background: var(--unclear); }
   .thread, .stage { gap: 22px; }
   .overview, .thread, .composer { padding-inline: 14px; }
   .stats .block:nth-child(n) { grid-column: span 12; min-height: 0; }
-  .tabs { margin-inline: 14px 17px; }
+  .bar { padding-inline: 14px 17px; }
   .tabs button { font-size: 14px; }
   .welcome { padding: 4vh 14px 0; }
   .welcome :is(h1, h2) { font-size: 29px; }
@@ -315,5 +318,5 @@ mark.unclear { background: var(--unclear); }
 }
 @media (prefers-reduced-motion: reduce) {
   .toast > div { animation: none; }
-  button, .sidebar, .panel > header, .title, .tabs { transition: none; }
+  button, .sidebar, .panel > header, .title, .bar { transition: none; }
 }

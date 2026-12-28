@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MAX_TEXT, type Review, type Role } from "@/lib/types";
 import { BriefStage } from "./BriefStage";
 import { CompareStage } from "./CompareStage";
@@ -36,6 +36,24 @@ export function Chat({ project, role, status, setStatus, update, tell, switchTo 
   /** Reading down hides the search bar and client name. Scrolling back shows them. */
   const [reading, setReading] = useState(false);
   const last = useRef<number | null>(null);
+  const chat = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  /** Heights of the rows above the chat and of the stage tabs. */
+  const size = useRef({ rows: 0, bar: 0 });
+
+  // The chat scrolls underneath the rows and tabs, so they can slide away without moving it.
+  useLayoutEffect(() => {
+    const box = chat.current!;
+    const measure = () => {
+      size.current = { rows: box.offsetTop, bar: bar.current?.offsetHeight ?? 0 };
+      box.parentElement!.style.setProperty("--rows", `${size.current.rows}px`);
+      box.parentElement!.style.setProperty("--bar", `${size.current.bar}px`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [role, project.messages.length > 0]);
   const { review, messages, items, reviewed, briefOpen, draft, basic } = project;
   const { busy, error } = status;
   const freelancer = role === "freelancer";
@@ -76,35 +94,44 @@ export function Chat({ project, role, status, setStatus, update, tell, switchTo 
   const reached = !review || unread ? 1 : !items || !reviewed ? 2 : briefOpen ? 4 : 3;
   /** Highlights the tab of the stage being read. The end of the page always counts as the last stage. */
   const follow = ({ currentTarget: box }: React.UIEvent<HTMLElement>) => {
-    const line = box.getBoundingClientRect().top + 120;
+    const line = box.getBoundingClientRect().top + size.current.rows + size.current.bar + 60;
     const passed = [...box.querySelectorAll("[data-stage]")].filter((s) => s.getBoundingClientRect().top < line).length;
     const end = box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
     setViewing(end ? reached - 1 : Math.max(passed - 1, 0));
 
-    const moved = box.scrollTop - (last.current ?? box.scrollTop);
+    const moved = last.current === null ? 0 : box.scrollTop - last.current;
     if (last.current !== null && Math.abs(moved) < 8) return;
     last.current = box.scrollTop;
-    if (moved < 0 && !end) setReading(false);
-    // Hiding the rows makes this box taller, so short chats keep them to avoid jumping.
-    else if (moved > 0 && box.scrollHeight - box.clientHeight > 300) setReading(true);
+    // Near the top the rows stay, because there is nothing behind them yet.
+    setReading(moved > 0 && box.scrollTop > size.current.rows);
+  };
+  const jump = (i: number) => {
+    const stage = thread.current?.querySelectorAll<HTMLElement>("[data-stage]")[i];
+    const box = thread.current?.parentElement;
+    if (!stage || !box) return;
+    const { rows, bar } = size.current;
+    const down = Math.min(stage.offsetTop - bar - 16, box.scrollHeight - box.clientHeight);
+    box.scrollTop = down > box.scrollTop && down > rows ? down : stage.offsetTop - bar - rows;
   };
   let offset = 0;
 
   return (
-    <div className={`chat ${freelancer && reading ? "reading" : ""}`}>
+    <div ref={chat} className={`chat ${freelancer && reading ? "reading" : ""}`}>
       {freelancer && messages.length > 0 && (
-        <div className="tabs" role="group" aria-label="Go to a stage">
-          {["Request", "Understanding", "Comparison", "Brief"].map((name, i) => (
-            <button
-              key={name}
-              type="button"
-              disabled={i >= reached}
-              aria-current={i === Math.min(viewing, reached - 1) ? "step" : undefined}
-              onClick={() => thread.current?.querySelectorAll("[data-stage]")[i]?.scrollIntoView({ block: "start" })}
-            >
-              {name}
-            </button>
-          ))}
+        <div className="bar" ref={bar}>
+          <div className="tabs" role="group" aria-label="Go to a stage">
+            {["Request", "Understanding", "Comparison", "Brief"].map((name, i) => (
+              <button
+                key={name}
+                type="button"
+                disabled={i >= reached}
+                aria-current={i === Math.min(viewing, reached - 1) ? "step" : undefined}
+                onClick={() => jump(i)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
         </div>
       )}
       <div className="scroll" onScroll={follow}>
