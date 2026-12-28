@@ -1,5 +1,6 @@
 import type { BriefLine } from "@/lib/brief";
 import type { Item, Plan, Review, Role } from "@/lib/types";
+import { isPending } from "@/lib/understanding";
 
 /** One client and everything that happens in their chat. */
 export type Project = {
@@ -22,6 +23,8 @@ export type Project = {
   reviewed: boolean;
   /** A copy the client is changing after sending. The freelancer keeps the sent version until the changes are sent. */
   revision: Item[] | null;
+  /** The freelancer confirmed the details, which unlocks the brief. */
+  confirmed: boolean;
   briefOpen: boolean;
   edits: Record<string, string>;
   added: BriefLine[];
@@ -33,6 +36,9 @@ export type Update = (change: Partial<Project>) => void;
 export type Tell = (to: Role, news: string) => void;
 export const GAP = "\n\n";
 export const OTHER: Record<Role, Role> = { client: "freelancer", freelancer: "client" };
+
+/** Any change to the details closes the brief until the freelancer confirms them again. Their edits to it are kept. */
+export const UNCONFIRMED = { confirmed: false, briefOpen: false };
 
 export const newProject = (name: string): Project => ({
   id: crypto.randomUUID(),
@@ -48,7 +54,7 @@ export const newProject = (name: string): Project => ({
   items: null,
   reviewed: false,
   revision: null,
-  briefOpen: false,
+  ...UNCONFIRMED,
   edits: {},
   added: [],
   alerts: {},
@@ -59,6 +65,7 @@ export function progress(p: Project): { done: number; next: string; turn: Role |
   if (!p.messages.length) return { done: 0, next: "Waiting for a request", turn: "client" };
   if (!p.items) return { done: 1, next: "Your turn to write", turn: "freelancer" };
   if (!p.reviewed) return { done: 2, next: "Client is reviewing", turn: "client" };
+  if (p.items.some(isPending)) return { done: 3, next: "Client is checking your changes", turn: "client" };
   if (!p.briefOpen) return { done: 3, next: "Ready to compare", turn: "freelancer" };
   return { done: 4, next: "Brief is ready", turn: "nobody" };
 }

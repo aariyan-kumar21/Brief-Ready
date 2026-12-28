@@ -2,9 +2,9 @@
 
 import { useRef, useState } from "react";
 import { MAX_TEXT, TOPICS, TOPIC_KEYS, type Item, type Plan, type PlanPoint, type Point, type Question, type Topic } from "@/lib/types";
-import { applyRevision, clientWords, makeItems, openPoints, startRevision } from "@/lib/understanding";
+import { agreedChange, applyRevision, clientWords, isPending, makeItems, openPoints, startRevision } from "@/lib/understanding";
 import { post } from "./post";
-import type { Project, Tell, Update } from "./project";
+import { UNCONFIRMED, type Project, type Tell, type Update } from "./project";
 import { CopyButton, Icon, Notes, submitOnEnter } from "./ui";
 
 const GUIDE = [
@@ -272,6 +272,8 @@ function Answer({ item, label, set }: { item: Item; label: string; set: (change:
 
 /** What the client decided about one item, shown once the review is sent. */
 function decision(item: Item): [kind: string, name: string] {
+  if (isPending(item)) return ["to_be_confirmed", "Needs your answer"];
+  if (agreedChange(item)) return ["confirmed", "Change agreed"];
   if (item.verdict === "right") return ["confirmed", "That's right"];
   if (item.text) return ["different", "Not quite"];
   return clientWords(item) ? ["confirmed", "Answered"] : ["to_be_confirmed", "Not answered"];
@@ -291,18 +293,27 @@ export function ClientReview({ project, update, tell }: { project: Project; upda
   const undecided = items.map(withDraft).filter((i) => i.text && (!i.verdict || (i.verdict === "different" && !i.thread.some((n) => n.by === "client"))));
 
   const unanswered = items.map(withDraft).filter((i) => !i.text && !clientWords({ ...i, settled: i.thread.length })).length;
+  const waiting = sent.filter(isPending).map((i) => i.id);
+  const settled = items.filter((i) => !waiting.includes(i.id));
   const groups = [
-    { title: "Is this right?", items: items.filter((i) => i.from === "freelancer" && i.text) },
-    { title: "Please answer these", items: items.filter((i) => !i.text) },
-    { title: "From your message", items: items.filter((i) => i.from === "client") },
+    { title: "Do you agree with these changes?", items: items.filter((i) => waiting.includes(i.id)) },
+    { title: "Is this right?", items: settled.filter((i) => i.from === "freelancer" && i.text) },
+    { title: "Please answer these", items: settled.filter((i) => !i.text) },
+    { title: "From your message", items: settled.filter((i) => i.from === "client") },
   ].filter((g) => g.items.length);
+
+  /** The freelancer's own wording in the brief was for the old answer, so it goes when the answer changes. */
+  const editsWithout = (ids: string[]) => Object.fromEntries(Object.entries(project.edits).filter(([id]) => !ids.includes(id)));
+  /** Answers the change the freelancer suggested last. */
+  const answer = (item: Item, answer: "yes" | "no") => {
+    update({ items: sent.map((i) => (i.id === item.id ? { ...i, thread: i.thread.map((n, at) => (at === i.thread.length - 1 ? { ...n, answer } : n)) } : i)), ...(answer === "yes" && { edits: editsWithout([item.id]) }), ...UNCONFIRMED });
+    tell("freelancer", `${project.name} ${answer === "yes" ? "agreed" : "did not agree"} to your change on: ${TOPICS[item.topic].label}.`);
+  };
 
   const result = revision && applyRevision(sent, revision.map(withDraft));
   const send = () => {
     if (result) {
-      const ids = result.changed.map((i) => i.id);
-      // The freelancer's own wording in the brief was for the old answer.
-      update({ items: result.items, revision: null, edits: Object.fromEntries(Object.entries(project.edits).filter(([id]) => !ids.includes(id))) });
+      update({ items: result.items, revision: null, ...UNCONFIRMED, edits: editsWithout(result.changed.map((i) => i.id)) });
       return tell("freelancer", `${project.name} changed their response on: ${[...new Set(result.changed.map((i) => TOPICS[i.topic].label))].join(", ")}.`);
     }
     setItems((i) => {
@@ -317,7 +328,7 @@ export function ClientReview({ project, update, tell }: { project: Project; upda
     <>
       {reviewed && (
         <div className="note row wrap sent" role="status">
-          <span>{locked ? "Your responses were sent. Your freelancer is preparing the brief." : "You are editing your responses. Your freelancer sees the changes once you send them."}</span>
+          <span>{locked ? (waiting.length ? "Your freelancer suggested a change. Please answer it below." : "Your responses were sent. Your freelancer is preparing the brief.") : "You are editing your responses. Your freelancer sees the changes once you send them."}</span>
           {locked && (
             <button type="button" onClick={() => update({ revision: startRevision(sent) })}>
               <Icon name="edit" /> Edit responses
@@ -360,11 +371,18 @@ export function ClientReview({ project, update, tell }: { project: Project; upda
                     </div>
                   )}
                   {!locked && open && <Answer item={i} label={asked ? "Your answer" : "What I want instead"} set={(change) => set(i.id, change)} />}
-                  {notes.length > 0 && (
-                    <div className="comments">
-                      <Notes notes={notes} role="client" />
-                    </div>
-                  )}
+                  <Notes notes={notes} role="client">
+                    {isPending(original) && (
+                      <div className="choices" role="group" aria-label="Do you agree with this change?">
+                        <button type="button" className="main" onClick={() => answer(original, "yes")}>
+                          <Icon name="check" /> Yes, I agree
+                        </button>
+                        <button type="button" onClick={() => answer(original, "no")}>
+                          <Icon name="close" /> {i.text || clientWords(original) ? "No, keep my answer" : "No, I don't agree"}
+                        </button>
+                      </div>
+                    )}
+                  </Notes>
                 </li>
               );
             })}

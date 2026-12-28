@@ -57,7 +57,7 @@ Colour is never the only signal. Each label also has text.
 | **Confirmed** | The client said this |
 | **Unclear** | The client mentioned this, but it could mean several things |
 | **Missing** | The client did not mention this |
-| **Client agreed** | The freelancer's point, confirmed by the client |
+| **Client agreed** | The freelancer's point or suggested change, accepted by the client |
 | **Client's words** | The client explained this in a comment |
 | **Needs answer** | Shown as "To be confirmed" in the copied brief |
 | **Proposed** | Added or changed by you, not agreed yet |

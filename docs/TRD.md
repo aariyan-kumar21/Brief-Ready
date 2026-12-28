@@ -131,8 +131,9 @@ This is the most important code in the product. It treats all AI output as untru
 - Questions the client leaves empty stay "To be confirmed".
 - The score counts only the freelancer's own guesses. Details quoted from the client's message do not raise it.
 - **Hours wasted** is the sum of the freelancer's own hours for points marked different. They are entered in stage 3.
-- Replies made after the review do not change the comparison.
-- To change a sent response, the client edits a copy (`revision`). The freelancer keeps the sent version until the client sends the changes. Only changed items are replaced: their "Count as right" choice and brief edits are cleared, while hours and replies stay.
+- After the review, the freelancer can suggest a change to any answer. It counts only if the client agrees, and a newer answer from the client overrides it.
+- The brief opens only after the freelancer confirms the details, which is blocked while a suggestion waits for an answer. Any later change closes the brief until the details are confirmed again. Edits to other lines are kept.
+- To change a sent response, the client edits a copy (`revision`). The freelancer keeps the sent version until the client sends the changes. Only changed items are replaced: their "Count as right" choice and brief edits are cleared, while hours stay.
 
 ## 8. API
 

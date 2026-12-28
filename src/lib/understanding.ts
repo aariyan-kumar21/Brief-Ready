@@ -1,4 +1,4 @@
-import { TOPIC_KEYS, type Item, type OpenPoint, type Plan, type Point } from "./types";
+import { TOPIC_KEYS, type Item, type Note, type OpenPoint, type Plan, type Point } from "./types";
 
 const blank = { hours: "", thread: [], drafts: { client: "", freelancer: "" }, settled: 0 };
 
@@ -24,6 +24,15 @@ export const clientWords = (item: Item) =>
     .map((n) => n.text)
     .join(" ");
 
+/** The freelancer suggested a change and the client has not answered it. */
+export const isPending = (item: Item) => {
+  const last = item.thread.at(-1);
+  return last?.by === "freelancer" && !last.answer;
+};
+
+/** The latest suggested change the client agreed to. It replaces what they said before. */
+export const agreedChange = (item: Item) => item.thread.findLast((n) => n.answer === "yes")?.text;
+
 /** A copy of the sent answers for the client to change, without the replies that came later. */
 export const startRevision = (items: Item[]): Item[] =>
   items.map((i) => {
@@ -31,7 +40,7 @@ export const startRevision = (items: Item[]): Item[] =>
     return { ...i, thread, drafts: { ...i.drafts, client: thread.length ? "" : i.drafts.client } };
   });
 
-/** Puts changed answers into the sent items. Untouched items and all later replies stay as they are. */
+/** Puts changed answers into the sent items. Untouched items stay as they are. A new answer overrides every earlier suggestion. */
 export function applyRevision(items: Item[], revision: Item[]): { items: Item[]; changed: Item[] } {
   const words = (i: Item) => (i.verdict === "right" ? "" : clientWords(i).replace(/\s+/g, " "));
   const changed: Item[] = [];
@@ -41,7 +50,8 @@ export function applyRevision(items: Item[], revision: Item[]): { items: Item[];
     const edited = { ...found, settled: found.thread.length };
     if ((!old.text || edited.verdict === old.verdict) && words(edited) === words(old)) return old;
     // The freelancer judged the old answer, so that judgement no longer applies.
-    const item: Item = { ...old, verdict: edited.verdict, thread: [...edited.thread, ...old.thread.slice(old.settled)], settled: edited.settled, drafts: { ...old.drafts, client: "" }, overruled: undefined };
+    const later = old.thread.slice(old.settled).map((n): Note => (n.by === "freelancer" ? { ...n, answer: "no" } : n));
+    const item: Item = { ...old, verdict: edited.verdict, thread: [...edited.thread, ...later], settled: edited.settled, drafts: { ...old.drafts, client: "" }, overruled: undefined };
     changed.push(item);
     return item;
   });

@@ -282,6 +282,8 @@ mark.unclear { background: var(--unclear); }
 .comments { display: grid; gap: 10px; padding-left: 14px; border-left: 3px solid var(--ink); }
 .comments ul { display: grid; justify-items: start; gap: 8px; }
 .comments li { max-width: 100%; padding: 6px 14px 8px; border: var(--edge); border-radius: 4px 14px 14px 14px; background: var(--card); overflow-wrap: anywhere; }
+.comments .choices { padding-bottom: 3px; }
+.comments .link { justify-self: start; }
 .comments li.client { background: var(--lavender); }
 .comments form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
 .answer.box { padding: 5px; border-radius: 14px; }

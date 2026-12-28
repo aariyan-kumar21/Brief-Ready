@@ -78,33 +78,23 @@ export function submitOnEnter(e: React.KeyboardEvent<HTMLTextAreaElement>) {
   e.currentTarget.form?.requestSubmit();
 }
 
-export const Notes = ({ notes, role }: { notes: Item["thread"]; role: Role }) =>
+/** Notes on one item. `children` holds what this side can do about the last one. */
+export const Notes = ({ notes, role, children }: { notes: Item["thread"]; role: Role; children?: React.ReactNode }) =>
   notes.length > 0 && (
-    <ul>
-      {notes.map((n, i) => (
-        <li key={i} className={n.by}>
-          <span className="who">{n.by === role ? "You" : n.by === "client" ? "Client" : "Freelancer"}</span>
-          {n.text}
-        </li>
-      ))}
-    </ul>
-  );
-
-/** Comments on one item, with a box to add another. Unsent text is kept on the item. `skip` hides comments already shown elsewhere. */
-export function Thread({ item, role, label, button, skip = 0, set, onPost }: { skip?: number; item: Item; role: Role; label: string; button: string; set: (change: Partial<Item>) => void; onPost: (thread: Item["thread"]) => void }) {
-  const draft = item.drafts[role];
-  return (
     <div className="comments">
-      <Notes notes={item.thread.slice(skip)} role={role} />
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (draft.trim()) onPost([...item.thread, { by: role, text: draft.trim() }]);
-        }}
-      >
-        <textarea rows={1} maxLength={1000} aria-label={`${label}: ${item.text || item.question}`} placeholder={label} value={draft} onChange={(e) => set({ drafts: { ...item.drafts, [role]: e.target.value } })} onKeyDown={submitOnEnter} />
-        <button disabled={!draft.trim()}>{button}</button>
-      </form>
+      <ul>
+        {notes.map((n, i) => (
+          <li key={i} className={n.by}>
+            <span className="who">{n.by === role ? "You" : n.by === "client" ? "Client" : "Freelancer"}</span>
+            {n.text}
+            {n.answer && (
+              <span className="who">
+                {role === "client" ? "You" : "The client"} {n.answer === "yes" ? "agreed to this" : "did not agree to this"}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {children}
     </div>
   );
-}

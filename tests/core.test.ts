@@ -5,7 +5,7 @@ import { basicPlan, buildPlan } from "@/lib/plan";
 import { locate, maskContacts } from "@/lib/quotes";
 import { buildPoints, checkPoint, pickQuestions } from "@/lib/review";
 import type { Item, RawPoint } from "@/lib/types";
-import { applyRevision, clientWords, makeItems, openPoints, score, startRevision } from "@/lib/understanding";
+import { agreedChange, applyRevision, isPending, clientWords, makeItems, openPoints, score, startRevision } from "@/lib/understanding";
 
 const RESTAURANT = "Build a website where customers can order food.";
 const raw = (p: Partial<RawPoint>): RawPoint => ({ topic: "features", text: "", status: "confirmed", quote: "", question: "", ...p });
@@ -134,10 +134,24 @@ describe("client review and brief", () => {
     const item = result.items.find((i) => i.id === ordering)!;
     expect(clientWords(item)).toBe("Cart with UPI");
     expect(item).toMatchObject({ hours: "20", overruled: undefined, settled: 1 });
-    expect(item.thread[1]).toEqual(reply);
+    expect(item.thread[1]).toEqual({ ...reply, answer: "no" });
 
     const cleared = applyRevision(sent, copy.map((i) => (i.id === budget ? { ...i, thread: [] } : i)));
     expect(cleared.changed.map((i) => i.id)).toEqual([budget]);
+  });
+  it("uses a suggested change only after the client agrees", () => {
+    const suggest = (answer?: "yes" | "no") =>
+      reviewed({ [ordering]: "Single page" }).map((i) => (i.id === ordering ? { ...i, thread: [...i.thread, { by: "freelancer" as const, text: "Several pages", answer }] } : i));
+    expect(suggest().filter(isPending).map((i) => i.id)).toEqual([ordering]);
+    expect(line(suggest(), ordering)).toMatchObject({ text: "Single page", label: "answered" });
+    expect(line(suggest("no"), ordering)).toMatchObject({ text: "Single page", label: "answered" });
+    expect(line(suggest("yes"), ordering)).toMatchObject({ text: "Several pages", label: "agreed" });
+
+    // A newer answer from the client overrides the change they agreed to.
+    const sent = suggest("yes");
+    const { items: next } = applyRevision(sent, startRevision(sent).map((i) => (i.id === ordering ? { ...i, thread: [{ by: "client", text: "Two pages" }] } : i)));
+    expect(agreedChange(next.find((i) => i.id === ordering)!)).toBeUndefined();
+    expect(line(next, ordering).text).toBe("Two pages");
   });
   it("shows topics nobody raised as still to be confirmed", () => {
     const lines = buildBrief(reviewed({}), {}, []);

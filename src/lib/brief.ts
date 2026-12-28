@@ -1,6 +1,6 @@
 import { findVague, UNSURE } from "./quotes";
 import { TOPICS, TOPIC_KEYS, type Item, type Topic } from "./types";
-import { clientWords } from "./understanding";
+import { agreedChange, clientWords } from "./understanding";
 
 export type Label = "confirmed" | "agreed" | "answered" | "to_be_confirmed" | "proposed";
 export type BriefLine = { id: string; topic: Topic; text: string; label: Label; quote?: string };
@@ -8,6 +8,8 @@ export const TBC = "To be confirmed";
 
 function toLine(item: Item): BriefLine {
   const { id, topic, text, quote, question, verdict } = item;
+  const change = agreedChange(item);
+  if (change) return { id, topic, text: change, label: "agreed" };
   if (verdict === "right") return item.from === "client" ? { id, topic, text, label: "confirmed", quote } : { id, topic, text, label: "agreed" };
   const said = clientWords(item);
   // "As soon as possible" is an answer, but it does not settle a date.

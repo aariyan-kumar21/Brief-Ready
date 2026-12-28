@@ -58,7 +58,8 @@ export type PlanPoint = Question & { quote?: string };
 export type Plan = { request: string; notes: string; points: PlanPoint[]; questions: Question[]; mode: Mode; notice?: string };
 
 export type Role = "client" | "freelancer";
-export type Note = { by: Role; text: string };
+/** `answer` is what the client said to a change the freelancer suggested. */
+export type Note = { by: Role; text: string; answer?: "yes" | "no" };
 
 /** One thing the client reviews: a detail they gave, a guess by the freelancer, or an open question. */
 export type Item = {
@@ -75,7 +76,7 @@ export type Item = {
   verdict?: "right" | "different";
   thread: Note[];
   drafts: Record<Role, string>;
-  /** How many notes existed when the review was sent. Later notes are discussion, not requirements. */
+  /** How many notes existed when the review was sent. Later notes are changes the freelancer suggested, which count only once the client agrees. */
   settled: number;
   /** The freelancer decided a comment does not count as a wrong guess. */
   overruled?: boolean;
