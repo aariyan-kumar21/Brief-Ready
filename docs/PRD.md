@@ -101,6 +101,7 @@ In Round 2 both sides run in the same browser. There are no accounts yet.
 | R25 | Switch between the Client and Freelancer sides | Ours |
 | R26 | Notify the other side when something is sent | Ours |
 | R27 | Never show the freelancer's hours or comparison to the client | Ours |
+| R28 | Search clients by name, request or feature | Ours |
 
 ### Reliability and trust
 

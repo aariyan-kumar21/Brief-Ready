@@ -31,6 +31,7 @@ export default function Home() {
   const [statuses, setStatuses] = useState<Record<string, Status>>({});
   const [toast, setToast] = useState<{ id: string; to: Role; news: string } | null>(null);
   const [unsaved, setUnsaved] = useState(false);
+  const [search, setSearch] = useState("");
 
   // shortcut: both sides share this browser, move projects to a database when the client gets their own link.
   useEffect(() => setProjects(load()), []);
@@ -78,6 +79,8 @@ export default function Home() {
     setOpenId("");
   };
   const initials = (name: string) => (name.match(/\b[\p{L}\p{N}]/gu) ?? ["?"]).slice(0, 2).join("").toUpperCase();
+  const find = search.trim().toLowerCase();
+  const found = projects.filter((p) => [p.name, ...p.messages, ...(p.items ?? []).map((i) => i.text)].some((text) => text.toLowerCase().includes(find)));
   const waiting = (as: Role) => projects.filter((p) => p.alerts[as]).length;
 
   return (
@@ -112,7 +115,10 @@ export default function Home() {
           <nav aria-label="Your project">
             <label>
               You are viewing as
-              <select value={openId} onChange={(e) => go("client", e.target.value)}>
+              <select value={openId} onChange={(e) => {
+                  go("client", e.target.value);
+                  e.target.blur();
+                }}>
                 {projects.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
@@ -130,7 +136,6 @@ export default function Home() {
             </ol>
           </nav>
         )}
-        {unsaved && <p className="foot">This browser is not saving your work. Copy anything important.</p>}
         <p className="profile">
           <span aria-hidden="true">{role === "freelancer" ? "F" : initials(open?.name ?? "")}</span>
           {role === "freelancer" ? "Freelancer" : open?.name}
@@ -143,6 +148,42 @@ export default function Home() {
 
       <div className="panel">
         <header>
+          {role === "freelancer" && (
+            <label className="search">
+              <Icon name="search" />
+              <input
+                type="search"
+                aria-label="Search clients and requests"
+                placeholder="Search clients, requests, features..."
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  // Results show on the dashboard.
+                  setOpenId("");
+                }}
+              />
+            </label>
+          )}
+          <div className="switch" role="group" aria-label="Choose a side">
+            {ROLES.map(({ role: r, name }) => (
+              <button key={r} type="button" aria-pressed={role === r} onClick={() => go(r)}>
+                {name}
+                {role !== r && waiting(r) > 0 && (
+                  <span className="dot">
+                    {waiting(r)}
+                    <span className="sr-only"> new</span>
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        </header>
+        {unsaved && (
+          <p className="note error" role="alert">
+            This browser is not saving your work. Copy anything important.
+          </p>
+        )}
+        <div className="title">
           {open && role === "freelancer" && (
             <button type="button" className="icon phone-only" aria-label="Back to clients" onClick={() => setOpenId("")}>
               <Icon name="back" />
@@ -165,20 +206,7 @@ export default function Home() {
           ) : (
             <h1>{open ? "Your project" : "Dashboard"}</h1>
           )}
-          <div className="switch" role="group" aria-label="Choose a side">
-            {ROLES.map(({ role: r, name }) => (
-              <button key={r} type="button" aria-pressed={role === r} onClick={() => go(r)}>
-                {name}
-                {role !== r && waiting(r) > 0 && (
-                  <span className="dot">
-                    {waiting(r)}
-                    <span className="sr-only"> new</span>
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-        </header>
+        </div>
 
         {open ? (
           <Chat
@@ -198,11 +226,11 @@ export default function Home() {
           <div className="overview">
             {projects.length ? (
               <ul>
-                {projects.map((p, i) => {
+                {found.map((p) => {
                   const { done, next } = progress(p);
                   const total = p.reviewed && p.items ? score(p.items) : null;
                   return (
-                    <li key={p.id} className={`block c${(projects.length - i) % 4}`}>
+                    <li key={p.id} className="block">
                       <div className="row">
                         <span className="tag dark">{p.alerts.freelancer ? "New" : next}</span>
                         {total && <span>{total.hours} hours saved</span>}
@@ -223,6 +251,7 @@ export default function Home() {
                     </li>
                   );
                 })}
+                {!found.length && <li role="status">Nothing matches &quot;{search.trim()}&quot;.</li>}
               </ul>
             ) : (
               <div className="welcome">
