@@ -8,24 +8,24 @@
 
 BriefReady turns a client's message into a project brief that both sides have checked. The freelancer writes down what they understood, the client corrects it, and only then does the work start.
 
-<table>
-<tr>
-<td align="center" width="92"><img src="docs/img/logos/nextjs.svg" alt="" width="44"><br><sub><b>Next.js</b></sub></td>
-<td align="center" width="92"><img src="docs/img/logos/react.svg" alt="" width="44"><br><sub><b>React</b></sub></td>
-<td align="center" width="92"><img src="docs/img/logos/typescript.svg" alt="" width="44"><br><sub><b>TypeScript</b></sub></td>
-<td align="center" width="92"><img src="docs/img/logos/nodejs.svg" alt="" width="44"><br><sub><b>Node.js</b></sub></td>
-<td align="center" width="92"><img src="docs/img/logos/zod.svg" alt="" width="44"><br><sub><b>Zod</b></sub></td>
-<td align="center" width="92"><img src="docs/img/logos/vitest.svg" alt="" width="44"><br><sub><b>Vitest</b></sub></td>
-<td align="center" width="92"><img src="docs/img/logos/gemini.svg" alt="" width="44"><br><sub><b>Gemini</b></sub></td>
-</tr>
-</table>
+<p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/logos/nextjs-dark.svg"><img src="docs/img/logos/nextjs.svg" alt="Next.js" title="Next.js" height="44"></picture>&nbsp;&nbsp;&nbsp;
+<img src="docs/img/logos/react.svg" alt="React" title="React" height="44">&nbsp;&nbsp;&nbsp;
+<img src="docs/img/logos/typescript.svg" alt="TypeScript" title="TypeScript" height="44">&nbsp;&nbsp;&nbsp;
+<img src="docs/img/logos/nodejs.svg" alt="Node.js" title="Node.js" height="44">&nbsp;&nbsp;&nbsp;
+<img src="docs/img/logos/zod.svg" alt="Zod" title="Zod" height="44">&nbsp;&nbsp;&nbsp;
+<img src="docs/img/logos/vitest.svg" alt="Vitest" title="Vitest" height="44">&nbsp;&nbsp;&nbsp;
+<img src="docs/img/logos/gemini.svg" alt="Google Gemini" title="Google Gemini" height="44">
+</p>
 
-**[The problem](#the-problem)** ·
-**[How it works](#how-it-works)** ·
-**[How it is different](#how-it-is-different)** ·
-**[Run it](#run-it-in-2-minutes)** ·
-**[Limits](#honest-limits)** ·
-**[Docs](docs/)**
+<p>
+<a href="#the-problem"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/nav/problem-dark.svg"><img src="docs/img/nav/problem.svg" alt="The problem" height="24" align="middle"></picture></a> ·
+<a href="#how-it-works"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/nav/how-dark.svg"><img src="docs/img/nav/how.svg" alt="How it works" height="24" align="middle"></picture></a> ·
+<a href="#how-it-is-different"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/nav/different-dark.svg"><img src="docs/img/nav/different.svg" alt="How it is different" height="24" align="middle"></picture></a> ·
+<a href="#run-it-in-2-minutes"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/nav/run-dark.svg"><img src="docs/img/nav/run.svg" alt="Run it" height="24" align="middle"></picture></a> ·
+<a href="#honest-limits"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/nav/limits-dark.svg"><img src="docs/img/nav/limits.svg" alt="Limits" height="24" align="middle"></picture></a> ·
+<a href="docs/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/nav/docs-dark.svg"><img src="docs/img/nav/docs.svg" alt="Docs" height="24" align="middle"></picture></a>
+</p>
 
 *HackTheFuture, BuildX · Team Black Order · Aariyan Kumar*
 
