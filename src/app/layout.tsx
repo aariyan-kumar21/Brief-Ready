@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Figtree } from "next/font/google";
+import { Outfit } from "next/font/google";
 import "./globals.css";
 
-const font = Figtree({ subsets: ["latin"], variable: "--font" });
+const font = Outfit({ subsets: ["latin"], variable: "--font" });
 
 export const metadata: Metadata = {
   title: "BriefReady",

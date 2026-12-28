@@ -1,6 +1,6 @@
 # BriefReady: Product Requirements (PRD)
 
-**Team:** Black Order (Aariyan Kumar, solo) | **Event:** HackTheFuture, BuildX | **Status:** Draft for approval
+**Team:** Black Order (Aariyan Kumar, solo) | **Event:** HackTheFuture, BuildX | **Status:** Updated on 28 December 2026 for the two-sided version
 
 Related: [TRD](TRD.md) | [Design](Design.md) | [Implementation plan](Implementation-Plan.md)
 
@@ -8,7 +8,7 @@ Related: [TRD](TRD.md) | [Design](Design.md) | [Implementation plan](Implementat
 
 BriefReady turns one pasted client message into an editable project brief. It shows what the client confirmed, what is unclear and what is missing, with the client's own words as proof.
 
-Its main feature, **Guess Check**, asks the freelancer to write down what they would have assumed. It then compares those guesses with the client's real answers, before any work starts.
+Its main feature, **Guess Check**, asks the freelancer to write down what they think the client wants. The client confirms or corrects each point, and the freelancer sees what they got right, before any work starts.
 
 ## 2. Problem
 
@@ -41,14 +41,18 @@ These are targets, not results. Real figures will be reported after testing.
 
 ## 5. The workflow
 
-1. **Paste:** the freelancer pastes the client's message.
-2. **Find gaps:** BriefReady labels each detail Confirmed, Unclear or Missing.
-3. **Assume:** the freelancer writes a guess and the rework hours for each open question, then locks them.
-4. **Answer:** the client answers up to five short questions.
-5. **Compare:** BriefReady shows which guesses were wrong and the hours at risk.
-6. **Approve:** the client approves the brief (Round 3).
+The Client and Freelancer buttons switch sides. Each time one side sends something, the other gets a notification.
 
-In Round 2 the freelancer copies the questions to the client and pastes the reply back in. In Round 3 the client answers through a private link.
+| Stage | Side | What happens |
+|---|---|---|
+| 1. Request | Client | Describes what they want |
+| | Freelancer | Sees what is Confirmed, Unclear and Missing |
+| 2. Understanding | Freelancer | Writes what they think the client wants, with private rework hours |
+| | Client | Confirms each point, or comments with what they want instead |
+| 3. Comparison | Freelancer only | Sees what was right, what was different and the hours that would have been wasted |
+| 4. Final brief | Freelancer | Edits and copies the brief |
+
+In Round 2 both sides run in the same browser. There are no accounts yet.
 
 ## 6. Round 2 requirements
 
@@ -71,11 +75,11 @@ In Round 2 the freelancer copies the questions to the client and pastes the repl
 | ID | Requirement | Source |
 |---|---|---|
 | R8 | Suggest up to five prioritised questions that can be copied | Problem statement |
-| R9 | Record a guess and estimated rework hours for each question | Ours |
-| R10 | Lock guesses before the client's reply can be entered | Ours |
-| R11 | Compare guesses with the reply as Match, Different or Not answered, quoting the reply | Ours |
-| R12 | Let the freelancer overrule any comparison | Ours |
-| R13 | Show the number of wrong guesses and the total hours at risk | Ours |
+| R9 | Record what the freelancer understood, with estimated rework hours, for each open point | Ours |
+| R10 | Let the freelancer add features, or leave a point empty to ask the client | Ours |
+| R11 | Let the client confirm each point or explain what they want in a comment thread | Ours |
+| R12 | Compare both versions for the freelancer only, and let them overrule a result | Ours |
+| R13 | Show how many guesses were right, how many were different and the hours that would have been wasted | Ours |
 
 ### Editable brief
 
@@ -87,14 +91,16 @@ In Round 2 the freelancer copies the questions to the client and pastes the repl
 | R17 | Label anything the freelancer adds or changes as "Proposed", never Confirmed | Ours |
 | R18 | Copy the brief and the questions | Problem statement |
 
-### Dashboard
+### Dashboard and two sides
 
 | ID | Requirement | Source |
 |---|---|---|
 | R22 | Add, rename, open and delete clients from a sidebar | Ours |
-| R23 | Give each client a chat that holds the request, review, guesses, replies and comparison | Ours |
-| R24 | Show every client's next step, settled details and rework at risk in an overview | Ours |
-| R25 | Accept more messages from the same client without losing guesses | Ours |
+| R23 | Give each client a chat that holds every stage | Ours |
+| R24 | Show every client's progress in an overview | Ours |
+| R25 | Switch between the Client and Freelancer sides | Ours |
+| R26 | Notify the other side when something is sent | Ours |
+| R27 | Never show the freelancer's hours or comparison to the client | Ours |
 
 ### Reliability and trust
 
@@ -106,17 +112,15 @@ In Round 2 the freelancer copies the questions to the client and pastes the repl
 
 ## 7. Round 3: the three improvements
 
-The three improvements we will name in the Round 2 submission:
+The side-by-side comparison was planned for Round 3 but is now built. The list must be chosen again before the Round 2 submission.
 
-1. **Private client link:** the client answers the questions on their own page, without an account.
-2. **Two Versions:** a side-by-side view of what the freelancer assumed and what the client wanted.
-3. **Approved Handoff:** a "You will get / You won't get" brief that the client approves.
-
-A gap report may be added only if these three are finished.
+1. **Private client link:** the client uses their own page on their own device.
+2. **Approved Handoff:** a "You will get / You won't get" brief that the client approves.
+3. **To be decided.**
 
 ## 8. Not building
 
-Live chat, user accounts, payments, integrations, price estimates, file uploads and mobile apps.
+Instant messaging, user accounts, payments, integrations, price estimates, file uploads and mobile apps.
 
 **Possible later:** Hinglish and other Indian languages, contradiction checks and more project types.
 
@@ -129,16 +133,16 @@ Live chat, user accounts, payments, integrations, price estimates, file uploads 
 | Review | "Build a website" is Confirmed. "can order food" is Unclear. Launch date, budget and content are Missing. |
 | Question | How should customers order and pay? |
 | Guess | Orders by WhatsApp, 20 hours to redo |
-| Client reply | "They should add items to a cart and pay online." |
-| Comparison | Different, 20 hours at risk |
-| Brief | Cart and online payment, marked as answered by the client |
+| Client review | "Not quite", with the comment "They should add items to a cart and pay online." |
+| Comparison | Different, 20 hours would have been wasted |
+| Brief | Cart and online payment, marked as the client's words |
 
 The 20 hours is an example entered by the freelancer, not a measured figure.
 
 ## 10. Round 2 is done when
 
 - A new visitor can go from a pasted message to a copied brief without help.
-- The main example gives the result above, with AI and with the basic check. In the basic check, the freelancer chooses Match or Different.
+- The main example gives the result above, with AI and with the basic check.
 - An invented quote can never be shown as Confirmed. Automated tests prove this.
 - The site is live at a public link and the source code can be opened by the judges.
 - The README covers the architecture, AI use, libraries, limits and contributions.

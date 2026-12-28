@@ -28,13 +28,6 @@ export const RawPoint = z.object({
 export const RawReview = z.object({ points: z.array(RawPoint) });
 export type RawPoint = z.infer<typeof RawPoint>;
 
-export const RawComparison = z.object({
-  results: z.array(
-    z.object({ id: z.string(), result: z.enum(["match", "different", "not_answered"]), quote: z.string() }),
-  ),
-});
-export type RawComparison = z.infer<typeof RawComparison>;
-
 export type Point = {
   id: string;
   topic: Topic;
@@ -52,15 +45,30 @@ export type Mode = "ai" | "basic";
 export type Review = { message: string; points: Point[]; mode: Mode; notice?: string };
 export type Question = { id: string; topic: Topic; text: string };
 export type Guess = { text: string; hours: string };
-export type Answer = { id: string; result: "match" | "different" | "not_answered" | "needs_review"; said: string };
+export type Extra = Guess & { id: string; topic: Topic };
+
+export type Role = "client" | "freelancer";
+export type Note = { by: Role; text: string };
+
+/** One thing the client reviews: a detail they gave, a guess by the freelancer, or an open question. */
+export type Item = {
+  id: string;
+  topic: Topic;
+  /** Who the detail came from. Only the freelancer's own guesses are scored. */
+  from: Role;
+  question: string;
+  /** Empty when the freelancer had no guess and is only asking. */
+  text: string;
+  hours: string;
+  quote?: string;
+  verdict?: "right" | "different";
+  thread: Note[];
+  drafts: Record<Role, string>;
+  /** How many notes existed when the review was sent. Later notes are discussion, not requirements. */
+  settled: number;
+  /** The freelancer decided a comment does not count as a wrong guess. */
+  overruled?: boolean;
+};
 
 export const MAX_TEXT = 6000;
 export const ReviewInput = z.object({ message: z.string().trim().min(10).max(MAX_TEXT), basic: z.boolean() });
-export const CompareInput = z.object({
-  reply: z.string().trim().min(1).max(MAX_TEXT),
-  basic: z.boolean(),
-  questions: z
-    .array(z.object({ id: z.string().max(60), text: z.string().max(500), guess: z.string().max(500) }))
-    .min(1)
-    .max(5),
-});

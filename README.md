@@ -1,6 +1,6 @@
 # BriefReady
 
-BriefReady turns a client's message into a clear project brief. It shows what is confirmed, unclear and missing, with the client's own words as proof. **Guess Check** then compares what the freelancer would have assumed with what the client actually wants.
+BriefReady turns a client's message into a clear project brief. It shows what is confirmed, unclear and missing, with the client's own words as proof. **Guess Check** then compares what the freelancer understood with what the client actually wants, before any work starts.
 
 Built by **Aariyan Kumar** (team Black Order) for HackTheFuture, BuildX.
 
@@ -24,8 +24,9 @@ The site also works without a key. It then uses the basic check, which has no AI
 |---|---|
 | The API key | `.env.local` (private, never uploaded) |
 | Colours, fonts and layout | `src/app/globals.css` |
-| The chat, sidebar or brief | `src/components/` and `src/app/page.tsx` |
-| The instructions given to the AI | `src/app/api/` |
+| The frame, sidebar and Client or Freelancer switch | `src/app/page.tsx` |
+| Each stage of the chat | `src/components/`, one file per stage |
+| The instructions given to the AI | `src/app/api/review/route.ts` |
 | The rules that check quotes | `src/lib/quotes.ts` and `src/lib/review.ts` |
 | The questions and topics | `src/lib/types.ts` |
 | The free AI models | `src/lib/gemini.ts` |
@@ -34,11 +35,12 @@ The site also works without a key. It then uses the basic check, which has no AI
 
 ## How it works
 
-1. **Add a client** in the sidebar. Each client has a chat.
-2. **Paste the request.** Gemini suggests points. Code accepts one only if its quote is really in the message, then adds vague words and missing topics.
-3. **Lock your guesses** with rework hours, then copy the questions for the client.
-4. **Paste the reply.** Gemini compares it with the guesses. Code checks its quotes, and the freelancer can overrule it.
-5. **Open the brief.** Confirmed and answered details are filled in. Everything else stays "To be confirmed".
+The buttons at the top right switch between the **Client** and **Freelancer** sides. A wavy line separates each stage.
+
+1. **Request:** the client describes what they want. Gemini suggests points for the freelancer. Code accepts one only if its quote is really in the message, then adds vague words and missing topics.
+2. **Understanding:** the freelancer writes what they think the client wants, with private rework hours. The client confirms each point or comments with what they want instead.
+3. **Comparison:** only the freelancer sees what they got right, what was different, and the hours that would have been wasted.
+4. **Final brief:** agreed details and the client's own words are filled in. Everything else stays "To be confirmed".
 
 If the AI fails, it retries, tries a second free model, and then uses the basic check.
 
@@ -51,6 +53,8 @@ If the AI fails, it retries, tries a second free model, and then uses the basic 
 
 ## Known limits
 
+- Both sides run in the same browser. The switch shows the workflow, but there are no accounts or separate logins yet.
+- The hours come from the freelancer's own estimates. They are not measured.
 - A matching quote proves the client wrote the words, not that the AI understood them. People should always check the labels.
 - The basic check knows common English requests only.
 - The request limit is counted per server, so it is approximate when hosted.

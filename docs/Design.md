@@ -2,7 +2,7 @@
 
 Related: [PRD](PRD.md) | [TRD](TRD.md) | [Implementation plan](Implementation-Plan.md)
 
-**Approach:** a light dashboard for the freelancer. Clients are listed on the left, and each client opens as a chat, chosen by Aariyan on 28 December 2026. It replaced the first five-step page.
+**Approach:** a neo-brutalist dashboard with two sides, Client and Freelancer, based on reference images chosen by Aariyan on 28 December 2026. It replaced the earlier designs.
 
 ## 1. Design principles
 
@@ -15,35 +15,33 @@ Related: [PRD](PRD.md) | [TRD](TRD.md) | [Implementation plan](Implementation-Pl
 ## 2. Page structure
 
 ```text
-BriefReady      | Spice Garden                      [Brief] [Delete] | Project brief  [Copy]
-[+ New client]  |                                                    |
-Overview        |                     "Build a website where..."     | Features    ANSWERED
-                | I found 1 clear, 1 unclear and 7 missing details.  | Deadline    NEEDS ANSWER
-Clients         | [ Clear / Not clear yet / Not mentioned ]          | Budget      PROPOSED
-Spice Garden    | [ Guess Check: questions, guesses, hours ]         |
-  2 still open  |                     "They should add items..."     | Deliverables checklist
-Client 1        | [ 1 of 2 guesses wrong | 20 h at risk ]            |
-                | [ Paste the reply from Spice Garden         Send ] |
+ dark frame
+ BriefReady      | Test Cafe                    [Client 1] [Freelancer]
+ [+ Add client]  |
+ Overview        | ~~~~~~~~~ Stage 1: What they asked for ~~~~~~~~~
+                 | "Build a website where customers can order food."
+ Your clients    | [ Confirmed ]   [ Unclear ]   [ Missing ]
+ Test Cafe       | ~~~~~~~~~ Stage 2: What you understood ~~~~~~~~~
+  ====----       | [ I think you want...            ] [ Hours ]
+ Spice Garden    |                                    [ Send to client ]
 ```
 
-- **Sidebar:** add a client, open the overview, or open a client. Each client shows its next step.
-- **Overview:** every client with next step, settled details and rework at risk.
-- **Chat:** the main area. It works like a normal AI chat.
-- **Brief:** opens beside the chat and updates by itself.
+- **Sidebar, freelancer:** add a client, open the overview or open a client. Each client shows a progress bar and new activity.
+- **Sidebar, client:** only their own project and its stages.
+- **Top right:** the Client and Freelancer buttons, with a count of new activity on the other side.
+- **Notification:** a yellow pop-up with a button to switch sides.
+- **Wavy line:** separates every stage and carries its name.
 
-Round 3 adds a separate page for the client.
+## 3. The stages
 
-## 3. The chat, step by step
+| Stage | Client sees | Freelancer sees |
+|---|---|---|
+| 1. Request | A text box and three examples | The request with marked words, and three colour blocks |
+| 2. Understanding | Each point with "Yes, that's right" and "Not quite", plus comments | A form with one box for each open point |
+| 3. Comparison | Nothing | Right, different and wasted hours, then both versions side by side |
+| 4. Final brief | Nothing | An editable brief and a deliverables checklist |
 
-1. **Empty chat:** asks "What did Client 1 ask for?" and offers three examples.
-2. **Request pasted:** it appears as a bubble with the clear and unclear words marked.
-3. **Review:** details are grouped as Clear, Not clear yet and Not mentioned. Labels can be changed and details removed.
-4. **Guess Check:** up to five questions, each with a guess and hours to redo. The questions can be reworded, then locked and copied.
-5. **Reply pasted:** the text box asks for the client's reply once the guesses are locked.
-6. **Comparison:** shows wrong guesses and hours at risk first, then each answer, which can be overruled.
-7. **More messages:** more of the request can be pasted before locking, and more replies after it.
-
-The text box also chooses between AI review and the basic check, and says when text goes to Google. Enter sends, and Shift with Enter adds a line.
+The freelancer's hours never appear on the client side.
 
 ## 4. Labels
 
@@ -54,8 +52,9 @@ Colour is never the only signal. Each label also has text.
 | **Confirmed** | The client said this |
 | **Unclear** | The client mentioned this, but it could mean several things |
 | **Missing** | The client did not mention this |
-| **Answered** | The client answered this in their reply |
-| **To be confirmed** | Still needs an answer |
+| **Client agreed** | The freelancer's guess, confirmed by the client |
+| **Client's words** | The client explained this in a comment |
+| **Needs answer** | Shown as "To be confirmed" in the copied brief |
 | **Proposed** | Added or changed by you, not agreed yet |
 
 ## 5. States
@@ -67,9 +66,9 @@ Colour is never the only signal. Each label also has text.
 | AI unavailable | "The AI is unavailable, so we used the basic check. Please review it carefully." |
 | Too many requests | "Too many requests. Try again in a minute, or use the basic check." |
 | Message too short or long | The limit, shown above the text box |
-| Nothing confirmed | "0 clear" and the questions to ask |
+| Request not checked | "This request has not been checked yet", with a button to try again |
+| Waiting | Who has to act next |
 | Not answered | The question stays in the brief as "To be confirmed" |
-| Needs review | "We could not match this to the reply." The freelancer chooses Match or Different. |
 | Copied | "Copied" for two seconds. If copying fails, the text is selected for manual copying. |
 
 ## 6. Style
@@ -78,18 +77,20 @@ Every colour is a variable at the top of `src/app/globals.css`.
 
 | Element | Value |
 |---|---|
-| Theme | Light only |
-| Page and sidebar | White and `#f6f5f9` |
-| Main colour | Purple, `#6a3fa0` |
-| Clear | Green, `#dcf3dc` |
-| Unclear | Light purple, `#ede0f8` |
-| Missing or different | Pink, `#fbe0e1` |
-| Font | Figtree, 16 px, line height 1.55 |
+| Theme | Light content in a dark frame |
+| Page and frame | Pale blue `#b7d0da` and charcoal `#2b2a27` |
+| Main buttons | Coral, `#ff6a45`, with dark text and a hard shadow |
+| Confirmed or right | Green, `#aeeec0` |
+| Unclear or different | Purple, `#d6bbff` |
+| Missing | Yellow, `#ffd66b` |
+| Client's comments | Blue, `#b8e4ff` |
+| Outlines | 1.5 px, near black |
+| Font | Outfit, 16 px, line height 1.5 |
 
 ## 7. Phone layout
 
 - The client list and the chat are separate views, with a back button.
-- The brief covers the chat when opened.
+- Colour blocks and both versions stack in one column.
 - The text box stays at the bottom.
 - Nothing scrolls sideways at 375 px.
 

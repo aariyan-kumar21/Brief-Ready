@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { POST as compare } from "@/app/api/compare/route";
 import { POST as review } from "@/app/api/review/route";
 
 vi.mock("server-only", () => ({}));
@@ -51,7 +50,6 @@ it("sends nothing to the AI in the basic check or without a key", async () => {
   await review(send({ message: MESSAGE, basic: true }));
   vi.stubEnv("GEMINI_API_KEY", "");
   await review(send({ message: MESSAGE, basic: false }));
-  await compare(send({ reply: "1. Cart", basic: false, questions: [{ id: "a", text: "How?", guess: "" }] }));
   expect(fetch).not.toHaveBeenCalled();
 });
 
@@ -59,7 +57,6 @@ it("refuses bad input and too many AI requests", async () => {
   vi.stubEnv("GEMINI_API_KEY", "");
   expect((await review(send({ message: "short", basic: true }))).status).toBe(400);
   expect((await review(new Request("http://localhost", { method: "POST", body: "not json" }))).status).toBe(400);
-  expect((await compare(send({ reply: "Yes", basic: true, questions: [] }))).status).toBe(400);
   for (let i = 0; i < 10; i++) expect((await review(send({ message: MESSAGE, basic: false }, "busy"))).status).toBe(200);
   expect((await review(send({ message: MESSAGE, basic: false }, "busy"))).status).toBe(429);
 });

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { basicPoints } from "@/lib/basic";
 import { briefText, buildBrief, checklist } from "@/lib/brief";
-import { basicAnswers, checkAnswers, summarise } from "@/lib/compare";
 import { locate, maskContacts } from "@/lib/quotes";
 import { buildPoints, checkPoint, pickQuestions } from "@/lib/review";
-import type { RawPoint } from "@/lib/types";
+import type { Item, RawPoint } from "@/lib/types";
+import { makeItems, score } from "@/lib/understanding";
 
 const RESTAURANT = "Build a website where customers can order food.";
 const raw = (p: Partial<RawPoint>): RawPoint => ({ topic: "features", text: "", status: "confirmed", quote: "", question: "", ...p });
@@ -64,54 +64,52 @@ describe("review without AI", () => {
   });
 });
 
-describe("guess check and brief", () => {
+describe("client review and brief", () => {
   const points = review(RESTAURANT);
-  const questions = pickQuestions(points);
-  const ids = questions.map((q) => q.id);
-  const reply = "They should add items to a cart and pay online. Launch ASAP.";
-  const answers = checkAnswers(
-    ids,
-    { results: [
-      { id: ids[0], result: "different", quote: "add items to a cart and pay online" },
-      { id: ids[1], result: "match", quote: "ASAP" },
-      { id: ids[2], result: "match", quote: "five pages" },
-    ] },
-    reply,
+  const [ordering, deadline] = pickQuestions(points).map((q) => q.id);
+  const items = makeItems(
+    points,
+    { [ordering]: { text: "Orders by WhatsApp", hours: "20" }, [deadline]: { text: "End of January", hours: "5" }, "missing-budget": { text: "  ", hours: "9" } },
+    [{ id: "extra", topic: "features", text: "Photo gallery", hours: "3" }, { id: "empty", topic: "features", text: "", hours: "" }],
   );
-
-  it("adds up hours only for wrong guesses, and distrusts invented reply quotes", () => {
-    const guesses = Object.fromEntries(ids.map((id) => [id, { text: "guess", hours: "20" }]));
-    expect(summarise(questions, guesses, answers)).toEqual({ guessed: 5, wrong: 1, hours: 20 });
-    expect(answers[2]).toEqual({ id: ids[2], result: "needs_review", said: "" });
-  });
-  it("lines up numbered replies", () => {
-    expect(basicAnswers(["a", "b", "c"], "1. Cart\nand card\n2) 2-3 pages").map((a) => a.said)).toEqual(["Cart\nand card", "2-3 pages", ""]);
-  });
-  it("uses clear answers and keeps vague ones open", () => {
-    const lines = buildBrief({ points, questions, answers, reply, edits: {}, added: [] });
-    expect(lines.find((l) => l.topic === "features")).toMatchObject({ label: "answered", text: "add items to a cart and pay online" });
-    expect(lines.find((l) => l.topic === "deadline")?.label).toBe("to_be_confirmed");
-    expect(checklist(lines).map((l) => l.text)).toEqual(["add items to a cart and pay online", "a website"]);
-  });
-  it("marks edits and unsupported answers as not agreed", () => {
-    const lines = buildBrief({
-      points,
-      questions,
-      answers: [{ id: ids[0], result: "match", said: "Typed by freelancer" }],
-      reply,
-      edits: { "missing-budget": "₹20,000" },
-      added: [],
+  /** Applies the client's review: a comment means "not quite", anything else is agreed. */
+  const reviewed = (comments: Record<string, string>, change: Partial<Item> = {}) =>
+    items.map((i): Item => {
+      const said = comments[i.id];
+      return said ? { ...i, verdict: "different", thread: [{ by: "client", text: said }], settled: 1, ...change } : { ...i, verdict: i.text ? "right" : undefined };
     });
-    expect(lines.find((l) => l.topic === "features")?.label).toBe("to_be_confirmed");
-    expect(lines.find((l) => l.topic === "budget")?.label).toBe("proposed");
-    expect(briefText(lines)).toContain("Budget: ₹20,000 (proposed, not agreed yet)");
+  const line = (list: Item[], id: string) => buildBrief(list, {}, []).find((l) => l.id === id)!;
+
+  it("sends guesses, extras and confirmed details, and asks about the rest", () => {
+    expect(items.find((i) => i.id === "missing-budget")).toMatchObject({ text: "", question: "What budget do you have for this project?" });
+    expect(items.some((i) => i.id === "empty")).toBe(false);
+    expect(items.filter((i) => i.from === "client")).toMatchObject([{ text: "a website", verdict: "right" }]);
   });
-  it("keeps the question with a short answer, and leaves out refusals", () => {
-    const brief = (said: string, result: "match" | "not_answered" = "match") =>
-      buildBrief({ points, questions, answers: [{ id: ids[0], result, said }], reply: said, edits: {}, added: [] });
-    const features = (lines: ReturnType<typeof brief>) => lines.find((l) => l.topic === "features")!;
-    expect(features(brief("Online")).text).toBe("How should customers order and pay? Online");
-    expect(features(brief("Pay online please", "not_answered")).label).toBe("to_be_confirmed");
-    expect(checklist(brief("No")).map((l) => l.text)).toEqual(["a website"]);
+  it("scores only the freelancer's guesses", () => {
+    const comments = { [ordering]: "Cart and online payment", "missing-budget": "₹20,000" };
+    expect(score(reviewed(comments))).toEqual({ total: 3, right: 2, wrong: 1, hours: 20 });
+    expect(score(reviewed(comments, { overruled: true }))).toEqual({ total: 3, right: 3, wrong: 0, hours: 0 });
+  });
+  it("uses the client's words, and keeps vague or missing answers open", () => {
+    const list = reviewed({ [ordering]: "Cart and online payment", [deadline]: "As soon as possible" });
+    expect(line(list, ordering)).toMatchObject({ label: "answered", text: "Cart and online payment" });
+    expect(line(list, deadline)).toMatchObject({ label: "to_be_confirmed", quote: "As soon as possible" });
+    expect(line(list, "missing-budget").label).toBe("to_be_confirmed");
+    expect(line(list, "extra").label).toBe("agreed");
+  });
+  it("ignores notes written after the review was sent", () => {
+    const list = reviewed({ [ordering]: "Cart and online payment" }).map((i) => (i.id === ordering ? { ...i, thread: [...i.thread, { by: "client" as const, text: "Thanks!" }] } : i));
+    expect(line(list, ordering).text).toBe("Cart and online payment");
+  });
+  it("keeps the question with a short answer, and leaves refusals out of the checklist", () => {
+    expect(line(reviewed({ [ordering]: "Online" }), ordering).text).toBe("How should customers order and pay? Online");
+    const names = (said: string) => checklist(buildBrief(reviewed({ [ordering]: said }), {}, [])).map((l) => l.text);
+    expect(names("No")).toEqual(["Photo gallery", "a website"]);
+    expect(names("Cart and card")).toContain("Cart and card");
+  });
+  it("marks edits as proposed", () => {
+    const lines = buildBrief(reviewed({}), { "missing-budget": "₹20,000" }, []);
+    expect(lines.find((l) => l.id === "missing-budget")?.label).toBe("proposed");
+    expect(briefText(lines)).toContain("Budget: ₹20,000 (proposed, not agreed yet)");
   });
 });

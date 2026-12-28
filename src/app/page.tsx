@@ -1,134 +1,260 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Chat } from "@/components/Chat";
-import { briefFor, newClient, questionsFor, stage, type Client } from "@/components/client";
+import { Chat, type Status } from "@/components/Chat";
+import { newProject, progress, type Project } from "@/components/project";
 import { Icon } from "@/components/ui";
-import { summarise } from "@/lib/compare";
+import type { Role } from "@/lib/types";
+import { score } from "@/lib/understanding";
 
 const SAVED = "briefready-clients-v1";
-const IDLE = { busy: false, error: "" };
+const IDLE: Status = { busy: false, error: "" };
+const ROLES: { role: Role; name: string }[] = [
+  { role: "client", name: "Client" },
+  { role: "freelancer", name: "Freelancer" },
+];
+const STAGES = ["Your request", "What they understood", "Your review", "Brief prepared"];
 
-function load(): Client[] {
+function load(): Project[] {
   try {
     const saved = JSON.parse(localStorage.getItem(SAVED) ?? "[]");
-    return Array.isArray(saved) ? saved.map((c) => ({ ...newClient("Client"), ...c })) : [];
+    return Array.isArray(saved) ? saved.map((p) => ({ ...newProject("Client"), ...p })) : [];
   } catch {
     return [];
   }
 }
 
 export default function Home() {
-  const [clients, setClients] = useState<Client[] | null>(null);
+  const [projects, setProjects] = useState<Project[] | null>(null);
   const [openId, setOpenId] = useState("");
-  const [statuses, setStatuses] = useState<Record<string, typeof IDLE>>({});
+  const [role, setRole] = useState<Role>("freelancer");
+  const [statuses, setStatuses] = useState<Record<string, Status>>({});
+  const [toast, setToast] = useState<{ id: string; to: Role; news: string } | null>(null);
   const [unsaved, setUnsaved] = useState(false);
 
-  // shortcut: clients live in this browser only, move them to a database when freelancers need several devices.
-  useEffect(() => setClients(load()), []);
+  // shortcut: both sides share this browser, move projects to a database when the client gets their own link.
+  useEffect(() => setProjects(load()), []);
   useEffect(() => {
-    if (!clients) return;
+    if (!projects) return;
     try {
-      localStorage.setItem(SAVED, JSON.stringify(clients));
+      localStorage.setItem(SAVED, JSON.stringify(projects));
       setUnsaved(false);
     } catch {
       setUnsaved(true);
     }
-  }, [clients]);
+  }, [projects]);
 
-  if (!clients) return <main aria-busy="true" />;
-  const open = clients.find((c) => c.id === openId);
+  const open = projects?.find((p) => p.id === openId);
+  const change = (id: string, edit: (p: Project) => Partial<Project>) => setProjects((all) => all!.map((p) => (p.id === id ? { ...p, ...edit(p) } : p)));
 
-  const add = () => {
+  // News counts as read once the right side has the project open.
+  const news = open?.alerts[role];
+  useEffect(() => {
+    if (news) change(openId, (p) => ({ alerts: { ...p.alerts, [role]: undefined } }));
+  }, [news, openId, role]);
+
+  if (!projects) return <main aria-busy="true" />;
+
+  const add = (as: Role) => {
     let n = 1;
-    while (clients.some((c) => c.name === `Client ${n}`)) n++;
-    const client = newClient(`Client ${n}`);
-    setClients([client, ...clients]);
-    setOpenId(client.id);
+    while (projects.some((p) => p.name === `Client ${n}`)) n++;
+    const project = newProject(`Client ${n}`);
+    setProjects([project, ...projects]);
+    setOpenId(project.id);
+    setRole(as);
   };
-  const remove = (client: Client) => {
-    if (!confirm(`Delete ${client.name} and everything in this chat? This cannot be undone.`)) return;
-    setClients((all) => all!.filter((c) => c.id !== client.id));
+  const go = (to: Role, id = openId) => {
+    setToast(null);
+    // The client side always belongs to one client.
+    const target = projects.find((p) => p.id === id) ?? (to === "client" ? (projects.find((p) => p.alerts.client) ?? projects[0]) : undefined);
+    if (to === "client" && !target) return add("client");
+    setOpenId(target?.id ?? "");
+    setRole(to);
+  };
+  const remove = (project: Project) => {
+    if (!confirm(`Delete ${project.name} and everything in this chat? This cannot be undone.`)) return;
+    setProjects((all) => all!.filter((p) => p.id !== project.id));
+    setToast(null);
     setOpenId("");
   };
+  const initials = (name: string) => (name.match(/\b[\p{L}\p{N}]/gu) ?? ["?"]).slice(0, 2).join("").toUpperCase();
+  const waiting = (as: Role) => projects.filter((p) => p.alerts[as]).length;
 
   return (
-    <main className={`app ${open ? "chatting" : ""}`}>
-      <nav className="sidebar" aria-label="Clients">
-        <p className="brand">BriefReady</p>
-        <button type="button" className="new" onClick={add}>
-          <Icon name="plus" /> New client
-        </button>
-        <button type="button" className="item" aria-current={!open ? "page" : undefined} onClick={() => setOpenId("")}>
-          <Icon name="home" /> Overview
-        </button>
-        <h2>Clients</h2>
-        <ul>
-          {clients.map((c) => (
-            <li key={c.id}>
-              <button type="button" className="item client" aria-current={c.id === openId ? "page" : undefined} onClick={() => setOpenId(c.id)}>
-                <span>{c.name}</span>
-                <span className="muted">{statuses[c.id]?.busy ? "Reading…" : stage(c)}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        {!clients.length && <p className="muted">Your clients will appear here.</p>}
-        <p className="muted foot">{unsaved ? "This browser is not saving your work. Copy anything important." : "Saved in this browser only."}</p>
-      </nav>
+    <main className={`frame ${open ? "chatting" : ""}`}>
+      <aside className="sidebar">
+        <p className="brand">
+          Brief<span>Ready</span>
+        </p>
+        {role === "freelancer" ? (
+          <nav aria-label="Clients">
+            <button type="button" className="main" onClick={() => add("freelancer")}>
+              <Icon name="plus" /> Add client
+            </button>
+            <button type="button" className="item" aria-current={!open ? "page" : undefined} onClick={() => setOpenId("")}>
+              <Icon name="home" /> Overview
+            </button>
+            <h2>Your clients</h2>
+            <ul>
+              {projects.map((p, i) => {
+                const { done, next } = progress(p);
+                return (
+                  <li key={p.id}>
+                    <button type="button" className="item client" aria-current={p.id === openId ? "page" : undefined} onClick={() => setOpenId(p.id)}>
+                      <span className={`avatar c${(projects.length - i) % 4}`} aria-hidden="true">
+                        {initials(p.name)}
+                      </span>
+                      <span className="who">
+                        <span>{p.name}</span>
+                        <small>{p.alerts.freelancer ?? next}</small>
+                        <progress max={4} value={done} aria-label={`${done} of 4 stages`} />
+                      </span>
+                      {p.alerts.freelancer && <span className="dot">New</span>}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            {!projects.length && <p>Your clients will appear here.</p>}
+          </nav>
+        ) : (
+          <nav aria-label="Your project">
+            <label>
+              You are viewing as
+              <select value={openId} onChange={(e) => go("client", e.target.value)}>
+                {projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <h2>Your project</h2>
+            <ol className="stages">
+              {STAGES.map((name, i) => (
+                <li key={name} className={i < (open ? progress(open).done : 0) ? "done" : ""}>
+                  <span aria-hidden="true">{i < (open ? progress(open).done : 0) ? "✓" : i + 1}</span>
+                  {name}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+        <p className="foot">{unsaved ? "This browser is not saving your work. Copy anything important." : "Saved in this browser only."}</p>
+      </aside>
 
-      {open ? (
-        <Chat
-          key={open.id}
-          client={open}
-          status={statuses[open.id] ?? IDLE}
-          setStatus={(status) => setStatuses((all) => ({ ...all, [open.id]: status }))}
-          update={(change) => setClients((all) => all!.map((c) => (c.id === open.id ? { ...c, ...change } : c)))}
-          remove={() => remove(open)}
-          back={() => setOpenId("")}
-        />
-      ) : (
-        <section className="overview" aria-label="Overview">
-          <h1>{clients.length ? "Your clients" : "Know what to build before you build it"}</h1>
-          {clients.length ? (
-            <table>
-              <thead>
-                <tr>
-                  <th>Client</th>
-                  <th>Next step</th>
-                  <th>Settled</th>
-                  <th>Rework at risk</th>
-                </tr>
-              </thead>
-              <tbody>
-                {clients.map((c) => {
-                  const lines = briefFor(c);
-                  const settled = lines.filter((l) => l.label === "confirmed" || l.label === "answered").length;
-                  return (
-                    <tr key={c.id}>
-                      <td>
-                        <button type="button" className="link" onClick={() => setOpenId(c.id)}>
-                          {c.name}
-                        </button>
-                      </td>
-                      <td>{stage(c)}</td>
-                      <td>{lines.length ? `${settled} of ${lines.length}` : "None yet"}</td>
-                      <td>{c.answers.length ? `${summarise(questionsFor(c), c.guesses, c.answers).hours} h` : "Not compared"}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          ) : (
+      <div className="panel">
+        <header>
+          {open && role === "freelancer" && (
+            <button type="button" className="icon phone-only" aria-label="Back to clients" onClick={() => setOpenId("")}>
+              <Icon name="back" />
+            </button>
+          )}
+          {open && role === "freelancer" ? (
             <>
-              <p>Add a client, paste their request, and see what is clear, what is not, and which of your guesses were wrong.</p>
-              <button type="button" className="primary" onClick={add}>
-                <Icon name="plus" /> Add your first client
+              <input
+                className="name"
+                aria-label="Client name"
+                maxLength={60}
+                value={open.name}
+                onChange={(e) => change(open.id, () => ({ name: e.target.value }))}
+                onBlur={() => !open.name.trim() && change(open.id, () => ({ name: "Unnamed client" }))}
+              />
+              <button type="button" className="icon" aria-label={`Delete ${open.name}`} onClick={() => remove(open)}>
+                <Icon name="bin" />
               </button>
             </>
+          ) : (
+            <h1>{open ? "Your project" : "Overview"}</h1>
           )}
-        </section>
-      )}
+          <div className="switch" role="group" aria-label="Choose a side">
+            {ROLES.map(({ role: r, name }) => (
+              <button key={r} type="button" aria-pressed={role === r} onClick={() => go(r)}>
+                {name}
+                {role !== r && waiting(r) > 0 && (
+                  <span className="dot">
+                    {waiting(r)}
+                    <span className="sr-only"> new</span>
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        </header>
+
+        {open ? (
+          <Chat
+            key={open.id}
+            project={open}
+            role={role}
+            status={statuses[open.id] ?? IDLE}
+            setStatus={(status) => setStatuses((all) => ({ ...all, [open.id]: status }))}
+            update={(edit) => change(open.id, () => edit)}
+            tell={(to, text) => {
+              change(open.id, (p) => ({ alerts: { ...p.alerts, [to]: text } }));
+              setToast({ id: open.id, to, news: text });
+            }}
+            switchTo={go}
+          />
+        ) : (
+          <div className="overview">
+            {projects.length ? (
+              <ul>
+                {projects.map((p, i) => {
+                  const { done, next } = progress(p);
+                  const total = p.reviewed && p.items ? score(p.items) : null;
+                  return (
+                    <li key={p.id} className={`block c${(projects.length - i) % 4}`}>
+                      <div className="row">
+                        <span className="tag dark">{p.alerts.freelancer ? "New" : next}</span>
+                        {total && <span>{total.hours} hours saved</span>}
+                      </div>
+                      <h2>{p.name}</h2>
+                      <p>{p.messages[0] ?? "No request yet"}</p>
+                      <div className="row">
+                        <span>Progress</span>
+                        <span>{done} of 4 stages</span>
+                      </div>
+                      <progress max={4} value={done} aria-label={`${done} of 4 stages`} />
+                      <div className="row">
+                        <span>{total ? `${total.right} of ${total.total} right` : ""}</span>
+                        <button type="button" className="main" aria-label={`Open ${p.name}`} onClick={() => setOpenId(p.id)}>
+                          Open
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="welcome">
+                <h2>Know what to build before you build it</h2>
+                <p>Add a client, read their request, and check what you understood before any work starts.</p>
+                <button type="button" className="main" onClick={() => add("freelancer")}>
+                  <Icon name="plus" /> Add your first client
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="toast" role="status">
+        {toast && (
+          <div>
+            <p>
+              <strong>{toast.to === "client" ? "Sent to the client" : "Sent to the freelancer"}</strong>
+              {toast.news}
+            </p>
+            <button type="button" className="main" onClick={() => go(toast.to, toast.id)}>
+              Switch to {toast.to}
+            </button>
+            <button type="button" className="icon" aria-label="Dismiss" onClick={() => setToast(null)}>
+              <Icon name="close" />
+            </button>
+          </div>
+        )}
+      </div>
     </main>
   );
 }

@@ -2,7 +2,7 @@
 
 Related: [PRD](PRD.md) | [Design](Design.md) | [Implementation plan](Implementation-Plan.md)
 
-**Main rule:** the AI suggests, code checks, and the freelancer decides.
+**Main rule:** the AI suggests, code checks, and people decide.
 
 ## 1. Stack
 
@@ -19,36 +19,37 @@ Related: [PRD](PRD.md) | [Design](Design.md) | [Implementation plan](Implementat
 ## 2. Architecture
 
 ```text
-Browser (dashboard, clients saved in this browser)
+Browser (both sides, clients saved in this browser)
    |
-   |-- POST /api/review ---> mask contacts -> Gemini -> Zod -> quote checker -> gap checklist
-   |                                            |
-   |                                            '-- on failure: basic check (no AI)
-   |
-   '-- POST /api/compare --> mask contacts -> Gemini -> Zod -> quote checker
+   '-- POST /api/review ---> mask contacts -> Gemini -> Zod -> quote checker -> gap checklist
                                                 |
-                                                '-- on failure: freelancer compares by hand
+                                                '-- on failure: basic check (no AI)
 ```
 
-The brief and hour totals are calculated in the browser by plain functions, without AI.
+AI is used only to read the request. The client's review, the comparison, the hours and the brief are handled in the browser by plain functions.
 
 ### Files
 
 ```text
-src/app/page.tsx               The dashboard, client list, overview and saving
-src/app/globals.css            All colours, sizes and layout
-src/app/api/review/route.ts    Review endpoint
-src/app/api/compare/route.ts   Comparison endpoint
-src/components/                The chat, its cards, the brief panel and shared buttons
-src/lib/types.ts               Topics, shared types and Zod schemas
-src/lib/quotes.ts              Quote checker, vague words and contact masking
-src/lib/review.ts              Turns suggestions into a safe review and picks questions
-src/lib/basic.ts               Review without AI
-src/lib/compare.ts             Guess comparison and hours at risk
-src/lib/brief.ts               Builds and exports the brief
-src/lib/gemini.ts              The only file that calls Gemini
-src/lib/limit.ts               Requests allowed per visitor
-tests/                         Automated tests
+src/app/page.tsx                  Frame, sidebar, side switch, notifications, overview and saving
+src/app/globals.css               All colours, sizes and layout
+src/app/api/review/route.ts       Review endpoint
+src/components/project.ts         What is saved for each client, and its progress
+src/components/Chat.tsx           Puts the stages together and sends requests
+src/components/RequestStage.tsx   Stage 1: confirmed, unclear and missing
+src/components/UnderstandStage.tsx  Stage 2: freelancer form and client review
+src/components/CompareStage.tsx   Stage 3: comparison
+src/components/BriefStage.tsx     Stage 4: final brief
+src/components/ui.tsx             Wavy line, comments, icons and labels
+src/lib/types.ts                  Topics, shared types and Zod schemas
+src/lib/quotes.ts                 Quote checker, vague words and contact masking
+src/lib/review.ts                 Turns suggestions into a safe review and picks questions
+src/lib/basic.ts                  Review without AI
+src/lib/understanding.ts          Builds the points to review and counts the results
+src/lib/brief.ts                  Builds and exports the brief
+src/lib/gemini.ts                 The only file that calls Gemini
+src/lib/limit.ts                  Requests allowed per visitor
+tests/                            Automated tests
 ```
 
 ## 3. Gemini, free tier only
@@ -79,13 +80,13 @@ Checked in Google's documentation on 28 December 2026:
 |---|---|
 | **Point** | id, topic, text, status, quote, quote position, reason, edited |
 | **Question** | id, topic, text, priority |
-| **Guess** | question id, text, rework hours |
-| **Answer** | question id, reply quote, result, overruled by user |
+| **Guess** | text, rework hours |
+| **Item** | topic, who it came from, question, text, hours, client's verdict, comments |
 | **Brief line** | id, topic, text, label, quote |
 
 - **Review status:** `confirmed`, `unclear`, `missing`
-- **Comparison result:** `match`, `different`, `not_answered`, `needs_review`
-- **Brief label:** `confirmed`, `answered`, `to_be_confirmed`, `proposed`. Any edited line becomes `proposed`
+- **Client's verdict:** `right`, `different`, or none yet
+- **Brief label:** `confirmed`, `agreed`, `answered`, `to_be_confirmed`, `proposed`. Any edited line becomes `proposed`
 - **Topics:** deliverable, pages, features, content, design, deadline, budget, responsibilities, definition of done, constraints
 
 ## 5. Quote checker
@@ -109,20 +110,20 @@ This is the most important code in the product. It treats all AI output as untru
 - Questions are ordered by how much rework a wrong guess could cause: features and deliverables first, then pages, content, deadline, budget and the rest.
 - At most five questions are used, and no more than two on the same topic.
 
-## 7. Comparing guesses
+## 7. Comparing both versions
 
-- Guesses are locked before the reply box opens. Unlocking them clears the comparison.
-- The AI returns a result and a quote from the reply for each question. The same quote check applies.
-- A result without a matching quote becomes `needs_review`.
-- **Hours at risk** is the sum of the freelancer's own hours for guesses marked Different.
-- Without AI, the freelancer matches the reply and chooses the result.
+- The client decides whether each point is right, so no AI is needed to compare them.
+- "Not quite" needs a comment. Text the client typed but did not add is still sent with the review.
+- Questions the client leaves empty stay "To be confirmed".
+- The score counts only the freelancer's own guesses. Details quoted from the client's message do not raise it.
+- **Hours wasted** is the sum of the freelancer's own hours for guesses marked different.
+- Comments made after the review do not change the comparison.
 
 ## 8. API
 
 | Endpoint | Input | Output |
 |---|---|---|
 | `POST /api/review` | `message` (10 to 6,000 characters), `basic` (true or false) | points, vague words, questions, mode used |
-| `POST /api/compare` | `reply` (up to 6,000 characters), up to five questions with guesses | result and quote for each question, mode used |
 
 Errors return a short plain message and a suitable status: 400 for bad input, 429 for too many requests. An AI failure is not an error, because the basic check takes over.
 
@@ -132,7 +133,7 @@ Errors return a short plain message and a suitable status: 400 for bad input, 42
 - Email addresses and phone numbers are masked with the same number of characters, so quote positions still work. Names and addresses are not detected.
 - The basic check runs without contacting Google.
 - Round 2 has no database. Clients are kept in the browser's local storage until they are deleted, so anyone using the same browser can see them.
-- Messages and replies are never written to server logs.
+- Messages are never written to server logs.
 - The API key exists only in `.env.local` and Vercel's settings, and is never committed.
 - Client text is treated as data. Instructions inside it are ignored, and the quote checker still applies.
 - React escapes all displayed text. Inputs have length limits.
@@ -144,7 +145,7 @@ Errors return a short plain message and a suitable status: 400 for bad input, 42
 |---|---|
 | Quote checker | Invented quotes, changed case, numbers, negatives and masked contacts |
 | Gaps and questions | Empty topics, priority order and the limit of five |
-| Guess Check | Locking, hour totals, overruling and unanswered questions |
+| Guess Check | Items to review, score, hour totals, overruling and unanswered questions |
 | Brief | Unresolved lines, Proposed label, edits and copied text |
 | Failures | AI timeout, rate limit, invalid JSON and missing key |
 | Accuracy | 20 sample messages with expected results written before running the AI |
@@ -160,5 +161,5 @@ Errors return a short plain message and a suitable status: 400 for bad input, 42
 
 - Supabase stores a brief only when the freelancer creates a client link.
 - Links use long random tokens and expire. Stored briefs can be deleted.
-- The client's page never shows the freelancer's guesses or hours.
+- The client's page never receives the freelancer's hours. In Round 2 they are hidden on screen but stored in the same browser.
 - An approval records the brief version, name and time. It is a record of agreement, not a legal signature.

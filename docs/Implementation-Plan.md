@@ -9,7 +9,7 @@ Related: [PRD](PRD.md) | [TRD](TRD.md) | [Design](Design.md)
 | Item | State |
 |---|---|
 | Project folder, installed packages and empty git repository | Done on 28 December 2026 |
-| App code | Phases 1 to 5 built as a client dashboard with chat, and tried with real Gemini replies |
+| App code | Phases 1 to 5 built with Client and Freelancer sides, and tried with a real Gemini review |
 | Free Gemini models checked in Google's documentation | Done |
 | Gemini API key | Added and working |
 | Round 2 deadline | **31 December 2026, 10:00 IST** (confirmed by Aariyan on 28 December) |
@@ -47,11 +47,12 @@ Each phase ends with something that works. Later phases can be cut without break
 
 ### Phase 4: Guess Check
 
-- [x] Guesses, hours and locking
+- [x] Freelancer's understanding and private hours
 - [x] Copying the questions
-- [x] Reply comparison, overruling and hours at risk
+- [x] Client review with comments
+- [x] Comparison, overruling and wasted hours
 
-**Done when:** R8 to R13 work, with AI and by hand.
+**Done when:** R8 to R13 work from both sides.
 
 ### Phase 5: Brief
 
@@ -71,7 +72,8 @@ Each phase ends with something that works. Later phases can be cut without break
 
 ### Phase 7: UI and feedback
 
-- [x] Dashboard with client sidebar and chat
+- [x] Two-sided neo-brutalist design with stages and notifications
+- [ ] Aariyan's review of the new design
 - [ ] Try it with freelancers and fix the most important problems
 
 ### Phase 8: Submit
@@ -93,8 +95,8 @@ Each phase ends with something that works. Later phases can be cut without break
 ## 4. Round 3 build order
 
 1. Supabase and private client link
-2. Two Versions view
-3. Approved Handoff with "You will get / You won't get"
+2. Approved Handoff with "You will get / You won't get"
+3. Third improvement, to be decided
 4. Testing, accessibility and documentation
 5. Gap report, only if everything above is finished
 
@@ -135,3 +137,4 @@ Judges may ask Aariyan to explain any part. After each phase, Claude gives a sho
 | Decision | Needed before |
 |---|---|
 | Any further UI changes | Phase 7 |
+| The third Round 3 improvement, because the side-by-side view is already built | Phase 8 |
