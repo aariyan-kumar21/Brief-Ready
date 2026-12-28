@@ -214,15 +214,75 @@ export const SentUnderstanding = ({ items, estimate }: { items: Item[]; estimate
   </ul>
 );
 
+/** Client: one answer, saved with Enter or the tick. Editing turns the saved answer back into a draft, which still counts if the review is sent. */
+function Answer({ item, label, set }: { item: Item; label: string; set: (change: Partial<Item>) => void }) {
+  const editing = useRef(false);
+  const saved = item.thread.map((n) => n.text).join("\n");
+  const draft = item.drafts.client;
+  const about = item.text || item.question;
+  if (saved)
+    return (
+      <div className="answer">
+        <p>
+          <span className="who">You</span>
+          {saved}
+        </p>
+        <button
+          type="button"
+          aria-label={`Edit your answer: ${about}`}
+          onClick={() => {
+            editing.current = true;
+            set({ thread: [], drafts: { ...item.drafts, client: saved } });
+          }}
+        >
+          <Icon name="edit" /> Edit
+        </button>
+      </div>
+    );
+  const save = () => draft.trim() && set({ thread: [{ by: "client", text: draft.trim() }], drafts: { ...item.drafts, client: "" }, verdict: "different" });
+  return (
+    <form
+      className="answer box"
+      onSubmit={(e) => {
+        e.preventDefault();
+        save();
+      }}
+    >
+      <textarea
+        ref={(box) => {
+          if (!box || !editing.current) return;
+          editing.current = false;
+          box.focus();
+          box.setSelectionRange(box.value.length, box.value.length);
+        }}
+        rows={1}
+        maxLength={1000}
+        aria-label={`${label}: ${about}`}
+        placeholder={`${label}. Press Enter to save.`}
+        value={draft}
+        onChange={(e) => set({ drafts: { ...item.drafts, client: e.target.value } })}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+          e.preventDefault();
+          save();
+        }}
+      />
+      <button className="main send" aria-label="Save answer" disabled={!draft.trim()}>
+        <Icon name="check" />
+      </button>
+    </form>
+  );
+}
+
 /** Client: agree with each point, or say what you want instead. */
 export function ClientReview({ project, update, tell }: { project: Project; update: Update; tell: Tell }) {
   const { reviewed } = project;
   const items = project.items!;
   const setItems = (change: (i: Item) => Item) => update({ items: items.map(change) });
   const set = (id: string, change: Partial<Item>) => setItems((i) => (i.id === id ? { ...i, ...change } : i));
-  /** Text typed but not added still counts, so nothing the client wrote is lost. */
+  /** Text typed but not saved still counts, unless the client then agreed with the point. */
   const withDraft = (i: Item): Item =>
-    i.drafts.client.trim() ? { ...i, verdict: "different", thread: [...i.thread, { by: "client", text: i.drafts.client.trim() }], drafts: { ...i.drafts, client: "" } } : i;
+    i.drafts.client.trim() && i.verdict !== "right" ? { ...i, verdict: "different", thread: [...i.thread, { by: "client", text: i.drafts.client.trim() }], drafts: { ...i.drafts, client: "" } } : i;
   const undecided = items.map(withDraft).filter((i) => i.text && (!i.verdict || (i.verdict === "different" && !i.thread.some((n) => n.by === "client"))));
 
   const unanswered = items.map(withDraft).filter((i) => !i.text && !clientWords({ ...i, settled: i.thread.length })).length;
@@ -254,7 +314,7 @@ export function ClientReview({ project, update, tell }: { project: Project; upda
           <ul className="review">
             {group.items.map((i) => {
               const asked = !i.text;
-              const showThread = asked || i.verdict === "different" || i.thread.length > 0;
+              const open = asked || i.verdict === "different";
               return (
                 <li key={i.id} className={`card ${i.verdict ?? ""}`}>
                   <div className="row">
@@ -272,16 +332,17 @@ export function ClientReview({ project, update, tell }: { project: Project; upda
                       </button>
                     </div>
                   )}
-                  {showThread && (
+                  {!reviewed && open && <Answer item={i} label={asked ? "Your answer" : "What I want instead"} set={(change) => set(i.id, change)} />}
+                  {reviewed && (open || i.thread.length > 0) && (
                     <Thread
                       item={i}
                       role="client"
-                      label={reviewed ? "Add a comment" : asked ? "Your answer" : "This is what I want"}
-                      button={reviewed ? "Send" : "Add"}
+                      label="Add a comment"
+                      button="Send"
                       set={(change) => set(i.id, change)}
                       onPost={(thread) => {
-                        set(i.id, { thread, drafts: { ...i.drafts, client: "" }, ...(reviewed ? {} : { verdict: "different" as const }) });
-                        if (reviewed) tell("freelancer", `${project.name} added a comment.`);
+                        set(i.id, { thread, drafts: { ...i.drafts, client: "" } });
+                        tell("freelancer", `${project.name} added a comment.`);
                       }}
                     />
                   )}

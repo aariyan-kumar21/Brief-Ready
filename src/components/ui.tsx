@@ -24,6 +24,7 @@ const ICONS = {
   leave: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
   check: "M5 12.5l4.5 4.5L19 7.5",
   chat: "M4 5h16v11H10l-5 4v-4H4z",
+  edit: "M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19zM14 6.5l3.5 3.5",
 };
 
 export const Icon = ({ name }: { name: keyof typeof ICONS }) => (

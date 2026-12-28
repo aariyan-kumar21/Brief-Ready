@@ -42,7 +42,7 @@ Related: [PRD](PRD.md) | [TRD](TRD.md) | [Implementation plan](Implementation-Pl
 | Stage | Client sees | Freelancer sees |
 |---|---|---|
 | 1. Request | A text box and three examples | The request with marked words, and three colour blocks |
-| 2. Understanding | Each point with "Yes, that's right" and "Not quite", plus comments | What is missing, unclear and confirmed, one large text box, then editable points and questions |
+| 2. Understanding | Each point with "Yes, that's right" and "Not quite". Answers are saved with Enter or a tick, and can be edited until the review is sent | What is missing, unclear and confirmed, one large text box, then editable points and questions |
 | 3. Comparison | Nothing | Right, different and wasted hours, then both versions side by side |
 | 4. Final brief | Nothing | An editable brief and a deliverables checklist |
 

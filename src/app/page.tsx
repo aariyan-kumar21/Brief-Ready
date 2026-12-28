@@ -148,6 +148,7 @@ export default function Home() {
 
       <div className="panel">
         <header>
+          {role === "client" && open && <h1>Your project</h1>}
           {role === "freelancer" && (
             <label className="search">
               <Icon name="search" />
@@ -183,31 +184,23 @@ export default function Home() {
             This browser is not saving your work. Copy anything important.
           </p>
         )}
-        {open && (
-        <div className="title">
-          {role === "freelancer" && (
+        {open && role === "freelancer" && (
+          <div className="title">
             <button type="button" className="icon phone-only" aria-label="Back to clients" onClick={() => setOpenId("")}>
               <Icon name="back" />
             </button>
-          )}
-          {role === "freelancer" ? (
-            <>
-              <input
-                className="name"
-                aria-label="Client name"
-                maxLength={60}
-                value={open.name}
-                onChange={(e) => change(open.id, () => ({ name: e.target.value }))}
-                onBlur={() => !open.name.trim() && change(open.id, () => ({ name: "Unnamed client" }))}
-              />
-              <button type="button" className="icon" aria-label={`Delete ${open.name}`} onClick={() => remove(open)}>
-                <Icon name="bin" />
-              </button>
-            </>
-          ) : (
-            <h1>Your project</h1>
-          )}
-        </div>
+            <input
+              className="name"
+              aria-label="Client name"
+              maxLength={60}
+              value={open.name}
+              onChange={(e) => change(open.id, () => ({ name: e.target.value }))}
+              onBlur={() => !open.name.trim() && change(open.id, () => ({ name: "Unnamed client" }))}
+            />
+            <button type="button" className="icon" aria-label={`Delete ${open.name}`} onClick={() => remove(open)}>
+              <Icon name="bin" />
+            </button>
+          </div>
         )}
 
         {open ? (
