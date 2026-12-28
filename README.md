@@ -8,10 +8,17 @@
 
 BriefReady turns a client's message into a project brief that both sides have checked. The freelancer writes down what they understood, the client corrects it, and only then does the work start.
 
-![Next.js](https://img.shields.io/badge/Next.js-16-121211)
-![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6)
-![Tests](https://img.shields.io/badge/tests-32%20passing-3f7d4e)
-![AI](https://img.shields.io/badge/AI-Gemini%20free%20tier-6a4be0)
+<table>
+<tr>
+<td align="center" width="92"><img src="docs/img/logos/nextjs.svg" alt="" width="44"><br><sub><b>Next.js</b></sub></td>
+<td align="center" width="92"><img src="docs/img/logos/react.svg" alt="" width="44"><br><sub><b>React</b></sub></td>
+<td align="center" width="92"><img src="docs/img/logos/typescript.svg" alt="" width="44"><br><sub><b>TypeScript</b></sub></td>
+<td align="center" width="92"><img src="docs/img/logos/nodejs.svg" alt="" width="44"><br><sub><b>Node.js</b></sub></td>
+<td align="center" width="92"><img src="docs/img/logos/zod.svg" alt="" width="44"><br><sub><b>Zod</b></sub></td>
+<td align="center" width="92"><img src="docs/img/logos/vitest.svg" alt="" width="44"><br><sub><b>Vitest</b></sub></td>
+<td align="center" width="92"><img src="docs/img/logos/gemini.svg" alt="" width="44"><br><sub><b>Gemini</b></sub></td>
+</tr>
+</table>
 
 **[The problem](#the-problem)** ·
 **[How it works](#how-it-works)** ·
@@ -169,6 +176,62 @@ Open http://localhost:3000. **It works without an API key**, using the basic che
 | Real AI briefs in stage 4 | **4 of 4** worked |
 
 The AI rows are small trials from development, not an accuracy score.
+
+<details>
+<summary><b>See all 32 automated tests</b></summary>
+
+These run with `npm test`. They use made-up AI replies, so they are free and give the same result every time.
+
+**Checking quotes**
+1. Invented quotes and half words are rejected
+2. Capital letters, spacing and quote marks do not break a match, and the original wording is kept
+3. If the AI adds something the client did not say, the client's words are used
+4. Negative, unsure or vague statements are not marked Confirmed
+5. Emails and phone numbers are hidden, while dates stay readable
+
+**Reading a request without AI**
+
+6. The restaurant example is sorted correctly into Confirmed, Unclear and Missing
+7. Vague words such as "modern" and "quickly" are flagged
+8. Dates, budgets and page counts are read correctly
+9. No topic gets more than two questions
+
+**Summarising the freelancer's notes**
+
+10. If the AI changes a number or a "no", the freelancer's own words come back
+11. A point with an invented number is dropped
+12. Questions are added for gaps, up to five
+13. The summary works without AI
+
+**Guess Check and the client's answers**
+
+14. Points and questions are sent, and empty lines are not
+15. The score counts every point and question, and adds up the extra hours
+16. The client's words are used, and vague answers such as "as soon as possible" stay open
+17. Later comments do not change an answer that was already sent
+18. A short answer keeps its question, and refused features are left out of the checklist
+19. If the client changes an answer, the freelancer has to accept it first
+20. An accepted extra comment is added to the answer, not swapped with it
+21. A freelancer's suggestion counts only after the client agrees
+
+**The final brief**
+
+22. Anything the freelancer edits is marked Proposed
+23. Topics nobody mentioned appear as "To be confirmed"
+24. The client is asked only about proposed changes, and not again about one they already accepted
+25. "No, a cart on the website" is read as something the client wants
+26. The AI's wording is used only if every number and "no" is unchanged
+
+**AI connection and safety**
+
+27. Contacts never reach the AI, and details the client never wrote are dropped
+28. A failed AI call is retried, then a second model is tried, then the basic check is used
+29. Nothing is sent to the AI in the basic check or without a key
+30. Bad input and too many requests are refused
+31. The notes summary hides contacts and still works when the AI fails
+32. The final brief hides contacts and says when the AI is unavailable
+
+</details>
 
 ## Honest limits
 
