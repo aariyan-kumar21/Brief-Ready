@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { basicPoints } from "@/lib/basic";
-import { briefText, buildBrief, checklist } from "@/lib/brief";
+import { buildBrief, checklist } from "@/lib/brief";
+import { checkSummary, confirmBrief, documentText, makeBrief, sections } from "@/lib/document";
 import { basicPlan, buildPlan } from "@/lib/plan";
 import { locate, maskContacts } from "@/lib/quotes";
 import { buildPoints, checkPoint, pickQuestions } from "@/lib/review";
@@ -66,6 +67,7 @@ describe("review without AI", () => {
 });
 
 describe("client review and brief", () => {
+  const PLAIN = { overview: "", texts: {}, mode: "basic" as const };
   const points = review(RESTAURANT);
   const [ordering, deadline, budget, extra] = ["point-0", "point-1", "question-0", "extra"];
   const items = makeItems(points, {
@@ -120,7 +122,7 @@ describe("client review and brief", () => {
   it("marks edits as proposed", () => {
     const lines = buildBrief(reviewed({}), { [budget]: "₹20,000" }, []);
     expect(lines.find((l) => l.id === budget)?.label).toBe("proposed");
-    expect(briefText(lines)).toContain("Budget: ₹20,000 (proposed, not agreed yet)");
+    expect(documentText("Cafe", makeBrief(lines, buildBrief(reviewed({}), {}, []), PLAIN, "", null), "A website")).toContain("Budget: ₹20,000 (proposed, not agreed yet)");
   });
   it("turns a changed answer into a request the freelancer has to accept", () => {
     const sent = reviewed({ [ordering]: "Cart", [budget]: "₹20,000" }, { overruled: true });
@@ -169,7 +171,37 @@ describe("client review and brief", () => {
     const lines = buildBrief(reviewed({}), {}, []);
     expect(lines.filter((l) => l.id.startsWith("open-")).map((l) => l.topic)).toEqual(["pages", "content", "design", "done", "responsibilities"]);
     expect(lines.filter((l) => l.topic === "budget")).toHaveLength(1);
-    expect(briefText(lines, "3 weeks")).toContain("Time to build: 3 weeks (freelancer's estimate)");
+    expect(documentText("Cafe", makeBrief(lines, lines, PLAIN, "3 weeks", null), "A website")).toContain("Time to build: 3 weeks");
+  });
+  it("sorts the brief into parts and asks the client only about proposed changes", () => {
+    const list = reviewed({ [ordering]: "Cart and online payment", [budget]: "₹20,000", "ordering-question": "No online payment" });
+    const base = buildBrief(list, {}, []);
+    const lines = buildBrief(list, { [budget]: "₹25,000" }, [{ id: "new", topic: "pages", text: "Events page", label: "proposed" }]);
+    const brief = makeBrief(lines, base, PLAIN, "3 weeks", null);
+    const part = (b: typeof brief, title: string) => sections(b).find((s) => s.title === title)?.rows.map((r) => r.id);
+    expect(part(brief, "Changes to approve")).toEqual([budget, "new"]);
+    expect(brief.entries.find((e) => e.id === budget)!.before).toContain("₹20,000");
+    expect(part(brief, "Deliverables checklist")).toContain(ordering);
+    expect(part(brief, "Not included")).toEqual(["ordering-question"]);
+
+    // An accepted change is not asked again, unless its text changes.
+    const answered = { ...brief, entries: brief.entries.map((e) => (e.id === "new" ? { ...e, ok: true } : e)) };
+    expect(part(makeBrief(lines, base, PLAIN, "", answered), "Changes to approve")).toEqual([budget]);
+    expect(part(makeBrief(lines.map((l) => (l.id === "new" ? { ...l, text: "Shop page" } : l)), base, PLAIN, "", answered), "Changes to approve")).toEqual([budget, "new"]);
+
+    const done = confirmBrief(brief);
+    expect(part(done, "Changes to approve")).toBeUndefined();
+    expect(sections(done)[0].facts).toContainEqual({ name: "Budget", text: "₹25,000" });
+  });
+  it("keeps the AI's wording only when no number or no was changed", () => {
+    const l = (id: string, text: string, quote?: string) => ({ id, topic: "features" as const, text, label: "answered" as const, quote });
+    const lines = [l("a", "we need 5 pages"), l("b", "no blog pls"), l("c", "Which 2 dates? 20 feb", "20 feb"), l("d", "orders on whatsapp")];
+    const raw = (texts: string[], overview = "") => ({ overview, lines: texts.map((text, i) => ({ id: `L${i + 1}`, text })) });
+    expect(checkSummary(raw(["The website has 5 pages.", "No blog.", "20 February.", "Customers order through WhatsApp."], "A site with 5 pages."), lines)).toEqual({
+      overview: "A site with 5 pages.",
+      texts: { a: "The website has 5 pages.", b: "No blog.", c: "20 February.", d: "Customers order through WhatsApp." },
+    });
+    expect(checkSummary(raw(["The website has 8 pages.", "A blog.", "February.", "No orders on WhatsApp."], "A site with 9 pages."), lines)).toEqual({ overview: "", texts: {} });
   });
 });
 

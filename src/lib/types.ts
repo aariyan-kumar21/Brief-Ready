@@ -57,6 +57,9 @@ export type PlanPoint = Question & { quote?: string };
 /** The summary of the freelancer's notes. `request` and `notes` are the texts it was made from. */
 export type Plan = { request: string; notes: string; points: PlanPoint[]; questions: Question[]; mode: Mode; notice?: string };
 
+/** The AI's wording for the final brief, before document.ts has checked it. */
+export const RawBrief = z.object({ overview: z.string(), lines: z.array(z.object({ id: z.string(), text: z.string() })) });
+
 export type Role = "client" | "freelancer";
 /** `answer` is what the other side said to a change. `whole` means the text replaces the old answer instead of adding to it. */
 export type Note = { by: Role; text: string; answer?: "yes" | "no"; whole?: boolean };
@@ -88,3 +91,9 @@ export const ReviewInput = z.object({ message: z.string().trim().min(10).max(MAX
 const OpenPoint = z.object({ id: z.string(), topic: z.enum(TOPIC_KEYS), text: z.string().max(MAX_TEXT), status: z.enum(["unclear", "missing"]), question: z.string().max(1000) });
 export type OpenPoint = z.infer<typeof OpenPoint>;
 export const PlanInput = z.object({ notes: z.string().trim().min(10).max(MAX_TEXT), message: z.string().max(MAX_TEXT), open: z.array(OpenPoint).max(60), basic: z.boolean() });
+export const BriefInput = z.object({
+  lines: z
+    .array(z.object({ id: z.string(), topic: z.enum(TOPIC_KEYS), text: z.string().min(1).max(MAX_TEXT), label: z.enum(["confirmed", "agreed", "answered", "proposed"]), quote: z.string().max(MAX_TEXT).optional(), question: z.string().max(MAX_TEXT).optional() }))
+    .min(1)
+    .max(100),
+});

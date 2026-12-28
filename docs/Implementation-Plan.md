@@ -58,6 +58,8 @@ Each phase ends with something that works. Later phases can be cut without break
 ### Phase 5: Brief
 
 - [x] Brief and checklist builder
+- [x] Formatted brief with an AI summary or every detail spelled out
+- [x] Sending the brief, and the client confirming it or requesting changes
 - [x] Editing, labels and copying
 
 **Done when:** R14 to R18 work and the whole main example runs from start to finish.

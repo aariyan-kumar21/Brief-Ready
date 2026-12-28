@@ -91,7 +91,7 @@ export function Dashboard({ projects, search, onOpen, onAdd }: Props) {
               <dl>
                 <div>
                   <dd>{turns("nobody")}</dd>
-                  <dt>Ready</dt>
+                  <dt>Confirmed</dt>
                 </div>
                 <div>
                   <dd>{unsettled}</dd>

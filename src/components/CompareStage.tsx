@@ -1,5 +1,6 @@
 "use client";
 
+import { isClosed } from "@/lib/document";
 import { TOPICS, type Item } from "@/lib/types";
 import { agreedChange, answerRequests, clientWords, compared, isChanged, isWrong, score, waitsFor } from "@/lib/understanding";
 import { UNCONFIRMED, type Project, type Tell, type Update } from "./project";
@@ -110,7 +111,7 @@ export function CompareStage({ project, update, tell }: { project: Project; upda
                     </button>
                   )}
                 </Notes>
-                {(!i.text || i.verdict === "different" || notes.length > 0) && (
+                {!isClosed(project.brief) && (!i.text || i.verdict === "different" || notes.length > 0) && (
                   <form
                     className="answer box"
                     onSubmit={(e) => {
@@ -150,7 +151,7 @@ export function CompareStage({ project, update, tell }: { project: Project; upda
           <button type="button" className={project.confirmed ? "" : "main"} disabled={waiting + requests > 0 || project.confirmed} onClick={() => update({ confirmed: true })}>
             {project.confirmed && <Icon name="check" />} {project.confirmed ? "Details confirmed" : "Confirm the details"}
           </button>
-          <button type="button" className="main" disabled={!project.confirmed} onClick={() => update({ briefOpen: true })}>
+          <button type="button" className="main" disabled={!project.confirmed} onClick={() => update({ briefOpen: true, brief: project.brief && { ...project.brief, status: project.brief.status === "changes" ? "changes" : "editing" } })}>
             Create the final brief
           </button>
         </div>

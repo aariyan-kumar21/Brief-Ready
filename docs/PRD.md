@@ -50,7 +50,8 @@ The Client and Freelancer buttons switch sides. Each time one side sends somethi
 | 2. Understanding | Freelancer | Writes everything they understood, checks the points and questions made from it, then sends them |
 | | Client | Confirms each point, or comments with what they want instead |
 | 3. Comparison | Freelancer only | Sees what was right, what was different and the extra time for changes, then accepts changes or suggests others |
-| 4. Final brief | Freelancer | Edits and copies the brief |
+| 4. Final brief | Freelancer | Edits the details, creates the brief, checks the preview and sends it |
+| | Client | Accepts or refuses each proposed change, then confirms the brief or asks for changes |
 
 In Round 2 both sides run in the same browser. There are no accounts yet.
 
@@ -89,6 +90,8 @@ In Round 2 both sides run in the same browser. There are no accounts yet.
 | R15 | Mark everything unresolved as "To be confirmed" | Problem statement |
 | R16 | Allow every line to be edited, and stop calling it Confirmed once it is changed | Problem statement, second part is ours |
 | R17 | Label anything the freelancer adds or changes as "Proposed", never Confirmed | Ours |
+| R28 | Show the brief as a formatted document, either summarised by AI or with every detail spelled out | Ours |
+| R29 | Let the client confirm the brief or request changes, and tell the freelancer when work can start | Ours |
 | R18 | Copy the brief and the questions | Problem statement |
 
 ### Dashboard and two sides

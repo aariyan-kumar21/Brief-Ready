@@ -26,7 +26,7 @@ Browser (both sides, clients saved in this browser)
                                                 '-- on failure: basic check (no AI)
 ```
 
-AI is used only to read the request. The client's review, the comparison, the hours and the brief are handled in the browser by plain functions.
+AI reads the request, summarises the freelancer's notes and tidies the wording of the final brief. The client's review, the comparison, the hours and what goes into the brief are handled in the browser by plain functions.
 
 ### Files
 
@@ -42,7 +42,8 @@ src/components/Chat.tsx           Puts the stages together and sends requests
 src/components/RequestStage.tsx   Stage 1: confirmed, unclear and missing
 src/components/UnderstandStage.tsx  Stage 2: freelancer notes, summary and client review
 src/components/CompareStage.tsx   Stage 3: comparison
-src/components/BriefStage.tsx     Stage 4: final brief
+src/components/BriefStage.tsx     Stage 4: details, preview, sending and the client's answer
+src/components/BriefDocument.tsx  The brief as a document, the same for both sides
 src/components/ui.tsx             Wavy line, comments, icons and labels
 src/lib/types.ts                  Topics, shared types and Zod schemas
 src/lib/quotes.ts                 Quote checker, vague words and contact masking
@@ -50,7 +51,9 @@ src/lib/review.ts                 Turns suggestions into a safe review and picks
 src/lib/plan.ts                   Checks the summary of the freelancer's notes
 src/lib/basic.ts                  Review without AI
 src/lib/understanding.ts          Builds the points to review and counts the results
-src/lib/brief.ts                  Builds and exports the brief
+src/lib/brief.ts                  Builds the lines of the brief
+src/lib/document.ts               Turns the lines into the finished brief and checks the AI wording
+src/app/api/brief/route.ts        Summary endpoint for the final brief
 src/lib/gemini.ts                 The only file that calls Gemini
 src/lib/limit.ts                  Requests allowed per visitor
 tests/                            Automated tests
@@ -86,7 +89,8 @@ Checked in Google's documentation on 28 December 2026:
 | **Question** | id, topic, text, priority |
 | **Plan** | the notes it came from, points, questions, mode used |
 | **Item** | topic, who it came from, question, text, hours, client's verdict, comments |
-| **Brief line** | id, topic, text, label, quote |
+| **Brief line** | id, topic, text, label, quote, question |
+| **Brief** | status, version, date, overview, lines, what the client wants changed |
 
 - **Review status:** `confirmed`, `unclear`, `missing`
 - **Client's verdict:** `right`, `different`, or none yet
@@ -136,11 +140,20 @@ This is the most important code in the product. It treats all AI output as untru
 - The brief opens only after the freelancer confirms the details, which is blocked while a change waits for an answer from either side. Any later change closes the brief until the details are confirmed again. Edits to other lines are kept.
 - To change a sent response, the client edits a copy (`revision`). The freelancer keeps the sent version until the client sends the changes. A changed answer becomes a request to the freelancer. A first answer, a removed answer and "that's right" count at once. Brief edits to a line are cleared when its answer changes, while hours stay.
 
+### Final brief
+
+- The lines and their labels are decided before the AI sees them. The AI only rewrites the text and adds an overview.
+- A rewritten line is used only if every number and "no" is unchanged and no contact detail is hidden. Otherwise the original wording stays.
+- An overview with a number that nobody agreed to is left out, and the client's own request is shown instead.
+- Lines the freelancer added or changed appear under "Changes to approve". The client cannot confirm until each one is accepted. Accepted lines are not asked again in the next version.
+- Earlier stages are locked while the client has the brief and after it is confirmed.
+
 ## 8. API
 
 | Endpoint | Input | Output |
 |---|---|---|
 | `POST /api/review` | `message` (10 to 6,000 characters), `basic` (true or false) | points, vague words, questions, mode used |
+| `POST /api/brief` | `lines` (1 to 100 settled or proposed lines) | overview, text for each line, mode used |
 | `POST /api/plan` | `notes` (10 to 6,000 characters), `message`, `open` points, `basic` | points, questions, mode used |
 
 Errors return a short plain message and a suitable status: 400 for bad input, 429 for too many requests. An AI failure is not an error, because the basic check takes over.

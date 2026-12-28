@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MAX_TEXT, type Review, type Role } from "@/lib/types";
-import { BriefStage } from "./BriefStage";
+import { BriefStage, ClientBrief } from "./BriefStage";
 import { CompareStage } from "./CompareStage";
 import { post } from "./post";
 import { GAP, type Project, type Tell, type Update } from "./project";
@@ -53,7 +53,7 @@ export function Chat({ project, role, status, setStatus, update, tell, switchTo 
     last.current = null; // This jump is ours, so it does not count as reading.
     const parts = thread.current?.querySelectorAll(items ? "[data-stage]" : ".bubble");
     if (parts?.length) parts[parts.length - 1].scrollIntoView({ block: "start" });
-  }, [role, messages.length, !items, reviewed, !project.revision, briefOpen]);
+  }, [role, messages.length, !items, reviewed, !project.revision, briefOpen, project.brief?.status]);
 
   const analyse = async (all: string[]) => {
     setStatus({ busy: true, error: "" });
@@ -202,7 +202,12 @@ export function Chat({ project, role, status, setStatus, update, tell, switchTo 
           )}
           {freelancer && items && briefOpen && (
             <Stage title="Stage 4: Final brief">
-              <BriefStage project={project} update={update} />
+              <BriefStage project={project} update={update} tell={tell} />
+            </Stage>
+          )}
+          {!freelancer && !!project.brief?.version && (
+            <Stage title="Stage 3: Your project brief">
+              <ClientBrief project={project} update={update} tell={tell} />
             </Stage>
           )}
         </div>

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { POST as brief } from "@/app/api/brief/route";
 import { POST as plan } from "@/app/api/plan/route";
 import { POST as review } from "@/app/api/review/route";
 
@@ -77,4 +78,19 @@ it("summarises the freelancer's notes, hides contacts and falls back without AI"
   expect(basic).toMatchObject({ mode: "basic", notice: expect.stringContaining("unavailable") });
   expect(basic.points.map((p: { text: string }) => p.text)).toEqual(["You want online ordering.", "Call me on +91 98765 43210"]);
   expect((await plan(send({ ...body, notes: "short" }))).status).toBe(400);
+});
+
+it("tidies the brief, hides contacts and says when the AI is unavailable", async () => {
+  const lines = [
+    { id: "a", topic: "features", text: "ppl order food online", label: "agreed" },
+    { id: "b", topic: "responsibilities", text: "Send files to me@shop.in", label: "proposed" },
+  ];
+  const fetch = vi.fn(async (_url: string, _init: RequestInit) => gemini({ overview: "A website for ordering food.", lines: [{ id: "L1", text: "People order food online." }, { id: "L2", text: "Send files to ••••." }] }));
+  vi.stubGlobal("fetch", fetch);
+  expect(await (await brief(send({ lines }))).json()).toEqual({ overview: "A website for ordering food.", texts: { a: "People order food online." }, mode: "ai" });
+  expect(fetch.mock.calls[0][1].body).not.toContain("me@shop");
+
+  vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })));
+  expect(await (await brief(send({ lines }))).json()).toMatchObject({ mode: "basic", texts: {}, notice: expect.stringContaining("busy") });
+  expect((await brief(send({ lines: [] }))).status).toBe(400);
 });

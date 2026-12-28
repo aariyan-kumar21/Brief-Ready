@@ -13,7 +13,7 @@ const ROLES: { role: Role; name: string }[] = [
   { role: "client", name: "Client" },
   { role: "freelancer", name: "Freelancer" },
 ];
-const STAGES = ["Your request", "What they understood", "Your review", "Brief prepared"];
+const STAGES = ["Your request", "What they understood", "Your review", "Brief confirmed"];
 
 function load(): Project[] {
   try {

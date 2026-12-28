@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { isClosed } from "@/lib/document";
 import { MAX_TEXT, TOPICS, TOPIC_KEYS, type Item, type Plan, type PlanPoint, type Point, type Question, type Topic } from "@/lib/types";
 import { agreedChange, applyRevision, clientWords, makeItems, openPoints, startRevision, waitsFor } from "@/lib/understanding";
 import { post } from "./post";
@@ -329,8 +330,8 @@ export function ClientReview({ project, update, tell }: { project: Project; upda
     <>
       {reviewed && (
         <div className="note row wrap sent" role="status">
-          <span>{locked ? (waiting.length ? "Your freelancer suggested a change. Please answer it below." : sent.some(waitsFor) ? "Your changes were sent. Your freelancer will accept them or suggest something else." : "Your responses were sent. Your freelancer is preparing the brief.") : "You are editing your responses. Your freelancer will be asked to accept what you change."}</span>
-          {locked && (
+          <span>{locked ? (waiting.length ? "Your freelancer suggested a change. Please answer it below." : sent.some(waitsFor) ? "Your changes were sent. Your freelancer will accept them or suggest something else." : isClosed(project.brief) ? "Your responses are in the brief below." : "Your responses were sent. Your freelancer is preparing the brief.") : "You are editing your responses. Your freelancer will be asked to accept what you change."}</span>
+          {locked && !isClosed(project.brief) && (
             <button type="button" onClick={() => update({ revision: startRevision(sent) })}>
               <Icon name="edit" /> Edit responses
             </button>

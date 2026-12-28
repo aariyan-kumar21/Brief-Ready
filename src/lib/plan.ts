@@ -4,7 +4,7 @@ import { pickQuestions } from "./review";
 import type { OpenPoint, PlanPoint, Question, RawPlan } from "./types";
 
 const MAX_QUESTIONS = 5;
-const numbers = (text: string): string[] => text.match(/\d+/g) ?? [];
+export const numbers = (text: string): string[] => text.match(/\d+/g) ?? [];
 
 /**
  * Checks what the AI made of the freelancer's notes. A point that changes a number or loses a "no" goes back to their own words.
