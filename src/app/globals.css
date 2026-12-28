@@ -118,6 +118,12 @@ h1, .panel .name { font-size: 34px; font-weight: 600; letter-spacing: -0.03em; }
 .panel .name { padding: 0 10px; margin-left: -10px; border-color: transparent; background: none; text-overflow: ellipsis; }
 .panel .name:hover { border-color: var(--ink); }
 
+/* While reading down a chat, only the stage tabs stay on top. Keyboard focus brings a row back. */
+.panel > header, .title { flex: none; interpolate-size: allow-keywords; overflow: hidden; transition: height 0.25s ease, padding 0.25s ease, opacity 0.2s; }
+.tabs { transition: margin 0.25s ease; }
+.panel:has(.reading) > :is(header, .title):not(:has(:focus-visible)) { height: 0; padding-block: 0; opacity: 0; }
+.reading .tabs { margin-top: 16px; }
+
 /* Dashboard */
 .overview { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) 290px; align-items: start; gap: 32px; min-height: 0; padding: 6px 28px 28px; overflow-y: auto; }
 .overview h2 { font-size: 21px; }
@@ -309,5 +315,5 @@ mark.unclear { background: var(--unclear); }
 }
 @media (prefers-reduced-motion: reduce) {
   .toast > div { animation: none; }
-  button, .sidebar { transition: none; }
+  button, .sidebar, .panel > header, .title, .tabs { transition: none; }
 }

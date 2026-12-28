@@ -29,7 +29,7 @@ Related: [PRD](PRD.md) | [TRD](TRD.md) | [Implementation plan](Implementation-Pl
 - **Sidebar, freelancer:** a slim strip of icons that opens over the page on hover or keyboard focus. It opens the dashboard, adds a client or opens one, and marks new activity. The current side and a switch button are at the bottom.
 - **Search bar:** finds clients by name, request or feature, and shows them on the dashboard.
 - **Dashboard:** a greeting, four cards with totals, a card for every client, and a list of what happens next on the right. All numbers come from the saved clients.
-- **Stage tabs, freelancer:** jump to a stage and show which one is being read. Stages that have not started are disabled.
+- **Stage tabs, freelancer:** jump to a stage and show which one is being read. Stages that have not started are disabled. Scrolling down hides the search bar and client name so only the tabs stay on top. Scrolling back up shows them again.
 - **Sidebar, client:** only their own project and its stages.
 - **Top right:** the Client and Freelancer buttons, with a count of new activity on the other side.
 - **Notification:** a pop-up with a button to switch sides.

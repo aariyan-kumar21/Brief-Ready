@@ -33,6 +33,9 @@ async function readRequest(message: string, basic: boolean): Promise<Review> {
 export function Chat({ project, role, status, setStatus, update, tell, switchTo }: Props) {
   const thread = useRef<HTMLDivElement>(null);
   const [viewing, setViewing] = useState(0);
+  /** Reading down hides the search bar and client name. Scrolling back shows them. */
+  const [reading, setReading] = useState(false);
+  const last = useRef<number | null>(null);
   const { review, messages, items, reviewed, briefOpen, draft, basic } = project;
   const { busy, error } = status;
   const freelancer = role === "freelancer";
@@ -40,6 +43,7 @@ export function Chat({ project, role, status, setStatus, update, tell, switchTo 
 
   // Open at the newest part: the latest message in stage 1, or the start of the latest stage.
   useEffect(() => {
+    last.current = null; // This jump is ours, so it does not count as reading.
     const parts = thread.current?.querySelectorAll(items ? "[data-stage]" : ".bubble");
     if (parts?.length) parts[parts.length - 1].scrollIntoView({ block: "start" });
   }, [role, messages.length, !items, reviewed, briefOpen]);
@@ -74,12 +78,20 @@ export function Chat({ project, role, status, setStatus, update, tell, switchTo 
   const follow = ({ currentTarget: box }: React.UIEvent<HTMLElement>) => {
     const line = box.getBoundingClientRect().top + 120;
     const passed = [...box.querySelectorAll("[data-stage]")].filter((s) => s.getBoundingClientRect().top < line).length;
-    setViewing(box.scrollTop + box.clientHeight >= box.scrollHeight - 2 ? reached - 1 : Math.max(passed - 1, 0));
+    const end = box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
+    setViewing(end ? reached - 1 : Math.max(passed - 1, 0));
+
+    const moved = box.scrollTop - (last.current ?? box.scrollTop);
+    if (last.current !== null && Math.abs(moved) < 8) return;
+    last.current = box.scrollTop;
+    if (moved < 0 && !end) setReading(false);
+    // Hiding the rows makes this box taller, so short chats keep them to avoid jumping.
+    else if (moved > 0 && box.scrollHeight - box.clientHeight > 300) setReading(true);
   };
   let offset = 0;
 
   return (
-    <div className="chat">
+    <div className={`chat ${freelancer && reading ? "reading" : ""}`}>
       {freelancer && messages.length > 0 && (
         <div className="tabs" role="group" aria-label="Go to a stage">
           {["Request", "Understanding", "Comparison", "Brief"].map((name, i) => (
