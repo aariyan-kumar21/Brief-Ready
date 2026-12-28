@@ -282,6 +282,9 @@ mark.unclear { background: var(--unclear); }
 .comments { display: grid; gap: 10px; padding-left: 14px; border-left: 3px solid var(--ink); }
 .comments ul { display: grid; justify-items: start; gap: 8px; }
 .comments li { max-width: 100%; padding: 6px 14px 8px; border: var(--edge); border-radius: 4px 14px 14px 14px; background: var(--card); overflow-wrap: anywhere; }
+/* Whether a change was agreed must stand out from the message above it. */
+.comments li .tag { display: flex; align-items: center; gap: 6px; width: fit-content; margin: 8px 0 4px; font-weight: 600; white-space: normal; }
+.comments li .tag svg { flex: none; width: 15px; }
 .comments .choices { padding-bottom: 3px; }
 .comments .link { justify-self: start; }
 .comments li.client { background: var(--lavender); }

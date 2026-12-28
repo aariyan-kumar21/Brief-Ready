@@ -43,10 +43,10 @@ Related: [PRD](PRD.md) | [TRD](TRD.md) | [Implementation plan](Implementation-Pl
 |---|---|---|
 | 1. Request | A text box and three examples | The request with marked words, and three colour blocks |
 | 2. Understanding | Each point with "Yes, that's right" and "Not quite". Answers are saved with Enter or a tick, and can be edited. Once sent, everything is locked until the client chooses "Edit responses" at the top | What is missing, unclear and confirmed, one large text box, then editable points and questions |
-| 3. Comparison | Nothing | Right, different and wasted hours, then both versions side by side |
+| 3. Comparison | Nothing | Right, different and extra time, then both versions side by side with changes to accept |
 | 4. Final brief | Nothing | An editable brief and a deliverables checklist |
 
-The client sees the time to build. The hours to redo never appear on the client side.
+The client sees the time to build. The extra hours for changes never appear on the client side.
 
 ## 4. Labels
 

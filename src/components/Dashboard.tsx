@@ -68,18 +68,21 @@ export function Dashboard({ projects, search, onOpen, onAdd }: Props) {
                   <dt>Right</dt>
                 </div>
                 <div>
-                  <dd>{totals.wrong}</dd>
+                  <dd>{totals.changed}</dd>
                   <dt>Different</dt>
                 </div>
               </dl>
-              <progress max={totals.total || 1} value={totals.right} aria-label="Guesses you got right" />
+              <progress max={totals.total || 1} value={totals.right} aria-label="Points and questions you got right" />
             </section>
             <section className="block green">
-              <h2>Time saved</h2>
+              <h2>Extra time</h2>
               <dl>
                 <div>
-                  <dd>{plural(totals.hours, "hour")}</dd>
-                  <dt>From your own estimates</dt>
+                  <dd>
+                    {totals.hours > 0 && "+"}
+                    {plural(totals.hours, "hour")}
+                  </dd>
+                  <dt>For changes, from your estimates</dt>
                 </div>
               </dl>
             </section>
@@ -117,7 +120,7 @@ export function Dashboard({ projects, search, onOpen, onAdd }: Props) {
                 <progress max={4} value={done} aria-label={`${done} of 4 stages`} />
                 <div className="row">
                   <span className="muted">
-                    {done} of 4 stages{total && `, ${total.right} of ${total.total} right, ${plural(total.hours, "hour")} saved`}
+                    {done} of 4 stages{total && `, ${total.right} of ${total.total} right${total.hours ? `, +${plural(total.hours, "hour")}` : ""}`}
                   </span>
                   <button type="button" className="main" aria-label={`Open ${p.name}`} onClick={() => onOpen(p.id)}>
                     Open

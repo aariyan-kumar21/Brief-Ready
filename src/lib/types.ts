@@ -58,8 +58,8 @@ export type PlanPoint = Question & { quote?: string };
 export type Plan = { request: string; notes: string; points: PlanPoint[]; questions: Question[]; mode: Mode; notice?: string };
 
 export type Role = "client" | "freelancer";
-/** `answer` is what the client said to a change the freelancer suggested. */
-export type Note = { by: Role; text: string; answer?: "yes" | "no" };
+/** `answer` is what the other side said to a change. `whole` means the text replaces the old answer instead of adding to it. */
+export type Note = { by: Role; text: string; answer?: "yes" | "no"; whole?: boolean };
 
 /** One thing the client reviews: a detail they gave, a guess by the freelancer, or an open question. */
 export type Item = {
@@ -70,13 +70,13 @@ export type Item = {
   question: string;
   /** Empty when the freelancer is only asking. */
   text: string;
-  /** How long the freelancer needs to change this. Filled in after the review, and never shown to the client. */
+  /** Extra time the freelancer needs because of a change. Never shown to the client. */
   hours: string;
   quote?: string;
   verdict?: "right" | "different";
   thread: Note[];
   drafts: Record<Role, string>;
-  /** How many notes existed when the review was sent. Later notes are changes the freelancer suggested, which count only once the client agrees. */
+  /** How many notes existed when the review was sent. Later notes are changes one side asks for, which count only once the other side agrees. */
   settled: number;
   /** The freelancer decided a comment does not count as a wrong guess. */
   overruled?: boolean;

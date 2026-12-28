@@ -1,6 +1,6 @@
 import type { BriefLine } from "@/lib/brief";
 import type { Item, Plan, Review, Role } from "@/lib/types";
-import { isPending } from "@/lib/understanding";
+import { waitsFor } from "@/lib/understanding";
 
 /** One client and everything that happens in their chat. */
 export type Project = {
@@ -65,7 +65,8 @@ export function progress(p: Project): { done: number; next: string; turn: Role |
   if (!p.messages.length) return { done: 0, next: "Waiting for a request", turn: "client" };
   if (!p.items) return { done: 1, next: "Your turn to write", turn: "freelancer" };
   if (!p.reviewed) return { done: 2, next: "Client is reviewing", turn: "client" };
-  if (p.items.some(isPending)) return { done: 3, next: "Client is checking your changes", turn: "client" };
+  if (p.items.some((i) => waitsFor(i) === "freelancer")) return { done: 3, next: "Client asked for a change", turn: "freelancer" };
+  if (p.items.some((i) => waitsFor(i) === "client")) return { done: 3, next: "Client is checking your changes", turn: "client" };
   if (!p.briefOpen) return { done: 3, next: "Ready to compare", turn: "freelancer" };
   return { done: 4, next: "Brief is ready", turn: "nobody" };
 }

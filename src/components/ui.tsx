@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Item, Role } from "@/lib/types";
+import { OTHER } from "./project";
 
 const BADGES = {
   confirmed: "Confirmed",
@@ -88,8 +89,9 @@ export const Notes = ({ notes, role, children }: { notes: Item["thread"]; role: 
             <span className="who">{n.by === role ? "You" : n.by === "client" ? "Client" : "Freelancer"}</span>
             {n.text}
             {n.answer && (
-              <span className="who">
-                {role === "client" ? "You" : "The client"} {n.answer === "yes" ? "agreed to this" : "did not agree to this"}
+              <span className={`tag ${n.answer === "yes" ? "agreed" : "different"}`}>
+                <Icon name={n.answer === "yes" ? "check" : "close"} />
+                {OTHER[n.by] === role ? "You" : n.by === "freelancer" ? "The client" : "Your freelancer"} {n.answer === "yes" ? "agreed to this" : "did not agree to this"}
               </span>
             )}
           </li>

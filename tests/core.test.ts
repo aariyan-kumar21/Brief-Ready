@@ -5,7 +5,7 @@ import { basicPlan, buildPlan } from "@/lib/plan";
 import { locate, maskContacts } from "@/lib/quotes";
 import { buildPoints, checkPoint, pickQuestions } from "@/lib/review";
 import type { Item, RawPoint } from "@/lib/types";
-import { agreedChange, applyRevision, isPending, clientWords, makeItems, openPoints, score, startRevision } from "@/lib/understanding";
+import { answerRequests, applyRevision, clientWords, makeItems, openPoints, score, startRevision, waitsFor } from "@/lib/understanding";
 
 const RESTAURANT = "Build a website where customers can order food.";
 const raw = (p: Partial<RawPoint>): RawPoint => ({ topic: "features", text: "", status: "confirmed", quote: "", question: "", ...p });
@@ -93,10 +93,10 @@ describe("client review and brief", () => {
     expect(items.some((i) => i.id === "empty")).toBe(false);
     expect(items.filter((i) => i.from === "client")).toMatchObject([{ text: "a website", verdict: "right" }]);
   });
-  it("scores only the freelancer's guesses", () => {
+  it("scores every point and question, but not details from the client's message", () => {
     const comments = { [ordering]: "Cart and online payment", [budget]: "₹20,000" };
-    expect(score(reviewed(comments))).toEqual({ total: 3, right: 2, wrong: 1, hours: 20 });
-    expect(score(reviewed(comments, { overruled: true }))).toEqual({ total: 3, right: 3, wrong: 0, hours: 0 });
+    expect(score(reviewed(comments))).toEqual({ total: 5, right: 3, changed: 1, open: 1, hours: 20 });
+    expect(score(reviewed(comments, { overruled: true }))).toEqual({ total: 5, right: 4, changed: 0, open: 1, hours: 0 });
   });
   it("uses the client's words, and keeps vague or missing answers open", () => {
     const list = reviewed({ [ordering]: "Cart and online payment", [deadline]: "As soon as possible" });
@@ -122,36 +122,48 @@ describe("client review and brief", () => {
     expect(lines.find((l) => l.id === budget)?.label).toBe("proposed");
     expect(briefText(lines)).toContain("Budget: ₹20,000 (proposed, not agreed yet)");
   });
-  it("replaces only the responses the client changed after sending", () => {
-    const reply = { by: "freelancer" as const, text: "Which payment?" };
-    const sent = reviewed({ [ordering]: "Cart", [budget]: "₹20,000" }, { overruled: true }).map((i) => (i.id === ordering ? { ...i, thread: [...i.thread, reply] } : i));
-    const copy = startRevision(sent);
-    expect(copy.find((i) => i.id === ordering)!.thread).toHaveLength(1);
-    expect(applyRevision(sent, copy)).toEqual({ items: sent, changed: [] });
+  it("turns a changed answer into a request the freelancer has to accept", () => {
+    const sent = reviewed({ [ordering]: "Cart", [budget]: "₹20,000" }, { overruled: true });
+    const edit = (list: Item[], id: string, text?: string) => applyRevision(list, startRevision(list).map((i) => (i.id === id ? { ...i, thread: text ? [{ by: "client", text }] : [] } : i)));
+    const get = (list: Item[], id: string) => list.find((i) => i.id === id)!;
+    expect(applyRevision(sent, startRevision(sent))).toEqual({ items: sent, changed: [] });
 
-    const result = applyRevision(sent, copy.map((i) => (i.id === ordering ? { ...i, thread: [{ by: "client", text: "Cart with UPI" }] } : i)));
-    expect(result.changed.map((i) => i.id)).toEqual([ordering]);
-    const item = result.items.find((i) => i.id === ordering)!;
-    expect(clientWords(item)).toBe("Cart with UPI");
-    expect(item).toMatchObject({ hours: "20", overruled: undefined, settled: 1 });
-    expect(item.thread[1]).toEqual({ ...reply, answer: "no" });
+    const { items: asked, changed } = edit(sent, budget, "₹30,000");
+    expect(changed.map((i) => i.id)).toEqual([budget]);
+    expect(waitsFor(get(asked, budget))).toBe("freelancer");
+    expect(line(asked, budget).text).toContain("₹20,000");
+    expect(score(asked)).toMatchObject({ changed: 0 });
 
-    const cleared = applyRevision(sent, copy.map((i) => (i.id === budget ? { ...i, thread: [] } : i)));
-    expect(cleared.changed.map((i) => i.id)).toEqual([budget]);
+    const accepted = asked.map((i) => (i.id === budget ? { ...i, hours: "2", thread: answerRequests(i, "yes") } : i));
+    expect(waitsFor(get(accepted, budget))).toBeUndefined();
+    expect(line(accepted, budget)).toMatchObject({ text: "₹30,000", label: "agreed" });
+    expect(score(accepted)).toMatchObject({ changed: 1, hours: 2 });
+
+    // Asking again replaces the open request, and going back to the old answer removes it.
+    expect(get(edit(asked, budget, "₹40,000").items, budget).thread.map((n) => n.text)).toEqual(["₹20,000", "₹40,000"]);
+    expect(waitsFor(get(edit(asked, budget, "₹20,000").items, budget))).toBeUndefined();
+    // A first answer and a removed answer count at once.
+    expect(clientWords(get(edit(sent, "ordering-question", "By UPI").items, "ordering-question"))).toBe("By UPI");
+    expect(line(edit(sent, budget).items, budget).label).toBe("to_be_confirmed");
+  });
+  it("adds an accepted extra comment to the answer instead of replacing it", () => {
+    const list = reviewed({ [budget]: "Booking tables" }).map((i): Item => (i.id === budget ? { ...i, thread: [...i.thread, { by: "client", text: "also order food" }] } : i));
+    expect(list.filter((i) => waitsFor(i) === "freelancer")).toHaveLength(1);
+    expect(line(list.map((i) => (i.id === budget ? { ...i, thread: answerRequests(i, "yes") } : i)), budget).text).toBe("Booking tables. also order food");
   });
   it("uses a suggested change only after the client agrees", () => {
     const suggest = (answer?: "yes" | "no") =>
       reviewed({ [ordering]: "Single page" }).map((i) => (i.id === ordering ? { ...i, thread: [...i.thread, { by: "freelancer" as const, text: "Several pages", answer }] } : i));
-    expect(suggest().filter(isPending).map((i) => i.id)).toEqual([ordering]);
+    expect(suggest().filter((i) => waitsFor(i) === "client").map((i) => i.id)).toEqual([ordering]);
     expect(line(suggest(), ordering)).toMatchObject({ text: "Single page", label: "answered" });
     expect(line(suggest("no"), ordering)).toMatchObject({ text: "Single page", label: "answered" });
     expect(line(suggest("yes"), ordering)).toMatchObject({ text: "Several pages", label: "agreed" });
 
-    // A newer answer from the client overrides the change they agreed to.
+    // A newer answer from the client waits until the freelancer accepts it.
     const sent = suggest("yes");
     const { items: next } = applyRevision(sent, startRevision(sent).map((i) => (i.id === ordering ? { ...i, thread: [{ by: "client", text: "Two pages" }] } : i)));
-    expect(agreedChange(next.find((i) => i.id === ordering)!)).toBeUndefined();
-    expect(line(next, ordering).text).toBe("Two pages");
+    expect(line(next, ordering).text).toBe("Several pages");
+    expect(line(next.map((i) => (i.id === ordering ? { ...i, thread: answerRequests(i, "yes") } : i)), ordering).text).toBe("Two pages");
   });
   it("shows topics nobody raised as still to be confirmed", () => {
     const lines = buildBrief(reviewed({}), {}, []);

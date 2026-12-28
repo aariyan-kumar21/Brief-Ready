@@ -129,11 +129,12 @@ This is the most important code in the product. It treats all AI output as untru
 - The client decides whether each point is right, so no AI is needed to compare them.
 - "Not quite" needs a comment. Text the client typed but did not add is still sent with the review.
 - Questions the client leaves empty stay "To be confirmed".
-- The score counts only the freelancer's own guesses. Details quoted from the client's message do not raise it.
-- **Hours wasted** is the sum of the freelancer's own hours for points marked different. They are entered in stage 3.
-- After the review, the freelancer can suggest a change to any answer. It counts only if the client agrees, and a newer answer from the client overrides it.
-- The brief opens only after the freelancer confirms the details, which is blocked while a suggestion waits for an answer. Any later change closes the brief until the details are confirmed again. Edits to other lines are kept.
-- To change a sent response, the client edits a copy (`revision`). The freelancer keeps the sent version until the client sends the changes. Only changed items are replaced: their "Count as right" choice and brief edits are cleared, while hours stay.
+- The score counts every point and question the freelancer sent. An answered question counts as right, and an open one does not. Details quoted from the client's message count only if they change later.
+- A point counts as different if the client said "Not quite", or if both sides agreed to a change after the client had answered.
+- **Extra time** is the sum of the freelancer's own hours for points that count as different. They are entered in stage 3.
+- After the review, either side can ask for a change, and it counts only once the other side agrees. Answering a request with another suggestion turns the request down.
+- The brief opens only after the freelancer confirms the details, which is blocked while a change waits for an answer from either side. Any later change closes the brief until the details are confirmed again. Edits to other lines are kept.
+- To change a sent response, the client edits a copy (`revision`). The freelancer keeps the sent version until the client sends the changes. A changed answer becomes a request to the freelancer. A first answer, a removed answer and "that's right" count at once. Brief edits to a line are cleared when its answer changes, while hours stay.
 
 ## 8. API
 

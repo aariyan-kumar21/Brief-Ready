@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { MAX_TEXT, TOPICS, TOPIC_KEYS, type Item, type Plan, type PlanPoint, type Point, type Question, type Topic } from "@/lib/types";
-import { agreedChange, applyRevision, clientWords, isPending, makeItems, openPoints, startRevision } from "@/lib/understanding";
+import { agreedChange, applyRevision, clientWords, makeItems, openPoints, startRevision, waitsFor } from "@/lib/understanding";
 import { post } from "./post";
 import { UNCONFIRMED, type Project, type Tell, type Update } from "./project";
 import { CopyButton, Icon, Notes, submitOnEnter } from "./ui";
@@ -272,7 +272,8 @@ function Answer({ item, label, set }: { item: Item; label: string; set: (change:
 
 /** What the client decided about one item, shown once the review is sent. */
 function decision(item: Item): [kind: string, name: string] {
-  if (isPending(item)) return ["to_be_confirmed", "Needs your answer"];
+  const waits = waitsFor(item);
+  if (waits) return waits === "client" ? ["to_be_confirmed", "Needs your answer"] : ["answered", "Waiting for freelancer"];
   if (agreedChange(item)) return ["confirmed", "Change agreed"];
   if (item.verdict === "right") return ["confirmed", "That's right"];
   if (item.text) return ["different", "Not quite"];
@@ -293,7 +294,7 @@ export function ClientReview({ project, update, tell }: { project: Project; upda
   const undecided = items.map(withDraft).filter((i) => i.text && (!i.verdict || (i.verdict === "different" && !i.thread.some((n) => n.by === "client"))));
 
   const unanswered = items.map(withDraft).filter((i) => !i.text && !clientWords({ ...i, settled: i.thread.length })).length;
-  const waiting = sent.filter(isPending).map((i) => i.id);
+  const waiting = sent.filter((i) => waitsFor(i) === "client").map((i) => i.id);
   const settled = items.filter((i) => !waiting.includes(i.id));
   const groups = [
     { title: "Do you agree with these changes?", items: items.filter((i) => waiting.includes(i.id)) },
@@ -313,8 +314,8 @@ export function ClientReview({ project, update, tell }: { project: Project; upda
   const result = revision && applyRevision(sent, revision.map(withDraft));
   const send = () => {
     if (result) {
-      update({ items: result.items, revision: null, ...UNCONFIRMED, edits: editsWithout(result.changed.map((i) => i.id)) });
-      return tell("freelancer", `${project.name} changed their response on: ${[...new Set(result.changed.map((i) => TOPICS[i.topic].label))].join(", ")}.`);
+      update({ items: result.items, revision: null, ...UNCONFIRMED, edits: editsWithout(result.changed.filter((i) => !waitsFor(i)).map((i) => i.id)) });
+      return tell("freelancer", `${project.name} ${result.changed.some(waitsFor) ? "asked for a change" : "changed their response"} on: ${[...new Set(result.changed.map((i) => TOPICS[i.topic].label))].join(", ")}.`);
     }
     setItems((i) => {
       const done = withDraft(i);
@@ -328,7 +329,7 @@ export function ClientReview({ project, update, tell }: { project: Project; upda
     <>
       {reviewed && (
         <div className="note row wrap sent" role="status">
-          <span>{locked ? (waiting.length ? "Your freelancer suggested a change. Please answer it below." : "Your responses were sent. Your freelancer is preparing the brief.") : "You are editing your responses. Your freelancer sees the changes once you send them."}</span>
+          <span>{locked ? (waiting.length ? "Your freelancer suggested a change. Please answer it below." : sent.some(waitsFor) ? "Your changes were sent. Your freelancer will accept them or suggest something else." : "Your responses were sent. Your freelancer is preparing the brief.") : "You are editing your responses. Your freelancer will be asked to accept what you change."}</span>
           {locked && (
             <button type="button" onClick={() => update({ revision: startRevision(sent) })}>
               <Icon name="edit" /> Edit responses
@@ -351,7 +352,7 @@ export function ClientReview({ project, update, tell }: { project: Project; upda
               const [kind, name] = decision(i);
               const original = sent.find((s) => s.id === i.id)!;
               const replies = original.thread.slice(original.settled);
-              const notes = locked && open ? i.thread : reviewed ? replies : [];
+              const notes = locked ? (open ? i.thread : replies) : reviewed ? replies.filter((n) => n.by === "freelancer") : [];
               return (
                 <li key={i.id} className={`card ${i.verdict ?? ""}`}>
                   <div className="row">
@@ -372,13 +373,13 @@ export function ClientReview({ project, update, tell }: { project: Project; upda
                   )}
                   {!locked && open && <Answer item={i} label={asked ? "Your answer" : "What I want instead"} set={(change) => set(i.id, change)} />}
                   <Notes notes={notes} role="client">
-                    {isPending(original) && (
+                    {waiting.includes(i.id) && (
                       <div className="choices" role="group" aria-label="Do you agree with this change?">
                         <button type="button" className="main" onClick={() => answer(original, "yes")}>
                           <Icon name="check" /> Yes, I agree
                         </button>
                         <button type="button" onClick={() => answer(original, "no")}>
-                          <Icon name="close" /> {i.text || clientWords(original) ? "No, keep my answer" : "No, I don't agree"}
+                          <Icon name="close" /> {(i.text || clientWords(original)) && !replies.some((n) => n.by === "client") ? "No, keep my answer" : "No, I don't agree"}
                         </button>
                       </div>
                     )}

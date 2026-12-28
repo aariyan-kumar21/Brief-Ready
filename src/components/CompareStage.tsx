@@ -1,7 +1,7 @@
 "use client";
 
 import { TOPICS, type Item } from "@/lib/types";
-import { agreedChange, clientWords, isPending, isWrong, score } from "@/lib/understanding";
+import { agreedChange, answerRequests, clientWords, compared, isChanged, isWrong, score, waitsFor } from "@/lib/understanding";
 import { UNCONFIRMED, type Project, type Tell, type Update } from "./project";
 import { Icon, Notes, submitOnEnter } from "./ui";
 
@@ -9,19 +9,26 @@ import { Icon, Notes, submitOnEnter } from "./ui";
 export function CompareStage({ project, update, tell }: { project: Project; update: Update; tell: Tell }) {
   const items = project.items!;
   const total = score(items);
-  const answered = items.filter((i) => !i.text && clientWords(i)).length;
   const set = (id: string, change: Partial<Item>) => update({ items: items.map((i) => (i.id === id ? { ...i, ...change } : i)) });
-  const rows = items.filter((i) => i.from === "freelancer" || i.verdict === "different");
-  const waiting = items.filter(isPending).length;
+  const waiting = items.filter((i) => waitsFor(i) === "client").length;
+  const requests = items.filter((i) => waitsFor(i) === "freelancer").length;
+  const replace = (item: Item, change: Partial<Item>) => ({ items: items.map((i) => (i.id === item.id ? { ...i, ...change } : i)), ...UNCONFIRMED });
   /** Only the latest suggestion waits for an answer, so a new one replaces it. Without text it is taken back. */
   const suggest = (item: Item, text = "") => {
-    const thread = isPending(item) ? item.thread.slice(0, -1) : item.thread;
-    const next: Item = text ? { ...item, thread: [...thread, { by: "freelancer", text }], drafts: { ...item.drafts, freelancer: "" } } : { ...item, thread };
-    update({ items: items.map((i) => (i.id === item.id ? next : i)), ...UNCONFIRMED });
-    if (text) tell("client", "Your freelancer suggested a change. Do you agree?");
+    const rest = waitsFor(item) === "client" ? { ...item, thread: item.thread.slice(0, -1) } : item;
+    // Suggesting something else means not accepting what the client asked for. Taking it back opens their request again.
+    if (!text) return update(replace(item, { thread: answerRequests(rest, undefined) }));
+    update(replace(item, { thread: [...answerRequests(rest, "no"), { by: "freelancer", text }], drafts: { ...item.drafts, freelancer: "" } }));
+    tell("client", "Your freelancer suggested a change. Do you agree?");
   };
-  // Wrong guesses first, because they are what the freelancer must act on.
-  const rank = (i: Item) => (isWrong(i) ? 0 : !i.text ? 1 : 2);
+  const accept = (item: Item) => {
+    // The freelancer's own wording in the brief was for the old answer.
+    const { [item.id]: _, ...edits } = project.edits;
+    update({ ...replace(item, { thread: answerRequests(item, "yes"), overruled: undefined }), edits });
+    tell("client", `Your freelancer accepted your change on: ${TOPICS[item.topic].label}.`);
+  };
+  // Requests from the client first, then changes, because they are what the freelancer must act on.
+  const rank = (i: Item) => (waitsFor(i) === "freelancer" ? 0 : isChanged(i) ? 1 : !i.text ? 2 : 3);
 
   return (
     <>
@@ -31,30 +38,34 @@ export function CompareStage({ project, update, tell }: { project: Project; upda
           <strong>
             {total.right} of {total.total}
           </strong>
-          <progress max={total.total || 1} value={total.right} aria-label="Guesses you got right" />
+          <progress max={total.total || 1} value={total.right} aria-label="Points and questions you got right" />
         </div>
         <div className="block stat unclear">
           <h3>Different from what they want</h3>
-          <strong>{total.wrong}</strong>
-          <p>{answered ? `${answered} ${answered === 1 ? "question" : "questions"} also answered` : "No extra answers"}</p>
+          <strong>{total.changed}</strong>
+          <p>{total.open ? `${total.open} ${total.open === 1 ? "question is" : "questions are"} still open` : "Every question is answered"}</p>
         </div>
         <div className="block stat missing">
-          <h3>Would have been wasted</h3>
-          <strong>{total.hours} hours</strong>
-          <p>Based on your own estimates</p>
+          <h3>Extra time for changes</h3>
+          <strong>
+            {total.hours > 0 && "+"}
+            {total.hours} {total.hours === 1 ? "hour" : "hours"}
+          </strong>
+          <p>{!total.changed ? "Nothing changed" : total.hours ? "Added up from your estimates below" : "Add your estimate to each change below"}</p>
         </div>
       </div>
       <ul className="compare">
-        {[...rows]
+        {compared(items)
           .sort((a, b) => rank(a) - rank(b))
           .map((i) => {
             const words = clientWords(i);
             const wrong = isWrong(i);
             const change = agreedChange(i);
-            const pending = isPending(i);
+            const waits = waitsFor(i);
+            const changed = isChanged(i);
             const notes = i.thread.slice(i.settled);
             const draft = i.drafts.freelancer;
-            const [kind, name] = pending ? ["to_be_confirmed", "Waiting for client"] : change ? ["agreed", "Change agreed"] : wrong ? ["different", "Different"] : !i.text ? (words ? ["answered", "New answer"] : ["to_be_confirmed", "Still open"]) : ["agreed", "Right"];
+            const [kind, name] = waits ? ["to_be_confirmed", waits === "client" ? "Waiting for client" : "Client asked for a change"] : change ? ["agreed", "Change agreed"] : wrong ? ["different", "Different"] : !i.text ? (words ? ["answered", "New answer"] : ["to_be_confirmed", "Still open"]) : ["agreed", "Right"];
             return (
               <li key={i.id} className="card">
                 <div className="row">
@@ -72,19 +83,28 @@ export function CompareStage({ project, update, tell }: { project: Project; upda
                     <p className="text">{change ? change : i.verdict === "right" ? "The same" : words || "No answer yet"}</p>
                   </div>
                 </div>
-                {i.text && i.verdict === "different" && i.from === "freelancer" && (
+                {(changed || i.overruled) && (
                   <div className="row wrap">
                     <label className="inline">
-                      Hours to redo
+                      Extra hours for this change
                       <input type="number" min="0" max="1000" step="0.5" placeholder="0" value={i.hours} onChange={(e) => set(i.id, { hours: e.target.value })} />
                     </label>
-                    <button type="button" className="link" onClick={() => set(i.id, { overruled: !i.overruled })}>
-                      {i.overruled ? "Count as different" : "Count as right"}
-                    </button>
+                    {!change && (
+                      <button type="button" className="link" onClick={() => set(i.id, { overruled: !i.overruled })}>
+                        {i.overruled ? "Count as different" : "Count as right"}
+                      </button>
+                    )}
                   </div>
                 )}
                 <Notes notes={notes} role="freelancer">
-                  {pending && (
+                  {waits === "freelancer" && (
+                    <div className="choices">
+                      <button type="button" className="main" onClick={() => accept(i)}>
+                        <Icon name="check" /> Accept this change
+                      </button>
+                    </div>
+                  )}
+                  {waits === "client" && (
                     <button type="button" className="link" onClick={() => suggest(i)}>
                       Take back this change
                     </button>
@@ -102,7 +122,7 @@ export function CompareStage({ project, update, tell }: { project: Project; upda
                       rows={1}
                       maxLength={1000}
                       aria-label={`Suggest a change: ${i.text || i.question}`}
-                      placeholder="Suggest a change. The client will be asked to agree."
+                      placeholder={waits === "freelancer" ? "Do not agree? Suggest something else." : "Suggest a change. The client will be asked to agree."}
                       value={draft}
                       onChange={(e) => set(i.id, { drafts: { ...i.drafts, freelancer: e.target.value } })}
                       onKeyDown={submitOnEnter}
@@ -119,13 +139,15 @@ export function CompareStage({ project, update, tell }: { project: Project; upda
       {!project.briefOpen && (
         <div className="actions spread">
           <p role="status">
-            {waiting
+            {requests
+              ? `${project.name} asked for ${requests} ${requests === 1 ? "change" : "changes"}. Accept or suggest something else first.`
+              : waiting
               ? `Waiting for ${project.name} to answer ${waiting} suggested ${waiting === 1 ? "change" : "changes"}.`
               : project.confirmed
                 ? "Details confirmed. You can create the brief now."
                 : "Check everything above, then confirm it to unlock the brief."}
           </p>
-          <button type="button" className={project.confirmed ? "" : "main"} disabled={waiting > 0 || project.confirmed} onClick={() => update({ confirmed: true })}>
+          <button type="button" className={project.confirmed ? "" : "main"} disabled={waiting + requests > 0 || project.confirmed} onClick={() => update({ confirmed: true })}>
             {project.confirmed && <Icon name="check" />} {project.confirmed ? "Details confirmed" : "Confirm the details"}
           </button>
           <button type="button" className="main" disabled={!project.confirmed} onClick={() => update({ briefOpen: true })}>
