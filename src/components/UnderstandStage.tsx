@@ -2,10 +2,10 @@
 
 import { useRef, useState } from "react";
 import { MAX_TEXT, TOPICS, TOPIC_KEYS, type Item, type Plan, type PlanPoint, type Point, type Question, type Topic } from "@/lib/types";
-import { clientWords, makeItems, openPoints } from "@/lib/understanding";
+import { applyRevision, clientWords, makeItems, openPoints, startRevision } from "@/lib/understanding";
 import { post } from "./post";
 import type { Project, Tell, Update } from "./project";
-import { CopyButton, Icon, Thread } from "./ui";
+import { CopyButton, Icon, Notes, submitOnEnter } from "./ui";
 
 const GUIDE = [
   { status: "missing", title: "Missing" },
@@ -261,11 +261,7 @@ function Answer({ item, label, set }: { item: Item; label: string; set: (change:
         placeholder={`${label}. Press Enter to save.`}
         value={draft}
         onChange={(e) => set({ drafts: { ...item.drafts, client: e.target.value } })}
-        onKeyDown={(e) => {
-          if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
-          e.preventDefault();
-          save();
-        }}
+        onKeyDown={submitOnEnter}
       />
       <button className="main send" aria-label="Save answer" disabled={!draft.trim()}>
         <Icon name="check" />
@@ -274,11 +270,20 @@ function Answer({ item, label, set }: { item: Item; label: string; set: (change:
   );
 }
 
-/** Client: agree with each point, or say what you want instead. */
+/** What the client decided about one item, shown once the review is sent. */
+function decision(item: Item): [kind: string, name: string] {
+  if (item.verdict === "right") return ["confirmed", "That's right"];
+  if (item.text) return ["different", "Not quite"];
+  return clientWords(item) ? ["confirmed", "Answered"] : ["to_be_confirmed", "Not answered"];
+}
+
+/** Client: agree with each point, or say what you want instead. Sent responses are locked until the client chooses to edit them. */
 export function ClientReview({ project, update, tell }: { project: Project; update: Update; tell: Tell }) {
-  const { reviewed } = project;
-  const items = project.items!;
-  const setItems = (change: (i: Item) => Item) => update({ items: items.map(change) });
+  const { reviewed, revision } = project;
+  const sent = project.items!;
+  const items = revision ?? sent;
+  const locked = reviewed && !revision;
+  const setItems = (change: (i: Item) => Item) => update({ [revision ? "revision" : "items"]: items.map(change) });
   const set = (id: string, change: Partial<Item>) => setItems((i) => (i.id === id ? { ...i, ...change } : i));
   /** Text typed but not saved still counts, unless the client then agreed with the point. */
   const withDraft = (i: Item): Item =>
@@ -292,7 +297,14 @@ export function ClientReview({ project, update, tell }: { project: Project; upda
     { title: "From your message", items: items.filter((i) => i.from === "client") },
   ].filter((g) => g.items.length);
 
+  const result = revision && applyRevision(sent, revision.map(withDraft));
   const send = () => {
+    if (result) {
+      const ids = result.changed.map((i) => i.id);
+      // The freelancer's own wording in the brief was for the old answer.
+      update({ items: result.items, revision: null, edits: Object.fromEntries(Object.entries(project.edits).filter(([id]) => !ids.includes(id))) });
+      return tell("freelancer", `${project.name} changed their response on: ${[...new Set(result.changed.map((i) => TOPICS[i.topic].label))].join(", ")}.`);
+    }
     setItems((i) => {
       const done = withDraft(i);
       return { ...done, settled: done.thread.length };
@@ -303,6 +315,16 @@ export function ClientReview({ project, update, tell }: { project: Project; upda
 
   return (
     <>
+      {reviewed && (
+        <div className="note row wrap sent" role="status">
+          <span>{locked ? "Your responses were sent. Your freelancer is preparing the brief." : "You are editing your responses. Your freelancer sees the changes once you send them."}</span>
+          {locked && (
+            <button type="button" onClick={() => update({ revision: startRevision(sent) })}>
+              <Icon name="edit" /> Edit responses
+            </button>
+          )}
+        </div>
+      )}
       {project.estimate.trim() && (
         <p className="note">
           Your freelancer expects this to take <strong>{project.estimate.trim()}</strong>.
@@ -315,14 +337,19 @@ export function ClientReview({ project, update, tell }: { project: Project; upda
             {group.items.map((i) => {
               const asked = !i.text;
               const open = asked || i.verdict === "different";
+              const [kind, name] = decision(i);
+              const original = sent.find((s) => s.id === i.id)!;
+              const replies = original.thread.slice(original.settled);
+              const notes = locked && open ? i.thread : reviewed ? replies : [];
               return (
                 <li key={i.id} className={`card ${i.verdict ?? ""}`}>
                   <div className="row">
                     <span className="topic">{TOPICS[i.topic].label}</span>
+                    {locked && <span className={`tag ${kind}`}>{name}</span>}
                   </div>
                   {i.question && <p className={asked ? "text" : "muted"}>{i.question}</p>}
                   {i.text && <p className="text">{i.text}</p>}
-                  {i.text && !reviewed && (
+                  {i.text && !locked && (
                     <div className="choices" role="group" aria-label={`Is this right? ${i.text}`}>
                       <button type="button" aria-pressed={i.verdict === "right"} onClick={() => set(i.id, { verdict: "right" })}>
                         <Icon name="check" /> Yes, that&apos;s right
@@ -332,19 +359,11 @@ export function ClientReview({ project, update, tell }: { project: Project; upda
                       </button>
                     </div>
                   )}
-                  {!reviewed && open && <Answer item={i} label={asked ? "Your answer" : "What I want instead"} set={(change) => set(i.id, change)} />}
-                  {reviewed && (open || i.thread.length > 0) && (
-                    <Thread
-                      item={i}
-                      role="client"
-                      label="Add a comment"
-                      button="Send"
-                      set={(change) => set(i.id, change)}
-                      onPost={(thread) => {
-                        set(i.id, { thread, drafts: { ...i.drafts, client: "" } });
-                        tell("freelancer", `${project.name} added a comment.`);
-                      }}
-                    />
+                  {!locked && open && <Answer item={i} label={asked ? "Your answer" : "What I want instead"} set={(change) => set(i.id, change)} />}
+                  {notes.length > 0 && (
+                    <div className="comments">
+                      <Notes notes={notes} role="client" />
+                    </div>
                   )}
                 </li>
               );
@@ -352,20 +371,21 @@ export function ClientReview({ project, update, tell }: { project: Project; upda
           </ul>
         </section>
       ))}
-      {reviewed ? (
-        <p className="note" role="status">
-          Your review was sent. Your freelancer is preparing the brief.
-        </p>
-      ) : (
+      {!locked && (
         <div className="dock">
-          <span role="status">{undecided.length ? `${undecided.length} left to check` : unanswered ? `Points checked, ${unanswered} ${unanswered === 1 ? "question" : "questions"} not answered` : "Everything is done"}</span>
+          <span role="status">{undecided.length ? `${undecided.length} left to check` : unanswered ? `Points checked, ${unanswered} ${unanswered === 1 ? "question" : "questions"} not answered` : "Everything is done"}{result && !result.changed.length && ". No changes yet"}</span>
           {undecided.some((i) => !i.verdict) && (
             <button type="button" onClick={() => setItems((i) => (i.text && !i.verdict ? { ...i, verdict: "right" } : i))}>
               The rest is right
             </button>
           )}
-          <button type="button" className="main" disabled={undecided.length > 0} onClick={send}>
-            Send review
+          {revision && (
+            <button type="button" onClick={() => update({ revision: null })}>
+              Cancel
+            </button>
+          )}
+          <button type="button" className="main" disabled={undecided.length > 0 || result?.changed.length === 0} onClick={send}>
+            {revision ? "Send changes" : "Send review"}
           </button>
         </div>
       )}

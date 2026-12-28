@@ -77,7 +77,7 @@ In Round 2 both sides run in the same browser. There are no accounts yet.
 | R8 | Suggest up to five prioritised questions that can be copied | Problem statement |
 | R9 | Turn the freelancer's own text into points and questions with AI, and let them check and edit everything before it is sent | Ours |
 | R10 | Show what is missing and unclear while the freelancer writes, and let them give a time to build | Ours |
-| R11 | Let the client confirm each point or explain what they want in a comment thread | Ours |
+| R11 | Let the client confirm each point or explain what they want. Sent responses are locked, and can be reopened, changed and sent again | Ours |
 | R12 | Compare both versions for the freelancer only, and let them overrule a result | Ours |
 | R13 | Show how many points were right, how many were different and the hours it would take to redo them | Ours |
 

@@ -53,7 +53,7 @@ export function Chat({ project, role, status, setStatus, update, tell, switchTo 
     last.current = null; // This jump is ours, so it does not count as reading.
     const parts = thread.current?.querySelectorAll(items ? "[data-stage]" : ".bubble");
     if (parts?.length) parts[parts.length - 1].scrollIntoView({ block: "start" });
-  }, [role, messages.length, !items, reviewed, briefOpen]);
+  }, [role, messages.length, !items, reviewed, !project.revision, briefOpen]);
 
   const analyse = async (all: string[]) => {
     setStatus({ busy: true, error: "" });

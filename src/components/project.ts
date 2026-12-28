@@ -20,6 +20,8 @@ export type Project = {
   /** The understanding once it is sent. Null until then. */
   items: Item[] | null;
   reviewed: boolean;
+  /** A copy the client is changing after sending. The freelancer keeps the sent version until the changes are sent. */
+  revision: Item[] | null;
   briefOpen: boolean;
   edits: Record<string, string>;
   added: BriefLine[];
@@ -45,6 +47,7 @@ export const newProject = (name: string): Project => ({
   estimate: "",
   items: null,
   reviewed: false,
+  revision: null,
   briefOpen: false,
   edits: {},
   added: [],

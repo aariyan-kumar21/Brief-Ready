@@ -24,6 +24,30 @@ export const clientWords = (item: Item) =>
     .map((n) => n.text)
     .join(" ");
 
+/** A copy of the sent answers for the client to change, without the replies that came later. */
+export const startRevision = (items: Item[]): Item[] =>
+  items.map((i) => {
+    const thread = i.thread.slice(0, i.settled);
+    return { ...i, thread, drafts: { ...i.drafts, client: thread.length ? "" : i.drafts.client } };
+  });
+
+/** Puts changed answers into the sent items. Untouched items and all later replies stay as they are. */
+export function applyRevision(items: Item[], revision: Item[]): { items: Item[]; changed: Item[] } {
+  const words = (i: Item) => (i.verdict === "right" ? "" : clientWords(i).replace(/\s+/g, " "));
+  const changed: Item[] = [];
+  const next = items.map((old) => {
+    const found = revision.find((r) => r.id === old.id);
+    if (!found) return old;
+    const edited = { ...found, settled: found.thread.length };
+    if ((!old.text || edited.verdict === old.verdict) && words(edited) === words(old)) return old;
+    // The freelancer judged the old answer, so that judgement no longer applies.
+    const item: Item = { ...old, verdict: edited.verdict, thread: [...edited.thread, ...old.thread.slice(old.settled)], settled: edited.settled, drafts: { ...old.drafts, client: "" }, overruled: undefined };
+    changed.push(item);
+    return item;
+  });
+  return { items: next, changed };
+}
+
 export const isWrong = (item: Item) => !!item.text && item.verdict === "different" && !item.overruled;
 
 export function score(items: Item[]) {

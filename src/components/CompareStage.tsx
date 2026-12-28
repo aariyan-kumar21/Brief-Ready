@@ -81,7 +81,7 @@ export function CompareStage({ project, update, tell }: { project: Project; upda
                     set={(change) => set(i.id, change)}
                     onPost={(thread) => {
                       set(i.id, { thread, drafts: { ...i.drafts, freelancer: "" } });
-                      tell("client", "Your freelancer replied to your comment.");
+                      tell("client", "Your freelancer replied to your response.");
                     }}
                   />
                 )}

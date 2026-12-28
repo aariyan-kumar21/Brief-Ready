@@ -71,28 +71,38 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
   );
 }
 
+/** Enter submits the form around a text box, and Shift + Enter starts a new line. */
+export function submitOnEnter(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+  if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+  e.preventDefault();
+  e.currentTarget.form?.requestSubmit();
+}
+
+export const Notes = ({ notes, role }: { notes: Item["thread"]; role: Role }) =>
+  notes.length > 0 && (
+    <ul>
+      {notes.map((n, i) => (
+        <li key={i} className={n.by}>
+          <span className="who">{n.by === role ? "You" : n.by === "client" ? "Client" : "Freelancer"}</span>
+          {n.text}
+        </li>
+      ))}
+    </ul>
+  );
+
 /** Comments on one item, with a box to add another. Unsent text is kept on the item. `skip` hides comments already shown elsewhere. */
 export function Thread({ item, role, label, button, skip = 0, set, onPost }: { skip?: number; item: Item; role: Role; label: string; button: string; set: (change: Partial<Item>) => void; onPost: (thread: Item["thread"]) => void }) {
   const draft = item.drafts[role];
   return (
     <div className="comments">
-      {item.thread.length > skip && (
-        <ul>
-          {item.thread.slice(skip).map((n, i) => (
-            <li key={i} className={n.by}>
-              <span className="who">{n.by === role ? "You" : n.by === "client" ? "Client" : "Freelancer"}</span>
-              {n.text}
-            </li>
-          ))}
-        </ul>
-      )}
+      <Notes notes={item.thread.slice(skip)} role={role} />
       <form
         onSubmit={(e) => {
           e.preventDefault();
           if (draft.trim()) onPost([...item.thread, { by: role, text: draft.trim() }]);
         }}
       >
-        <textarea rows={1} maxLength={1000} aria-label={`${label}: ${item.text || item.question}`} placeholder={label} value={draft} onChange={(e) => set({ drafts: { ...item.drafts, [role]: e.target.value } })} />
+        <textarea rows={1} maxLength={1000} aria-label={`${label}: ${item.text || item.question}`} placeholder={label} value={draft} onChange={(e) => set({ drafts: { ...item.drafts, [role]: e.target.value } })} onKeyDown={submitOnEnter} />
         <button disabled={!draft.trim()}>{button}</button>
       </form>
     </div>

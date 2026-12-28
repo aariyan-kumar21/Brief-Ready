@@ -5,7 +5,7 @@ import { basicPlan, buildPlan } from "@/lib/plan";
 import { locate, maskContacts } from "@/lib/quotes";
 import { buildPoints, checkPoint, pickQuestions } from "@/lib/review";
 import type { Item, RawPoint } from "@/lib/types";
-import { makeItems, openPoints, score } from "@/lib/understanding";
+import { applyRevision, clientWords, makeItems, openPoints, score, startRevision } from "@/lib/understanding";
 
 const RESTAURANT = "Build a website where customers can order food.";
 const raw = (p: Partial<RawPoint>): RawPoint => ({ topic: "features", text: "", status: "confirmed", quote: "", question: "", ...p });
@@ -121,6 +121,23 @@ describe("client review and brief", () => {
     const lines = buildBrief(reviewed({}), { [budget]: "₹20,000" }, []);
     expect(lines.find((l) => l.id === budget)?.label).toBe("proposed");
     expect(briefText(lines)).toContain("Budget: ₹20,000 (proposed, not agreed yet)");
+  });
+  it("replaces only the responses the client changed after sending", () => {
+    const reply = { by: "freelancer" as const, text: "Which payment?" };
+    const sent = reviewed({ [ordering]: "Cart", [budget]: "₹20,000" }, { overruled: true }).map((i) => (i.id === ordering ? { ...i, thread: [...i.thread, reply] } : i));
+    const copy = startRevision(sent);
+    expect(copy.find((i) => i.id === ordering)!.thread).toHaveLength(1);
+    expect(applyRevision(sent, copy)).toEqual({ items: sent, changed: [] });
+
+    const result = applyRevision(sent, copy.map((i) => (i.id === ordering ? { ...i, thread: [{ by: "client", text: "Cart with UPI" }] } : i)));
+    expect(result.changed.map((i) => i.id)).toEqual([ordering]);
+    const item = result.items.find((i) => i.id === ordering)!;
+    expect(clientWords(item)).toBe("Cart with UPI");
+    expect(item).toMatchObject({ hours: "20", overruled: undefined, settled: 1 });
+    expect(item.thread[1]).toEqual(reply);
+
+    const cleared = applyRevision(sent, copy.map((i) => (i.id === budget ? { ...i, thread: [] } : i)));
+    expect(cleared.changed.map((i) => i.id)).toEqual([budget]);
   });
   it("shows topics nobody raised as still to be confirmed", () => {
     const lines = buildBrief(reviewed({}), {}, []);

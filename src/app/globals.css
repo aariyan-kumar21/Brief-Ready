@@ -201,6 +201,8 @@ h1, .panel .name { font-size: 34px; font-weight: 600; letter-spacing: -0.03em; }
 .box .send, .box .send:hover:not(:disabled) { flex: none; width: 42px; padding: 0; box-shadow: none; transform: none; }
 .privacy { display: flex; gap: 10px; padding: 12px 6px 0; color: var(--muted); font-size: 14px; }
 .note { padding: 12px 16px; border: 1.5px dashed var(--ink); border-radius: 14px; background: var(--card); }
+/* The button stays beside the text, because the notification opens on the right. */
+.note.sent { justify-content: flex-start; gap: 12px 20px; }
 .note.error { margin-bottom: 10px; background: var(--pink); }
 .panel > .note { position: relative; z-index: 1; margin: 0 28px 12px; box-shadow: 0 0 0 28px var(--back); }
 
