@@ -59,8 +59,8 @@ progress::-moz-progress-bar { background: var(--ink); }
 .sidebar { display: flex; flex-direction: column; padding: 22px 12px 14px; border-radius: 22px; background: var(--side); color: #d3cfc5; white-space: nowrap; }
 .sidebar svg { flex: none; width: 22px; height: 22px; stroke-width: 1.8; }
 .sidebar :focus-visible { outline-color: var(--pink); }
-.brand { display: flex; align-items: center; gap: 12px; padding: 0 10px 18px; overflow: hidden; color: #ffffff; font-size: 25px; font-weight: 600; letter-spacing: -0.03em; }
-.sidebar .brand svg { width: 34px; height: 34px; stroke-width: 1.4; }
+.brand { display: flex; align-items: center; gap: 12px; padding: 0 5px 18px; overflow: hidden; color: #ffffff; font-size: 25px; font-weight: 600; letter-spacing: -0.03em; }
+.brand img { flex: none; }
 .fold, .fold:hover:not(:disabled) { position: absolute; top: 28px; right: -14px; width: 28px; min-height: 28px; padding: 0; border-radius: 50%; background: var(--pink); color: var(--ink); }
 .sidebar .fold svg { width: 14px; stroke-width: 3; }
 .slim .fold svg { transform: rotate(180deg); }

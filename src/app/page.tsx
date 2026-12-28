@@ -85,7 +85,7 @@ export default function Home() {
     <main className={`frame ${open ? "chatting" : ""} ${slim ? "slim" : ""}`}>
       <aside className="sidebar">
         <p className="brand">
-          <Icon name="plane" /> BriefReady
+          <img src="/logo.png" alt="" width={43} height={26} /> BriefReady
         </p>
         <button type="button" className="fold" aria-label={slim ? "Keep the sidebar open" : "Shrink the sidebar"} onClick={() => setSlim(!slim)}>
           <Icon name="back" />

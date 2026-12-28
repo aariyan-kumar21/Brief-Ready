@@ -15,7 +15,7 @@ Related: [PRD](PRD.md) | [TRD](TRD.md) | [Implementation plan](Implementation-Pl
 ## 2. Page structure
 
 ```text
- (plane)         | [ Search...            ]     [Client 1] [Freelancer]
+ (BR logo)       | [ Search...            ]     [Client 1] [Freelancer]
  Dashboard       | Test Cafe
  Add client      | [ Request | Understanding | Comparison | Brief ]
                  | ~~~~~~~~~ Stage 1: What they asked for ~~~~~~~~~
