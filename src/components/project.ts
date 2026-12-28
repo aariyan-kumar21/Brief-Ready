@@ -44,11 +44,11 @@ export const newProject = (name: string): Project => ({
   alerts: {},
 });
 
-/** How far the project is, from 0 to 4, with what happens next. */
-export function progress(p: Project): { done: number; next: string } {
-  if (!p.messages.length) return { done: 0, next: "Waiting for a request" };
-  if (!p.items) return { done: 1, next: "Freelancer is writing" };
-  if (!p.reviewed) return { done: 2, next: "Client is reviewing" };
-  if (!p.briefOpen) return { done: 3, next: "Ready to compare" };
-  return { done: 4, next: "Brief is ready" };
+/** How far the project is, from 0 to 4, with what happens next and who does it. */
+export function progress(p: Project): { done: number; next: string; turn: Role | "nobody" } {
+  if (!p.messages.length) return { done: 0, next: "Waiting for a request", turn: "client" };
+  if (!p.items) return { done: 1, next: "Your turn to write", turn: "freelancer" };
+  if (!p.reviewed) return { done: 2, next: "Client is reviewing", turn: "client" };
+  if (!p.briefOpen) return { done: 3, next: "Ready to compare", turn: "freelancer" };
+  return { done: 4, next: "Brief is ready", turn: "nobody" };
 }

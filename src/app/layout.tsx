@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import { Instrument_Sans } from "next/font/google";
 import "./globals.css";
 
-const font = Poppins({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font" });
+const font = Instrument_Sans({ subsets: ["latin"], variable: "--font" });
 
 export const metadata: Metadata = {
   title: "BriefReady",

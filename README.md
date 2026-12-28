@@ -24,7 +24,8 @@ The site also works without a key. It then uses the basic check, which has no AI
 |---|---|
 | The API key | `.env.local` (private, never uploaded) |
 | Colours, fonts and layout | `src/app/globals.css` |
-| The sidebar, dashboard and Client or Freelancer switch | `src/app/page.tsx` |
+| The sidebar, search and Client or Freelancer switch | `src/app/page.tsx` |
+| The dashboard | `src/components/Dashboard.tsx` |
 | Each stage of the chat | `src/components/`, one file per stage |
 | The instructions given to the AI | `src/app/api/review/route.ts` |
 | The rules that check quotes | `src/lib/quotes.ts` and `src/lib/review.ts` |

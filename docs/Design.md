@@ -2,7 +2,7 @@
 
 Related: [PRD](PRD.md) | [TRD](TRD.md) | [Implementation plan](Implementation-Plan.md)
 
-**Approach:** a dark dashboard with two sides, Client and Freelancer, based on a reference image chosen by Aariyan on 28 December 2026. It replaced the earlier designs.
+**Approach:** a light dashboard with two sides, Client and Freelancer, based on two reference images chosen by Aariyan on 28 December 2026. The layout, black sidebar and pastel cards come from a medical dashboard. The black outlines, hard shadows and tabs come from a neubrutalist app. It replaced the earlier designs.
 
 ## 1. Design principles
 
@@ -17,7 +17,8 @@ Related: [PRD](PRD.md) | [TRD](TRD.md) | [Implementation plan](Implementation-Pl
 ```text
  (plane)         | [ Search...            ]     [Client 1] [Freelancer]
  Dashboard       | Test Cafe
- Add client      | ~~~~~~~~~ Stage 1: What they asked for ~~~~~~~~~
+ Add client      | [ Request | Understanding | Comparison | Brief ]
+                 | ~~~~~~~~~ Stage 1: What they asked for ~~~~~~~~~
                  | "Build a website where customers can order food."
  Test Cafe       | [ Confirmed ]   [ Unclear ]   [ Missing ]
  Spice Garden    | ~~~~~~~~~ Stage 2: What you understood ~~~~~~~~~
@@ -25,9 +26,10 @@ Related: [PRD](PRD.md) | [TRD](TRD.md) | [Implementation plan](Implementation-Pl
  Switch side     |                                    [ Send to client ]
 ```
 
-- **Sidebar, freelancer:** a slim strip of icons that opens over the page on hover or keyboard focus. It opens the dashboard, adds a client or opens one, and marks new activity. The current side and a switch button are at the bottom.
+- **Sidebar, freelancer:** always open. The pink button on its edge shrinks it to a strip of icons, which opens over the page on hover or keyboard focus. It opens the dashboard, adds a client or opens one, and marks new activity. The current side and a switch button are at the bottom.
 - **Search bar:** finds clients by name, request or feature, and shows them on the dashboard.
-- **Dashboard:** a card for every client with progress and next step.
+- **Dashboard:** a greeting, four cards with totals, a card for every client, and a list of what happens next on the right. All numbers come from the saved clients.
+- **Stage tabs, freelancer:** jump to a stage and show which one is being read. Stages that have not started are disabled.
 - **Sidebar, client:** only their own project and its stages.
 - **Top right:** the Client and Freelancer buttons, with a count of new activity on the other side.
 - **Notification:** a pop-up with a button to switch sides.
@@ -78,16 +80,17 @@ Every colour is a variable at the top of `src/app/globals.css`.
 
 | Element | Value |
 |---|---|
-| Theme | Dark only |
-| Page | Dark purple, `#35233a` to `#1c1220`, with no frame |
-| Cards | Solid black, with a thin light outline |
-| Sidebar | Near black, slightly see-through |
-| Selected items | Mauve gradient that fades to dark |
-| Main buttons | Orchid gradient, `#a1549a` to `#8b4683` |
-| Confirmed or right | Green, `#5fd89a` |
-| Unclear or different | Pink, `#e3a6d8` |
-| Missing or needs answer | White |
-| Font | Poppins, 15 px, line height 1.55 |
+| Theme | Light only |
+| Page | Cream, `#fbf5e6`, with no frame |
+| Cards | White, with a black outline |
+| Raised items | Hard black shadow with no blur |
+| Sidebar | Black, with pink for the selected row |
+| Main buttons and selected tabs | Lavender, `#b9a7f8` |
+| Confirmed or right | Green, `#a9bf6a` |
+| Unclear or different | Pink, `#f6b6dc` |
+| Missing or needs answer | Yellow, `#f5d254` |
+| Client's words | Blue, `#b4c9ef` |
+| Font | Instrument Sans, 16 px, line height 1.5 |
 
 ## 7. Phone layout
 

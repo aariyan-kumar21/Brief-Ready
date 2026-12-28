@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MAX_TEXT, type Review, type Role } from "@/lib/types";
 import { BriefStage } from "./BriefStage";
 import { CompareStage } from "./CompareStage";
@@ -32,6 +32,7 @@ async function readRequest(message: string, basic: boolean): Promise<Review> {
 
 export function Chat({ project, role, status, setStatus, update, tell, switchTo }: Props) {
   const thread = useRef<HTMLDivElement>(null);
+  const [viewing, setViewing] = useState(0);
   const { review, messages, items, reviewed, briefOpen, draft, basic } = project;
   const { busy, error } = status;
   const freelancer = role === "freelancer";
@@ -67,11 +68,34 @@ export function Chat({ project, role, status, setStatus, update, tell, switchTo 
   };
 
   const unread = messages.length > 0 && review?.message !== messages.join(GAP);
+  /** The furthest stage the freelancer can see. */
+  const reached = !review || unread ? 1 : !items || !reviewed ? 2 : briefOpen ? 4 : 3;
+  /** Highlights the tab of the stage being read. The end of the page always counts as the last stage. */
+  const follow = ({ currentTarget: box }: React.UIEvent<HTMLElement>) => {
+    const line = box.getBoundingClientRect().top + 120;
+    const passed = [...box.querySelectorAll("[data-stage]")].filter((s) => s.getBoundingClientRect().top < line).length;
+    setViewing(box.scrollTop + box.clientHeight >= box.scrollHeight - 2 ? reached - 1 : Math.max(passed - 1, 0));
+  };
   let offset = 0;
 
   return (
     <div className="chat">
-      <div className="scroll">
+      {freelancer && messages.length > 0 && (
+        <div className="tabs" role="group" aria-label="Go to a stage">
+          {["Request", "Understanding", "Comparison", "Brief"].map((name, i) => (
+            <button
+              key={name}
+              type="button"
+              disabled={i >= reached}
+              aria-current={i === Math.min(viewing, reached - 1) ? "step" : undefined}
+              onClick={() => thread.current?.querySelectorAll("[data-stage]")[i]?.scrollIntoView({ block: "start" })}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="scroll" onScroll={follow}>
         <div className="thread" ref={thread}>
           {!messages.length && (
             <div className="welcome">

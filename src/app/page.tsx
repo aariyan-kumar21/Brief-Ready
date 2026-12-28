@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { Chat, type Status } from "@/components/Chat";
+import { Dashboard, initials } from "@/components/Dashboard";
 import { newProject, OTHER, progress, type Project } from "@/components/project";
 import { Icon } from "@/components/ui";
 import type { Role } from "@/lib/types";
-import { score } from "@/lib/understanding";
 
 const SAVED = "briefready-clients-v1";
 const IDLE: Status = { busy: false, error: "" };
@@ -32,6 +32,7 @@ export default function Home() {
   const [toast, setToast] = useState<{ id: string; to: Role; news: string } | null>(null);
   const [unsaved, setUnsaved] = useState(false);
   const [search, setSearch] = useState("");
+  const [slim, setSlim] = useState(false);
 
   // shortcut: both sides share this browser, move projects to a database when the client gets their own link.
   useEffect(() => setProjects(load()), []);
@@ -78,25 +79,27 @@ export default function Home() {
     setToast(null);
     setOpenId("");
   };
-  const initials = (name: string) => (name.match(/\b[\p{L}\p{N}]/gu) ?? ["?"]).slice(0, 2).join("").toUpperCase();
-  const find = search.trim().toLowerCase();
-  const found = projects.filter((p) => [p.name, ...p.messages, ...(p.items ?? []).map((i) => i.text)].some((text) => text.toLowerCase().includes(find)));
   const waiting = (as: Role) => projects.filter((p) => p.alerts[as]).length;
 
   return (
-    <main className={`frame ${open ? "chatting" : ""}`}>
+    <main className={`frame ${open ? "chatting" : ""} ${slim ? "slim" : ""}`}>
       <aside className="sidebar">
         <p className="brand">
           <Icon name="plane" /> BriefReady
         </p>
+        <button type="button" className="fold" aria-label={slim ? "Keep the sidebar open" : "Shrink the sidebar"} onClick={() => setSlim(!slim)}>
+          <Icon name="back" />
+        </button>
         {role === "freelancer" ? (
           <nav aria-label="Main">
+            <h2>General</h2>
             <button type="button" className="item" aria-current={!open ? "page" : undefined} onClick={() => setOpenId("")}>
               <Icon name="grid" /> Dashboard
             </button>
             <button type="button" className="item" onClick={() => add("freelancer")}>
               <Icon name="plus" /> Add client
             </button>
+            <h2>Clients</h2>
             <ul aria-label="Clients">
               {projects.map((p, i) => (
                 <li key={p.id}>
@@ -126,6 +129,7 @@ export default function Home() {
                 ))}
               </select>
             </label>
+            <h2>Stages</h2>
             <ol className="stages">
               {STAGES.map((name, i) => (
                 <li key={name} className={i < (open ? progress(open).done : 0) ? "done" : ""}>
@@ -183,13 +187,14 @@ export default function Home() {
             This browser is not saving your work. Copy anything important.
           </p>
         )}
+        {open && (
         <div className="title">
-          {open && role === "freelancer" && (
+          {role === "freelancer" && (
             <button type="button" className="icon phone-only" aria-label="Back to clients" onClick={() => setOpenId("")}>
               <Icon name="back" />
             </button>
           )}
-          {open && role === "freelancer" ? (
+          {role === "freelancer" ? (
             <>
               <input
                 className="name"
@@ -204,9 +209,10 @@ export default function Home() {
               </button>
             </>
           ) : (
-            <h1>{open ? "Your project" : "Dashboard"}</h1>
+            <h1>Your project</h1>
           )}
         </div>
+        )}
 
         {open ? (
           <Chat
@@ -223,46 +229,7 @@ export default function Home() {
             switchTo={go}
           />
         ) : (
-          <div className="overview">
-            {projects.length ? (
-              <ul>
-                {found.map((p) => {
-                  const { done, next } = progress(p);
-                  const total = p.reviewed && p.items ? score(p.items) : null;
-                  return (
-                    <li key={p.id} className="block">
-                      <div className="row">
-                        <span className="tag dark">{p.alerts.freelancer ? "New" : next}</span>
-                        {total && <span>{total.hours} hours saved</span>}
-                      </div>
-                      <h2>{p.name}</h2>
-                      <p>{p.messages[0] ?? "No request yet"}</p>
-                      <div className="row">
-                        <span>Progress</span>
-                        <span>{done} of 4 stages</span>
-                      </div>
-                      <progress max={4} value={done} aria-label={`${done} of 4 stages`} />
-                      <div className="row">
-                        <span>{total ? `${total.right} of ${total.total} right` : ""}</span>
-                        <button type="button" className="main" aria-label={`Open ${p.name}`} onClick={() => setOpenId(p.id)}>
-                          Open
-                        </button>
-                      </div>
-                    </li>
-                  );
-                })}
-                {!found.length && <li role="status">Nothing matches &quot;{search.trim()}&quot;.</li>}
-              </ul>
-            ) : (
-              <div className="welcome">
-                <h2>Know what to build before you build it</h2>
-                <p>Add a client, read their request, and check what you understood before any work starts.</p>
-                <button type="button" className="main" onClick={() => add("freelancer")}>
-                  <Icon name="plus" /> Add your first client
-                </button>
-              </div>
-            )}
-          </div>
+          <Dashboard projects={projects} search={search} onOpen={setOpenId} onAdd={() => add("freelancer")} />
         )}
       </div>
 
