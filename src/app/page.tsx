@@ -31,7 +31,6 @@ export default function Home() {
   const [statuses, setStatuses] = useState<Record<string, Status>>({});
   const [toast, setToast] = useState<{ id: string; to: Role; news: string } | null>(null);
   const [unsaved, setUnsaved] = useState(false);
-  const [closed, setClosed] = useState(false);
 
   // shortcut: both sides share this browser, move projects to a database when the client gets their own link.
   useEffect(() => setProjects(load()), []);
@@ -82,8 +81,7 @@ export default function Home() {
   const waiting = (as: Role) => projects.filter((p) => p.alerts[as]).length;
 
   return (
-    <main className={`frame ${open ? "chatting" : ""} ${closed ? "closed" : ""}`}>
-      <button type="button" className="handle" aria-label={closed ? "Show sidebar" : "Hide sidebar"} aria-expanded={!closed} onClick={() => setClosed(!closed)} />
+    <main className={`frame ${open ? "chatting" : ""}`}>
       <aside className="sidebar">
         <p className="brand">
           <Icon name="plane" /> BriefReady

@@ -55,12 +55,6 @@ progress::-moz-progress-bar { border-radius: 9px; background: var(--ink); }
 
 /* Frame and sidebar */
 .frame { position: fixed; inset: 0; display: grid; grid-template-columns: 310px minmax(0, 1fr); }
-.frame.closed { grid-template-columns: 24px minmax(0, 1fr); }
-.closed .sidebar { display: none; }
-.closed .panel { grid-column: 2; }
-.handle, .handle:hover:not(:disabled) { position: absolute; top: calc(50% - 36px); left: 0; z-index: 1; width: 24px; min-height: 72px; padding: 0; border: 0; background: none; }
-.handle::before { content: ""; width: 10px; height: 50px; border: var(--edge); border-radius: 5px; background: var(--card); }
-.handle:hover::before { background: var(--coral); }
 .sidebar { display: flex; flex-direction: column; min-height: 0; margin: 24px 0 24px 24px; padding: 24px 12px 20px; border: 1.5px solid rgb(255 106 69 / 0.55); border-radius: 34px; background: var(--side); color: #c9c7bf; }
 .sidebar svg { flex: none; width: 24px; height: 24px; stroke-width: 2; }
 .brand { display: flex; align-items: center; gap: 14px; padding: 0 6px 14px; color: #ffffff; font-size: 27px; font-weight: 700; letter-spacing: -0.01em; }
@@ -227,10 +221,8 @@ mark { padding: 1px 4px; border-radius: 6px; color: inherit; }
   .lines .tag { justify-self: start; margin: 0; }
 }
 @media (max-width: 600px) {
-  .frame, .frame.closed { grid-template-columns: minmax(0, 1fr); align-content: start; overflow-y: auto; }
-  .handle { display: none; }
-  .closed .panel { grid-column: auto; }
-  .sidebar, .closed .sidebar { display: flex; margin: 12px 12px 0; }
+  .frame { grid-template-columns: minmax(0, 1fr); align-content: start; overflow-y: auto; }
+  .sidebar { margin: 12px 12px 0; }
   .chatting .sidebar { display: none; }
   /* The client list and dashboard scroll together as one page. */
   .frame:not(.chatting) :is(.sidebar, .sidebar nav, .sidebar ul, .panel, .overview) { min-height: auto; overflow: visible; }

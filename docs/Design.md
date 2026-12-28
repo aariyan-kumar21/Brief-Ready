@@ -25,7 +25,7 @@ Related: [PRD](PRD.md) | [TRD](TRD.md) | [Implementation plan](Implementation-Pl
  Switch side     |                                    [ Send to client ]
 ```
 
-- **Sidebar, freelancer:** a floating dark panel with rounded corners, based on Aariyan's second reference image. It opens the dashboard, adds a client or opens one, and marks new activity. The current side and a switch button are at the bottom. The small handle on its left hides it.
+- **Sidebar, freelancer:** a floating dark panel with rounded corners, based on Aariyan's second reference image. It opens the dashboard, adds a client or opens one, and marks new activity. The current side and a switch button are at the bottom.
 - **Dashboard:** a card for every client with progress and next step.
 - **Sidebar, client:** only their own project and its stages.
 - **Top right:** the Client and Freelancer buttons, with a count of new activity on the other side.
