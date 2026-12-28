@@ -72,7 +72,7 @@ Each phase ends with something that works. Later phases can be cut without break
 
 ### Phase 7: UI and feedback
 
-- [x] Two-sided neo-brutalist design with stages and notifications
+- [x] Two-sided dark design with stages and notifications
 - [ ] Aariyan's review of the new design
 - [ ] Try it with freelancers and fix the most important problems
 

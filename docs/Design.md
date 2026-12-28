@@ -2,7 +2,7 @@
 
 Related: [PRD](PRD.md) | [TRD](TRD.md) | [Implementation plan](Implementation-Plan.md)
 
-**Approach:** a neo-brutalist dashboard with two sides, Client and Freelancer, based on reference images chosen by Aariyan on 28 December 2026. It replaced the earlier designs.
+**Approach:** a dark dashboard with two sides, Client and Freelancer, based on a reference image chosen by Aariyan on 28 December 2026. It replaced the earlier designs.
 
 ## 1. Design principles
 
@@ -25,11 +25,11 @@ Related: [PRD](PRD.md) | [TRD](TRD.md) | [Implementation plan](Implementation-Pl
  Switch side     |                                    [ Send to client ]
 ```
 
-- **Sidebar, freelancer:** a floating dark panel with rounded corners, based on Aariyan's second reference image. It opens the dashboard, adds a client or opens one, and marks new activity. The current side and a switch button are at the bottom.
+- **Sidebar, freelancer:** a black panel inside the frame. It opens the dashboard, adds a client or opens one, and marks new activity. The current side and a switch button are at the bottom.
 - **Dashboard:** a card for every client with progress and next step.
 - **Sidebar, client:** only their own project and its stages.
 - **Top right:** the Client and Freelancer buttons, with a count of new activity on the other side.
-- **Notification:** a yellow pop-up with a button to switch sides.
+- **Notification:** a pop-up with a button to switch sides.
 - **Wavy line:** separates every stage and carries its name.
 
 ## 3. The stages
@@ -77,15 +77,16 @@ Every colour is a variable at the top of `src/app/globals.css`.
 
 | Element | Value |
 |---|---|
-| Theme | White page with a dark sidebar |
-| Page and sidebar | White and charcoal `#2b2a27` |
-| Main buttons | Coral, `#ff6a45`, with dark text and a hard shadow |
-| Confirmed or right | Green, `#aeeec0` |
-| Unclear or different | Purple, `#d6bbff` |
-| Missing | Yellow, `#ffd66b` |
-| Client's comments | Blue, `#b8e4ff` |
-| Outlines | 1.5 px, near black |
-| Font | Outfit, 16 px, line height 1.5 |
+| Theme | Dark only |
+| Page | Near black `#060307` with a purple glow at the sides |
+| Frame | Grey-mauve, `#4a414b` to `#2a242c` |
+| Cards and sidebar | Black, `#0d0a0f`, with a thin light outline |
+| Selected items | Mauve gradient that fades to dark |
+| Main buttons | Orchid gradient, `#a1549a` to `#8b4683` |
+| Confirmed or right | Green, `#5fd89a` |
+| Unclear or different | Pink, `#e3a6d8` |
+| Missing or needs answer | White |
+| Font | Poppins, 15 px, line height 1.55 |
 
 ## 7. Phone layout
 
