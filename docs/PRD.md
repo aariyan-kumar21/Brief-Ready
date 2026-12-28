@@ -83,8 +83,8 @@ In Round 2 the freelancer copies the questions to the client and pastes the repl
 |---|---|---|
 | R14 | Build a brief and deliverables checklist from confirmed details only | Problem statement |
 | R15 | Mark everything unresolved as "To be confirmed" | Problem statement |
-| R16 | Allow every line to be edited, and label edited lines | Problem statement, label is ours |
-| R17 | Label anything the freelancer adds as "Proposed", never Confirmed | Ours |
+| R16 | Allow every line to be edited, and stop calling it Confirmed once it is changed | Problem statement, second part is ours |
+| R17 | Label anything the freelancer adds or changes as "Proposed", never Confirmed | Ours |
 | R18 | Copy the brief and the questions | Problem statement |
 
 ### Reliability and trust

@@ -32,24 +32,23 @@ Browser (five screens, state kept in the tab)
 
 The brief and hour totals are calculated in the browser by plain functions, without AI.
 
-### Planned files
+### Files
 
 ```text
-src/app/page.tsx               Page and step flow
+src/app/page.tsx               The page, its five steps and saved tab state
+src/app/globals.css            All colours, sizes and layout
 src/app/api/review/route.ts    Review endpoint
 src/app/api/compare/route.ts   Comparison endpoint
-src/components/                One component per screen
-src/lib/types.ts               Shared types and Zod schemas
-src/lib/quotes.ts              Quote checker
-src/lib/vague.ts               Vague word list
-src/lib/checklist.ts           Topics, gaps and question priority
-src/lib/review.ts              Turns AI output into a safe review
+src/components/                One file per screen, plus shared buttons and state
+src/lib/types.ts               Topics, shared types and Zod schemas
+src/lib/quotes.ts              Quote checker, vague words and contact masking
+src/lib/review.ts              Turns suggestions into a safe review and picks questions
 src/lib/basic.ts               Review without AI
-src/lib/compare.ts             Guess comparison rules
+src/lib/compare.ts             Guess comparison and hours at risk
 src/lib/brief.ts               Builds and exports the brief
 src/lib/gemini.ts              The only file that calls Gemini
-src/lib/privacy.ts             Contact masking
-tests/                         Tests and sample messages
+src/lib/limit.ts               Requests allowed per visitor
+tests/                         Automated tests
 ```
 
 ## 3. Gemini, free tier only
@@ -59,13 +58,13 @@ Checked in Google's documentation on 28 December 2026:
 | Model | Free tier | Use |
 |---|---|---|
 | `gemini-3.8-flash` | Yes | Starting choice |
-| `gemini-helium` | Yes | Compared during testing |
+| `gemini-helium` | Yes | To be compared during testing, not in the code yet |
 | `gemini-3.5-flash-lite` | Yes | Second attempt |
 | `gemini-4-carbon`, `gemini-4-neon` | **No** | Blocked |
 
 **Rules**
 
-- The code accepts only the three free models above. Any other name is refused.
+- The code accepts contains a fixed list of free models. The model cannot be changed by a setting or a request.
 - **Code cannot guarantee zero cost by itself.** The API key must come from a Google project with no billing account attached. Then going over the limit gives an error, not a bill.
 - Google Search and Maps tools are never used, as they are not in the free tier.
 - Free limits vary by model and account, and apply per project. The actual numbers must be read in Google AI Studio.
@@ -86,7 +85,7 @@ Checked in Google's documentation on 28 December 2026:
 
 - **Review status:** `confirmed`, `unclear`, `missing`
 - **Comparison result:** `match`, `different`, `not_answered`, `needs_review`
-- **Brief label:** `confirmed`, `answered`, `to_be_confirmed`, `proposed`, plus an `edited` marker
+- **Brief label:** `confirmed`, `answered`, `to_be_confirmed`, `proposed`. Any edited line becomes `proposed`
 - **Topics:** deliverable, pages, features, content, design, deadline, budget, responsibilities, definition of done, constraints
 
 ## 5. Quote checker
@@ -96,10 +95,9 @@ This is the most important code in the product. It treats all AI output as untru
 1. Find the quote in the client's message, ignoring only case, spacing and quotation mark style.
 2. Show the wording from the original message, not the AI's copy of it.
 3. **No match:** the point cannot be Confirmed or Unclear. It becomes "To be confirmed".
-4. **A number in the point is not in the quote:** change Confirmed to Unclear.
-5. **The quote is part of a negative statement** ("no online payment") and the point drops the negative: change it to Unclear.
+4. **The point adds words or numbers the quote does not support:** show the client's own words instead.
+5. **The quote is part of a negative statement** ("no online payment") and the point drops the negative: change it to Unclear. Unsure words such as "maybe" do the same.
 6. **The point itself relies on a vague word:** change it to Unclear.
-7. **The point adds words the quote does not support:** show the client's own words instead.
 
 **Known limit:** a matching quote proves the client wrote those words. It does not prove the AI understood them. That is why the quote is always visible and the freelancer can correct the label.
 

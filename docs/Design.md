@@ -116,8 +116,7 @@ Colour is never the only signal. Each label also has text and an icon.
 | **Missing** | The client did not mention this | Empty circle |
 | **Answered** | The client answered this in their reply | Speech bubble |
 | **To be confirmed** | Still needs an answer | Clock |
-| **Proposed** | Your suggestion, not agreed yet | Pencil |
-| **Edited** | You changed this line | Small text marker |
+| **Proposed** | Added or changed by you, not agreed yet | Pencil |
 
 ## 5. States
 

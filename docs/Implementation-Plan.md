@@ -2,16 +2,16 @@
 
 Related: [PRD](PRD.md) | [TRD](TRD.md) | [Design](Design.md)
 
-**Coding starts only when Aariyan says "start build".**
+**Build started on 28 December 2026.**
 
 ## 1. Current state
 
 | Item | State |
 |---|---|
 | Project folder, installed packages and empty git repository | Done on 28 December 2026 |
-| App code | Not started |
+| App code | Phases 1 to 5 built. Real Gemini responses not tested yet. |
 | Free Gemini models checked in Google's documentation | Done |
-| Gemini API key | Needed from Aariyan |
+| Gemini API key | Needed from Aariyan in `.env.local` |
 | Round 2 deadline | **31 December 2026, 10:00 IST** (confirmed by Aariyan on 28 December) |
 
 ## 2. Round 2 build order
@@ -20,43 +20,43 @@ Each phase ends with something that works. Later phases can be cut without break
 
 ### Phase 1: Safe core logic
 
-- [ ] Types and Zod schemas
-- [ ] Quote checker
-- [ ] Vague words, gap checklist and question priority
-- [ ] Basic check without AI
-- [ ] Tests for each of these
+- [x] Types and Zod schemas
+- [x] Quote checker
+- [x] Vague words, gap checklist and question priority
+- [x] Basic check without AI
+- [x] Tests for each of these
 
 **Done when:** the restaurant example gives the expected labels without AI, and invented quotes fail the tests.
 
 ### Phase 2: AI review
 
-- [ ] Gemini client limited to free models
-- [ ] Contact masking
-- [ ] Review endpoint with second model and basic check
-- [ ] Tests using fake AI responses
+- [x] Gemini client limited to free models
+- [x] Contact masking
+- [x] Review endpoint with second model and basic check
+- [x] Tests using fake AI responses
 
 **Done when:** a real message returns a checked review, and removing the API key still gives a usable result.
 
 ### Phase 3: Message and Review screens
 
-- [ ] Step flow and saved tab state
-- [ ] Message screen with example and privacy notice
-- [ ] Review screen with highlighted quotes and corrections
+- [x] Step flow and saved tab state
+- [x] Message screen with example and privacy notice
+- [x] Review screen with highlighted quotes and corrections
 
 **Done when:** PRD requirements R1 to R7 work in the browser.
 
 ### Phase 4: Guess Check
 
-- [ ] Guesses, hours and locking
-- [ ] Copying the questions
-- [ ] Reply comparison, overruling and hours at risk
+- [x] Guesses, hours and locking
+- [x] Copying the questions
+- [x] Reply comparison, overruling and hours at risk
 
 **Done when:** R8 to R13 work, with AI and by hand.
 
 ### Phase 5: Brief
 
-- [ ] Brief and checklist builder
-- [ ] Editing, labels and copying
+- [x] Brief and checklist builder
+- [x] Editing, labels and copying
 
 **Done when:** R14 to R18 work and the whole main example runs from start to finish.
 
@@ -134,6 +134,5 @@ Judges may ask Aariyan to explain any part. After each phase, Claude gives a sho
 
 | Decision | Needed before |
 |---|---|
-| Approve or change these four documents | Starting the build |
 | Gemini key added to `.env.local` | Testing Phase 2 with real AI |
 | Final UI reference | Phase 7 |
