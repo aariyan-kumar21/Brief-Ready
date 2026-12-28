@@ -51,18 +51,31 @@ export function BriefStage({ project, update, tell }: Props) {
         {brief?.status === "changes" && (
           <div className="note unclear" role="status">
             <strong>{project.name} asked for changes.</strong>
-            {brief.request && <p>&quot;{brief.request}&quot;</p>}
-            <ul className="bullets">
-              {brief.entries
-                .filter((e) => e.ok === false)
-                .map((e) => (
-                  <li key={e.id}>
-                    Not accepted: {TOPICS[e.topic].label}, {e.text}
-                    {e.reply?.trim() && <strong> They want: &quot;{e.reply.trim()}&quot;</strong>}
-                  </li>
-                ))}
-            </ul>
-            <p>Change the details below, then create the brief and send it again.</p>
+            {brief.entries
+              .filter((e) => e.ok === false)
+              .map((e) => (
+                <dl key={e.id} className="asked">
+                  <div>
+                    <dt>Not accepted ({TOPICS[e.topic].label})</dt>
+                    <dd>{e.text}</dd>
+                  </div>
+                  {e.reply?.trim() && (
+                    <div>
+                      <dt>They want</dt>
+                      <dd>{e.reply.trim()}</dd>
+                    </div>
+                  )}
+                </dl>
+              ))}
+            {brief.request && (
+              <dl className="asked">
+                <div>
+                  <dt>{brief.entries.some((e) => e.ok === false) ? "They also wrote" : "They want"}</dt>
+                  <dd>{brief.request}</dd>
+                </div>
+              </dl>
+            )}
+            <p>Next: change the details below, then create the brief and send it again.</p>
           </div>
         )}
         <div inert={busy}>
