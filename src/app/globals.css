@@ -224,10 +224,11 @@ mark { padding: 1px 4px; border-radius: 6px; color: inherit; }
 
 @media (max-width: 860px) {
   .frame { inset: 0; grid-template-columns: minmax(0, 1fr); align-content: start; padding: 0 6px 6px; border-radius: 0; overflow-y: auto; }
-  .frame.chatting { grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
   .sidebar { padding: 14px 10px; }
   .chatting .sidebar { display: none; }
-  .frame.chatting { grid-template-rows: minmax(0, 1fr); padding-top: 6px; }
+  /* The client list and overview scroll together as one page. */
+  .frame:not(.chatting) :is(.sidebar, .sidebar nav, .sidebar ul, .panel, .overview) { min-height: auto; overflow: visible; }
+  .frame.chatting { grid-template-rows: minmax(0, 1fr); padding-top: 6px; overflow: hidden; }
   .phone-only { display: inline-flex; }
   .foot { display: none; }
   .panel > header { flex-wrap: wrap; padding: 12px 14px; }
