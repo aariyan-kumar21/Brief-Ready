@@ -61,9 +61,6 @@ progress::-moz-progress-bar { background: var(--ink); }
 .sidebar :focus-visible { outline-color: var(--pink); }
 .brand { display: flex; align-items: center; gap: 12px; padding: 0 5px 18px; overflow: hidden; color: #ffffff; font-size: 25px; font-weight: 600; letter-spacing: -0.03em; }
 .brand img { flex: none; }
-.fold, .fold:hover:not(:disabled) { position: absolute; top: 28px; right: -14px; width: 28px; min-height: 28px; padding: 0; border-radius: 50%; background: var(--pink); color: var(--ink); }
-.sidebar .fold svg { width: 14px; stroke-width: 3; }
-.slim .fold svg { transform: rotate(180deg); }
 .sidebar nav { display: flex; flex: 1; flex-direction: column; gap: 4px; min-height: 0; }
 .sidebar h2 { padding: 10px 14px 4px; color: #a5a095; font-size: 14px; font-weight: 400; }
 .sidebar ul { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; min-height: 0; overflow-y: auto; scrollbar-width: none; }
@@ -92,13 +89,12 @@ progress::-moz-progress-bar { background: var(--ink); }
 .stages .done span { border-color: transparent; background: var(--green); color: var(--ink); }
 @media (min-width: 601px) {
   .sidebar { position: absolute; inset: 16px auto 16px 16px; z-index: 3; width: 248px; transition: width 0.2s ease; }
-  .panel { height: 100%; margin-left: 280px; transition: margin 0.2s ease; }
-  /* Shrunk, the sidebar is a strip of icons that opens over the page on hover or keyboard focus. */
-  .slim .panel { margin-left: 110px; }
-  .slim .sidebar:not(:hover, :has(:focus-visible), :has(select:focus)) { width: 78px; }
-  .slim .sidebar:not(:hover, :has(:focus-visible), :has(select:focus)) :is(.leave, label) { display: none; }
-  .slim .sidebar:not(:hover, :has(:focus-visible), :has(select:focus)) h2 { padding-inline: 0; overflow: hidden; font-size: 12px; text-align: center; }
-  .slim .sidebar:not(:hover, :has(:focus-visible), :has(select:focus)) .item .dot { position: absolute; top: 6px; right: 6px; min-width: 11px; height: 11px; padding: 0; font-size: 0; }
+  .panel { height: 100%; margin-left: 110px; }
+  /* A strip of icons that opens over the page on hover or keyboard focus. */
+  .sidebar:not(:hover, :has(:focus-visible), :has(select:focus)) { width: 78px; }
+  .sidebar:not(:hover, :has(:focus-visible), :has(select:focus)) :is(.leave, label) { display: none; }
+  .sidebar:not(:hover, :has(:focus-visible), :has(select:focus)) h2 { padding-inline: 0; overflow: hidden; font-size: 12px; text-align: center; }
+  .sidebar:not(:hover, :has(:focus-visible), :has(select:focus)) .item .dot { position: absolute; top: 6px; right: 6px; min-width: 11px; height: 11px; padding: 0; font-size: 0; }
 }
 
 /* Main panel */
@@ -298,7 +294,6 @@ mark.unclear { background: var(--pink); }
 }
 @media (max-width: 600px) {
   .frame { padding: 8px; overflow-y: auto; }
-  .fold { display: none; }
   .chatting .sidebar { display: none; }
   /* The client list and dashboard scroll together as one page. */
   .frame:not(.chatting) :is(.sidebar, .sidebar nav, .sidebar ul, .overview) { min-height: auto; overflow: visible; }
@@ -309,5 +304,5 @@ mark.unclear { background: var(--pink); }
 }
 @media (prefers-reduced-motion: reduce) {
   .toast > div { animation: none; }
-  button, .sidebar, .panel { transition: none; }
+  button, .sidebar { transition: none; }
 }
