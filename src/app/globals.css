@@ -13,6 +13,10 @@
   --green: #a9bf6a;
   --blue: #b4c9ef;
   --lavender: #b9a7f8;
+  /* What the labels mean: settled, take care, not there. */
+  --confirmed: #bce6c5;
+  --unclear: #fde3a0;
+  --missing: #f9bdb0;
   --edge: 1.5px solid var(--ink);
   --hard: 3px 3px 0 var(--ink);
 }
@@ -183,9 +187,9 @@ h1, .panel .name { font-size: 34px; font-weight: 600; letter-spacing: -0.03em; }
 
 /* Colour blocks and labels */
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 22px; }
-.block.confirmed, li.confirmed, .versions .confirmed { background: var(--green); }
-.block.unclear, li.unclear, .versions .unclear { background: var(--pink); }
-.block.missing, li.missing { background: var(--yellow); }
+.block.confirmed, li.confirmed, .versions .confirmed { background: var(--confirmed); }
+.block.unclear, li.unclear, .versions .unclear { background: var(--unclear); }
+.block.missing, li.missing { background: var(--missing); }
 .block header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .block h3 { font-size: 21px; }
 .count { display: grid; place-items: center; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 99px; background: var(--ink); color: #ffffff; }
@@ -197,14 +201,14 @@ section.block li .icon:hover { background: rgb(255 255 255 / 0.5); }
 .stat h3 { font-size: 16px; }
 .stat strong { display: block; margin: 6px 0 8px; font-size: 40px; font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; }
 .tag { flex: none; padding: 2px 11px; border: var(--edge); border-radius: 99px; background: var(--card); font-size: 14px; font-weight: 500; white-space: nowrap; }
-.tag.confirmed, .tag.agreed { background: var(--green); }
+.tag.confirmed, .tag.agreed { background: var(--confirmed); }
 .tag.answered { background: var(--blue); }
-.tag.different { background: var(--pink); }
+.tag.different { background: var(--unclear); }
 .tag.proposed { background: var(--lavender); }
-.tag.to_be_confirmed { background: var(--yellow); }
+.tag.to_be_confirmed { background: var(--missing); }
 mark { padding: 1px 4px; border-radius: 5px; color: inherit; }
-mark.confirmed { background: #cfdda4; }
-mark.unclear { background: var(--pink); }
+mark.confirmed { background: var(--confirmed); }
+mark.unclear { background: var(--unclear); }
 
 /* Cards */
 .card { padding: 18px 20px; border: var(--edge); border-radius: 18px; background: var(--card); }
@@ -225,11 +229,11 @@ mark.unclear { background: var(--pink); }
 .actions.spread > :first-child { margin-right: auto; }
 .review, .compare { display: grid; gap: 22px; }
 .review .card, .compare .card { display: grid; gap: 10px; min-width: 0; }
-.review .right { background: #edf2da; }
-.review .different { background: #fdeaf5; }
+.review .right { background: #edf8ef; }
+.review .different { background: #fff7e0; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; }
-.review .right [aria-pressed="true"] { background: var(--green); }
-.review .different [aria-pressed="true"] { background: var(--pink); }
+.review .right [aria-pressed="true"] { background: var(--confirmed); }
+.review .different [aria-pressed="true"] { background: var(--unclear); }
 .comments { display: grid; gap: 10px; padding-left: 14px; border-left: 3px solid var(--ink); }
 .comments ul { display: grid; justify-items: start; gap: 8px; }
 .comments li { max-width: 100%; padding: 6px 14px 8px; border: var(--edge); border-radius: 4px 14px 14px 14px; background: var(--card); overflow-wrap: anywhere; }

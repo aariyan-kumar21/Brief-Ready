@@ -86,9 +86,9 @@ Every colour is a variable at the top of `src/app/globals.css`.
 | Raised items | Hard black shadow with no blur |
 | Sidebar | Black, with pink for the selected row |
 | Main buttons and selected tabs | Lavender, `#b9a7f8` |
-| Confirmed or right | Green, `#a9bf6a` |
-| Unclear or different | Pink, `#f6b6dc` |
-| Missing or needs answer | Yellow, `#f5d254` |
+| Confirmed or right | Mint green, `#bce6c5`, for settled |
+| Unclear or different | Soft amber, `#fde3a0`, for take care |
+| Missing or needs answer | Coral, `#f9bdb0`, for not there |
 | Client's words | Blue, `#b4c9ef` |
 | Font | Instrument Sans, 16 px, line height 1.5 |
 
