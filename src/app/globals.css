@@ -49,6 +49,21 @@ button.icon.small svg { width: 14px; }
 button.link { min-height: 32px; padding: 0 2px; border: 0; background: none; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
 button.link:hover:not(:disabled) { background: none; text-decoration-thickness: 2px; }
 input:not([type="checkbox"]), select, textarea { width: 100%; min-height: 42px; padding: 8px 12px; border: var(--edge); border-radius: 10px; background: var(--card); }
+/* Dropdown menus in our own style. Browsers without support for this show their normal menu. */
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  select:hover, select:open { background: var(--soft); }
+  select::picker-icon { content: ""; flex: none; width: 9px; height: 9px; margin: -5px 3px 0 auto; border: solid var(--ink); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate 0.15s; }
+  select:open::picker-icon { margin-top: 5px; rotate: 225deg; }
+  ::picker(select) { min-width: anchor-size(width); max-height: 340px; margin: 6px 0; padding: 6px; border: var(--edge); border-radius: 14px; background: var(--card); box-shadow: var(--hard); color: var(--ink); }
+  option { display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 4px 12px; border-radius: 9px; font-weight: 500; cursor: pointer; }
+  @media (pointer: coarse) { option { min-height: 40px; } }
+  option:hover, option:focus-visible { outline: none; background: var(--soft); }
+  option:checked { background: var(--lavender); font-weight: 600; }
+  option:checked:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  option::checkmark { order: 1; margin-left: auto; }
+}
 input::placeholder, textarea::placeholder { color: #6b6558; opacity: 1; }
 input[type="checkbox"] { flex: none; width: 18px; height: 18px; margin: 3px 0; accent-color: var(--ink); }
 textarea { display: block; resize: none; field-sizing: content; }
@@ -95,10 +110,10 @@ progress::-moz-progress-bar { background: var(--ink); }
   .sidebar { position: absolute; inset: 16px auto 16px 16px; z-index: 3; width: 248px; transition: width 0.2s ease; }
   .panel { height: 100%; margin-left: 110px; }
   /* A strip of icons that opens over the page on hover or keyboard focus. */
-  .sidebar:not(:hover, :has(:focus-visible), :has(select:focus)) { width: 78px; }
-  .sidebar:not(:hover, :has(:focus-visible), :has(select:focus)) :is(.leave, label) { display: none; }
-  .sidebar:not(:hover, :has(:focus-visible), :has(select:focus)) h2 { padding-inline: 0; overflow: hidden; font-size: 12px; text-align: center; }
-  .sidebar:not(:hover, :has(:focus-visible), :has(select:focus)) .item .dot { position: absolute; top: 6px; right: 6px; min-width: 11px; height: 11px; padding: 0; font-size: 0; }
+  .sidebar:not(:hover, :has(:focus-visible), :has(select:focus-within)) { width: 78px; }
+  .sidebar:not(:hover, :has(:focus-visible), :has(select:focus-within)) :is(.leave, label) { display: none; }
+  .sidebar:not(:hover, :has(:focus-visible), :has(select:focus-within)) h2 { padding-inline: 0; overflow: hidden; font-size: 12px; text-align: center; }
+  .sidebar:not(:hover, :has(:focus-visible), :has(select:focus-within)) .item .dot { position: absolute; top: 6px; right: 6px; min-width: 11px; height: 11px; padding: 0; font-size: 0; }
 }
 
 /* Main panel */
@@ -285,12 +300,13 @@ mark.unclear { background: var(--unclear); }
 .checks label { display: flex; gap: 12px; padding-top: 10px; overflow-wrap: anywhere; }
 
 /* Notification */
-.toast { position: absolute; right: 34px; bottom: 136px; z-index: 2; }
+/* Top right, just below the Client and Freelancer buttons. */
+.toast { position: absolute; top: 76px; right: 31px; z-index: 4; }
 .toast > div { display: flex; align-items: center; gap: 12px; max-width: 520px; padding: 14px 10px 16px 18px; border: var(--edge); border-radius: 18px; background: var(--yellow); box-shadow: 5px 5px 0 var(--ink); animation: drop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1); }
 .toast p { flex: 1; font-size: 15px; }
 .toast strong { display: block; font-size: 17px; font-weight: 600; }
 .toast .main { flex: none; }
-@keyframes drop { from { transform: translateY(24px); opacity: 0; } }
+@keyframes drop { from { transform: translateY(-24px); opacity: 0; } }
 
 /* These stack earlier than the page, because the sidebar takes part of the width. */
 @media (max-width: 1180px) {
@@ -323,7 +339,7 @@ mark.unclear { background: var(--unclear); }
   .lines-edit li { grid-template-columns: minmax(0, 1fr) 32px; }
   .lines-edit li > div { grid-row: 2; grid-column: 1 / -1; }
   .check .actions > .main, .notes .actions > button { width: 100%; }
-  .toast { right: 18px; bottom: 130px; left: 14px; }
+  .toast { position: fixed; top: 12px; right: 18px; left: 14px; }
   .toast > div { flex-wrap: wrap; }
   .toast p { flex-basis: 100%; }
 }
