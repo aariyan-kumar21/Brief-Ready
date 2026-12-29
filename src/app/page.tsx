@@ -140,7 +140,7 @@ export default function Home() {
         </p>
         {/* shortcut: takes the place of Logout until there are real accounts. */}
         <button type="button" className="leave" onClick={() => go(OTHER[role])}>
-          Switch to {OTHER[role]}
+          <Icon name="leave" /> Switch to {OTHER[role]}
         </button>
       </aside>
 

@@ -101,7 +101,7 @@ progress::-moz-progress-bar { background: var(--ink); }
 .c3 { background: var(--green); }
 .profile { display: flex; align-items: center; gap: 12px; padding: 12px 6px; overflow: hidden; color: #ffffff; font-weight: 600; }
 .profile span { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--lavender); color: var(--ink); font-size: 15px; }
-.leave { justify-content: flex-start; flex: none; width: 100%; padding: 0 8px; border: 0; background: none; color: #ff7a70; }
+.leave { justify-content: flex-start; gap: 21px; flex: none; width: 100%; padding: 0 15px; border: 0; background: none; color: #ff7a70; }
 .leave:hover:not(:disabled) { background: none; text-decoration: underline; text-underline-offset: 4px; }
 .dot { flex: none; min-width: 22px; padding: 0 7px; border: var(--edge); border-radius: 99px; background: var(--pink); color: var(--ink); font-size: 13px; line-height: 19px; text-align: center; }
 .sidebar label { display: block; padding: 0 4px 6px; color: #a5a095; font-size: 14px; }
