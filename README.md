@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="docs/img/logo.png" alt="BriefReady logo" width="110">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/logo-dark.png">
+  <img src="docs/img/logo.png" alt="BriefReady logo" width="130">
+</picture>
 
 # BriefReady
 

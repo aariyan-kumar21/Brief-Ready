@@ -84,7 +84,7 @@ export default function Home() {
     <main className={`frame ${open ? "chatting" : ""}`}>
       <aside className="sidebar">
         <p className="brand">
-          <img src="/logo.png" alt="" width={43} height={26} /> BriefReady
+          <img src="/logo.png" alt="" width={46} height={28} /> BriefReady
         </p>
         {role === "freelancer" ? (
           <nav aria-label="Main">
