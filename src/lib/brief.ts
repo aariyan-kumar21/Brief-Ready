@@ -1,10 +1,11 @@
 import { isSuggested } from "./checklists";
 import { findVague, NEGATIVE, UNSURE } from "./quotes";
-import { TOPIC_KEYS, type Item, type Topic } from "./types";
+import { TOPIC_KEYS, type Item, type Role, type Topic } from "./types";
 import { agreedChange, clientWords } from "./understanding";
 
 export type Label = "confirmed" | "agreed" | "answered" | "to_be_confirmed" | "proposed";
-export type BriefLine = { id: string; topic: Topic; text: string; label: Label; quote?: string; question?: string };
+/** `by` is who wrote the words, so "you" and "we" can be understood. It is empty when both sides may have written them. */
+export type BriefLine = { id: string; topic: Topic; text: string; label: Label; quote?: string; question?: string; by?: Role };
 export const TBC = "To be confirmed";
 
 /** "No, a cart on the website" corrects a point, so only "a cart on the website" is what they want. "No, that is not needed" keeps its "No". */
@@ -18,14 +19,14 @@ function toLine(item: Item): BriefLine {
   const own = (words: string) => (question ? words : wanted(words));
   const change = agreedChange(item);
   if (change) return { id, topic, text: own(change), label: "agreed", question: question || undefined };
-  if (verdict === "right") return item.from === "client" ? { id, topic, text, label: "confirmed", quote } : { id, topic, text, label: "agreed" };
+  if (verdict === "right") return item.from === "client" ? { id, topic, text, label: "confirmed", quote, by: "client" } : { id, topic, text, label: "agreed", by: "freelancer" };
   const said = own(clientWords(item));
   // "As soon as possible" is an answer, but it does not settle a date.
   const settled = said && !UNSURE.test(said) && !findVague(said).some((v) => v.topic === topic);
   if (!settled) return { id, topic, text: TBC, label: "to_be_confirmed", quote: said || quote };
   // "Yes" means nothing without its question.
   const short = said.split(/\s+/).length < 3;
-  return { id, topic, text: short && question ? `${question} ${said}` : said, label: "answered", quote: said, question: short ? undefined : question || undefined };
+  return { id, topic, text: short && question ? `${question} ${said}` : said, label: "answered", quote: said, question: short ? undefined : question || undefined, by: "client" };
 }
 
 /** Topics nobody has raised yet, so the brief shows them instead of hiding the gap. */
@@ -39,7 +40,7 @@ export function buildBrief(items: Item[], edits: Record<string, string>, added: 
   return [...asked.map(toLine), ...untouched(asked), ...added].map((line) => {
     const edit = edits[line.id];
     if (edit === undefined || edit === line.text) return line;
-    return edit.trim() ? { ...line, text: edit, label: "proposed" } : { ...line, text: "", label: "to_be_confirmed" };
+    return edit.trim() ? { ...line, text: edit, label: "proposed", by: undefined } : { ...line, text: "", label: "to_be_confirmed" };
   });
 }
 

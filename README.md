@@ -32,7 +32,7 @@ BriefReady turns a client's message into a project brief that both sides have ch
 
 *HackTheFuture, BuildX · Team Black Order · Aariyan Kumar*
 
-<img src="docs/img/2-guess-check.jpg" alt="Guess Check: the freelancer got 7 of 8 points right, and one wrong guess about food ordering would add 5 hours" width="880">
+<img src="docs/img/2-guess-check.jpg" alt="Guess Check: the freelancer got 8 of 9 points right, and one wrong guess about food ordering would add 5 hours" width="880">
 
 </div>
 
@@ -64,7 +64,7 @@ The second row matters most. **Clients believe they were clear, so nobody thinks
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/1-request.jpg" alt="Stage 1: the client's message with confirmed and unclear words highlighted, and lists of confirmed, unclear and missing details"><br><b>Stage 1.</b> Every label points to the client's own words.</td>
+<td width="50%"><img src="docs/img/1-request.jpg" alt="Stage 1: the client's message with confirmed and unclear words highlighted, lists of confirmed, unclear and missing details, and suggested questions for a restaurant"><br><b>Stage 1.</b> Every label points to the client's own words.</td>
 <td width="50%"><img src="docs/img/3-brief.jpg" alt="Stage 4: the project brief with a summary, key facts and a deliverables checklist"><br><b>Stage 4.</b> A brief people can read, not code.</td>
 </tr>
 </table>
@@ -87,6 +87,7 @@ flowchart TD
 
 - **No proof, no point.** Code throws away any AI point whose quote is not in the client's message.
 - **Numbers and "no" are protected.** If the AI changes a number or drops a "no" while tidying the brief, the original wording stays.
+- **Nobody gets swapped.** If the client writes "You buy the domain, we pay", the brief can never say it the other way round.
 - **Gaps stay visible.** Unanswered details say "To be confirmed". They are never filled with a guess.
 - **It works without AI.** If Gemini is busy, the app retries or switches to Groq (optional backup), tries a second free model, then uses a basic check.
 
@@ -173,15 +174,15 @@ Open http://localhost:3000. **It works without an API key**, using the basic che
 
 | Check | Result |
 |---|---|
-| Automated tests | **41 of 41** pass. They cover quotes, lost numbers, "no", hidden contacts, AI failures and approvals. |
+| Automated tests | **43 of 43** pass. They cover quotes, lost numbers, "no", swapped roles, hidden contacts, AI failures and approvals. |
 | Screen sizes | The full workflow works at desktop and phone width (375 px) |
 | Real AI summaries in stage 2 | **4 of 5** worked, in 3 to 10 seconds. In the fifth, Google was busy and the basic version was used. |
-| Real AI briefs in stage 4 | **4 of 4** worked |
+| Real AI briefs in stage 4 | **7 of 9** worked. In the other two, Google was busy and every detail was spelled out instead. One of the seven swapped the client and the freelancer, so code now checks for that. |
 
 The AI rows are small trials from development, not an accuracy score.
 
 <details>
-<summary><b>See all 41 automated tests</b></summary>
+<summary><b>See all 43 automated tests</b></summary>
 
 These run with `npm test`. They use made-up AI replies, so they are free and give the same result every time.
 
@@ -224,30 +225,32 @@ These run with `npm test`. They use made-up AI replies, so they are free and giv
 24. The client is asked only about proposed changes, and not again about one they already accepted
 25. "No, a cart on the website" is read as something the client wants
 26. The AI's wording is used only if every number and "no" is unchanged
+27. The AI's wording is never used if it swaps the client and the freelancer
+28. The brief remembers who wrote each line
 
 **AI connection and safety**
 
-27. Contacts never reach the AI, and details the client never wrote are dropped
-28. A failed AI call is retried, then a second model is tried, then the basic check is used
-29. Nothing is sent to the AI in the basic check or without a key
-30. Bad input and too many requests are refused
-31. The notes summary hides contacts and still works when the AI fails
-32. The final brief hides contacts and says when the AI is unavailable
-33. The backup AI is used when Gemini is at its limit, and a model at its limit is not asked twice
+29. Contacts never reach the AI, and details the client never wrote are dropped
+30. A failed AI call is retried, then a second model is tried, then the basic check is used
+31. Nothing is sent to the AI in the basic check or without a key
+32. Bad input and too many requests are refused
+33. The notes summary hides contacts and still works when the AI fails
+34. The final brief hides contacts and says when the AI is unavailable
+35. The backup AI is used when Gemini is at its limit, and a model at its limit is not asked twice
 
 **Suggestions by kind of business, without AI**
 
-34. 20 sample messages open the right checklist, and nothing the client already said is suggested
-35. 54 more messages, written in many ways, are matched to the right kind of business
-36. Every suggestion has its own id
-37. A picked question is dropped once the client mentions it
-38. A suggestion stays out of the brief until the client answers it
+36. 20 sample messages open the right checklist, and nothing the client already said is suggested
+37. 54 more messages, written in many ways, are matched to the right kind of business
+38. Every suggestion has its own id
+39. A picked question is dropped once the client mentions it
+40. A suggestion stays out of the brief until the client answers it
 
 **Dashboard**
 
-39. Typed times such as "3 weeks" and "2-3 days" are added up correctly
-40. A time that is not clear is left out, not guessed
-41. Every client shows the stage they are really in
+41. Typed times such as "3 weeks" and "2-3 days" are added up correctly
+42. A time that is not clear is left out, not guessed
+43. Every client shows the stage they are really in
 
 </details>
 

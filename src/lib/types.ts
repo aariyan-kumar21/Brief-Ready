@@ -93,7 +93,7 @@ export type OpenPoint = z.infer<typeof OpenPoint>;
 export const PlanInput = z.object({ notes: z.string().trim().min(10).max(MAX_TEXT), message: z.string().max(MAX_TEXT), open: z.array(OpenPoint).max(60), asked: z.array(z.string().max(1000)).max(20).default([]), basic: z.boolean() });
 export const BriefInput = z.object({
   lines: z
-    .array(z.object({ id: z.string(), topic: z.enum(TOPIC_KEYS), text: z.string().min(1).max(MAX_TEXT), label: z.enum(["confirmed", "agreed", "answered", "proposed"]), quote: z.string().max(MAX_TEXT).optional(), question: z.string().max(MAX_TEXT).optional() }))
+    .array(z.object({ id: z.string(), topic: z.enum(TOPIC_KEYS), text: z.string().min(1).max(MAX_TEXT), label: z.enum(["confirmed", "agreed", "answered", "proposed"]), quote: z.string().max(MAX_TEXT).optional(), question: z.string().max(MAX_TEXT).optional(), by: z.enum(["client", "freelancer"]).optional() }))
     .min(1)
     .max(100),
 });

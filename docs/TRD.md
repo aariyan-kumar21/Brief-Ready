@@ -145,7 +145,8 @@ This is the most important code in the product. It treats all AI output as untru
 
 - The lines and their labels are decided before the AI sees them. The AI only rewrites the text and adds an overview.
 - A rewritten line is used only if every number and "no" is unchanged and no contact detail is hidden. Otherwise the original wording stays.
-- An overview with a number that nobody agreed to is left out, and the client's own request is shown instead.
+- Each line stores who wrote it (`by`), because "you" and "we" depend on the speaker. If the AI names the client or the freelancer differently from the line, or guesses who does something, the original wording stays.
+- An overview that says who does what, or has a number nobody agreed to, is left out, and the client's own request is shown instead.
 - Lines the freelancer added or changed appear under "Changes to approve". The client cannot confirm until each one is accepted. Accepted lines are not asked again in the next version.
 - Earlier stages are locked while the client has the brief and after it is confirmed.
 

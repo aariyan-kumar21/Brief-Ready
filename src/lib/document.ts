@@ -2,7 +2,7 @@ import { checklist, TBC, type BriefLine, type Label } from "./brief";
 import { numbers } from "./plan";
 import { NEGATIVE } from "./quotes";
 import type { z } from "zod";
-import { TOPICS, type Mode, type RawBrief, type Topic } from "./types";
+import { TOPICS, type Mode, type RawBrief, type Role, type Topic } from "./types";
 
 /** One line of the finished brief. `original` is the wording before the AI tidied it. */
 export type Entry = BriefLine & {
@@ -36,7 +36,24 @@ export type Summary = { overview: string; texts: Record<string, string>; mode: M
 export const isClosed = (brief: Brief | null) => brief?.status === "sent" || brief?.status === "confirmed";
 export const isSettled = (l: BriefLine) => l.label !== "proposed" && l.label !== "to_be_confirmed";
 
-/** Keeps the AI's wording only where no number, "no" or contact detail changed. Every other line stays as it was written. */
+/** The people a text speaks about, in order. "You" and "we" depend on who wrote it. Possessives such as "our menu" and "the client's menu" are not counted. */
+function people(text: string, by?: Role): string {
+  const found = [...text.replace(/\bthank you\b/gi, "").matchAll(/\b(?:(client|freelancer)(?!['’]s\b)|(you)|(we|i|us|me))\b/gi)].flatMap(([word, named, you]) => {
+    if (named) return word.toLowerCase();
+    if (!by) return [];
+    return (by === "client") === !you ? "client" : "freelancer";
+  });
+  return found.filter((p, i) => p !== found[i - 1]).join();
+}
+
+/** The AI may leave people out, but it may not swap them: "You buy the domain, we pay" must not become "The client buys the domain". */
+function samePeople(text: string, line: BriefLine): boolean {
+  const named = people(text);
+  // The answer decides. The freelancer's question only counts when the answer names nobody.
+  return !named || named === (people(line.quote ?? line.text, line.by) || (line.question ? people(line.question, "freelancer") : ""));
+}
+
+/** Keeps the AI's wording only where no person, number, "no" or contact detail changed. Every other line stays as it was written. */
 export function checkSummary(raw: z.infer<typeof RawBrief>, lines: BriefLine[]): Pick<Summary, "overview" | "texts"> {
   const same = (a: string[], b: string[]) => [...a].sort().join() === [...b].sort().join();
   const texts: Record<string, string> = {};
@@ -44,11 +61,12 @@ export function checkSummary(raw: z.infer<typeof RawBrief>, lines: BriefLine[]):
     const text = raw.lines.find((l) => l.id === `L${i + 1}`)?.text.trim();
     // An answer is often stored with its question, and a number in the question may go.
     const kept = text && (same(numbers(text), numbers(line.text)) || (line.quote !== undefined && same(numbers(text), numbers(line.quote))));
-    if (text && kept && !text.includes("•") && NEGATIVE.test(text) === NEGATIVE.test(line.text) && text.length <= (line.text.length + (line.question?.length ?? 0)) * 2 + 80) texts[line.id] = text[0].toUpperCase() + text.slice(1);
+    if (text && kept && samePeople(text, line) && !text.includes("•") && NEGATIVE.test(text) === NEGATIVE.test(line.text) && text.length <= (line.text.length + (line.question?.length ?? 0)) * 2 + 80) texts[line.id] = text[0].toUpperCase() + text.slice(1);
   });
   const overview = raw.overview.trim();
   const known = lines.filter(isSettled).flatMap((l) => numbers(l.text));
-  const fine = !overview.includes("•") && overview.length <= 900 && numbers(overview).every((n) => known.includes(n));
+  // The overview has no line to compare with, so it may not say who does what.
+  const fine = !people(overview) && !overview.includes("•") && overview.length <= 900 && numbers(overview).every((n) => known.includes(n));
   return { overview: fine ? overview : "", texts };
 }
 

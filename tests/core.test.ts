@@ -214,6 +214,31 @@ describe("client review and brief", () => {
     });
     expect(checkSummary(raw(["The website has 8 pages.", "A blog.", "February.", "No orders on WhatsApp."], "A site with 9 pages."), lines)).toEqual({ overview: "", texts: {} });
   });
+  it("never swaps the client and the freelancer", () => {
+    const kept = (words: string, text: string, by?: "client" | "freelancer", question?: string) =>
+      "x" in checkSummary({ overview: "", lines: [{ id: "L1", text }] }, [{ id: "x", topic: "responsibilities", text: words, label: "answered", quote: words, question, by }]).texts;
+    const said = "You buy the domain, we pay for it";
+    expect(kept(said, "The freelancer buys the domain, and the client pays for it.", "client")).toBe(true);
+    expect(kept(said, "The client buys the domain, and the freelancer pays for it.", "client")).toBe(false);
+    expect(kept(said, "The client buys the domain.", "client")).toBe(false);
+    expect(kept(said, "The client buys the domain, and the freelancer pays for it.", "freelancer")).toBe(true);
+    expect(kept("Text with prices. You update it.", "The menu is text with prices, and the client updates it.", "client")).toBe(false);
+    expect(kept("Text with prices. You update it.", "The menu is text with prices, and the freelancer updates it.", "client")).toBe(true);
+    // Nobody is named, or nobody knows who wrote it, so naming someone would be a guess.
+    expect(kept("photos on Monday", "The client sends the photos on Monday.", "client")).toBe(false);
+    expect(kept(said, "The freelancer buys the domain, and the client pays for it.")).toBe(false);
+    expect(kept("we need a menu page", "The website has a menu page.", "client")).toBe(true);
+    expect(kept("Yes, on Monday please", "The client sends the photos on Monday.", "client", "Will you send the photos?")).toBe(true);
+    expect(checkSummary({ overview: "The client buys the domain.", lines: [] }, []).overview).toBe("");
+  });
+  it("remembers who wrote each line of the brief", () => {
+    const by = (item: Partial<Item>, edits = {}) => buildBrief([{ id: "x", topic: "content", question: "", from: "freelancer", text: "", hours: "", thread: [], drafts: { client: "", freelancer: "" }, settled: 0, ...item }], edits, []).find((l) => l.id === "x")!.by;
+    const answer = { question: "Who writes the menu text?", thread: [{ by: "client" as const, text: "You write all of it" }], settled: 1 };
+    expect(by(answer)).toBe("client");
+    expect(by({ text: "You send the photos", verdict: "right" })).toBe("freelancer");
+    expect(by({ from: "client", text: "We send the photos", verdict: "right" })).toBe("client");
+    expect(by(answer, { x: "You write some of it" })).toBeUndefined();
+  });
 });
 
 describe("summary of the freelancer's notes", () => {
