@@ -4,7 +4,8 @@ import { buildBrief } from "@/lib/brief";
 import { readTime, totalTime } from "@/lib/time";
 import { score } from "@/lib/understanding";
 import { Clock, Curious, Paper, Person } from "./Drawings";
-import { progress, STAGES, stageOf, type Project } from "./project";
+import { progress, stageOf, type Project } from "./project";
+import { Roadmap } from "./Roadmap";
 import { Icon } from "./ui";
 
 export const initials = (name: string) => (name.match(/\b[\p{L}\p{N}]/gu) ?? ["?"]).slice(0, 2).join("").toUpperCase();
@@ -62,7 +63,7 @@ export function Dashboard({ projects, search, onOpen, onAdd }: Props) {
           const time = readTime(p.estimate) ? totalTime([p.estimate], total?.hours) : total?.hours ? `+${plural(total.hours, "hour")}` : "";
           return (
             <li key={p.id} className="card">
-              <div className="row">
+              <div className="row who">
                 <span className={`avatar ${color(p)}`} aria-hidden="true">
                   {initials(p.name)}
                 </span>
@@ -70,18 +71,7 @@ export function Dashboard({ projects, search, onOpen, onAdd }: Props) {
                 <span className={`tag ${turn === "freelancer" ? "now" : ""}`}>{p.alerts.freelancer ? "New" : next}</span>
               </div>
               <p>{p.messages[0] ?? "No request yet"}</p>
-              <ol className="track" aria-label="Stages">
-                {STAGES.map((name, i) => {
-                  const state = finished || i + 1 < stage ? "done" : i + 1 === stage ? "here" : "";
-                  return (
-                    <li key={name} className={state} aria-current={state === "here" ? "step" : undefined}>
-                      <span aria-hidden="true">{state === "done" ? <Icon name="check" /> : i + 1}</span>
-                      {name}
-                      {state === "done" && <span className="sr-only"> done</span>}
-                    </li>
-                  );
-                })}
-              </ol>
+              <Roadmap stage={stage} finished={finished} />
               <div className="row">
                 <span className="muted">{[finished ? "All stages done" : `Stage ${stage} of 4`, total && `${total.right} of ${total.total} right`, time].filter(Boolean).join(", ")}</span>
                 <button type="button" className="main" aria-label={`Open ${p.name}`} onClick={() => onOpen(p.id)}>
@@ -91,6 +81,14 @@ export function Dashboard({ projects, search, onOpen, onAdd }: Props) {
             </li>
           );
         })}
+        {!find && (
+          <li className="add-card">
+            <button type="button" onClick={onAdd}>
+              <Icon name="plus" />
+              Add client
+            </button>
+          </li>
+        )}
       </ul>
       {!found.length && (
         <p className="note" role="status">
