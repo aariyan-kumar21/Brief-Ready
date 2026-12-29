@@ -30,7 +30,7 @@ Related: [PRD](PRD.md) | [TRD](TRD.md) | [Implementation plan](Implementation-Pl
 
 - **Sidebar, freelancer:** a slim strip of icons that opens over the page on hover or keyboard focus. It lists the dashboard, every client and then the plus to add one, and marks new activity. The current side and a switch button are at the bottom.
 - **Search bar:** finds clients by name, request or feature, and shows them on the dashboard.
-- **Dashboard:** a greeting, a card for every client with the stage they are in, then four boxes with totals and a line drawing each. Each client card is a small map: a pin for every stage on a road that is dotted ahead and solid once passed. Every stage has its own pastel: blue for the request, butter for understanding, lilac for comparison and time, mint for the final brief. All numbers come from the saved clients.
+- **Dashboard:** a greeting, a card for every client with the stage they are in, then four boxes with totals and a line drawing each. Each client card is a small map read from top to bottom: a pin for every stage on a winding road that is dotted ahead and solid once passed. The Add client card is always the same size. Every stage has its own pastel: blue for the request, butter for understanding, lilac for comparison and time, mint for the final brief. All numbers come from the saved clients.
 - **Stage tabs, freelancer:** jump to a stage and show which one is being read. Stages that have not started are disabled. Scrolling down hides the search bar and client name so only the tabs stay on top. Scrolling back up shows them again.
 - **Sidebar, client:** only their own project and its stages.
 - **Top right:** the Client and Freelancer buttons, with a count of new activity on the other side.
