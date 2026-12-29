@@ -69,7 +69,7 @@ The second row matters most. **Clients believe they were clear, so nobody thinks
 ### AI suggests, code checks, people decide
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["Client's message"] --> B["Gemini suggests points"]
     B --> C{"Is the quote really<br/>in the message?"}
     C -->|Yes| D["Shown with its proof"]
