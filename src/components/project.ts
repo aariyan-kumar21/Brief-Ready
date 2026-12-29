@@ -1,6 +1,7 @@
 import type { BriefLine } from "@/lib/brief";
+import type { Kind } from "@/lib/checklists";
 import { isClosed, type Brief } from "@/lib/document";
-import type { Item, Plan, Review, Role } from "@/lib/types";
+import type { Item, Plan, Question, Review, Role } from "@/lib/types";
 import { waitsFor } from "@/lib/understanding";
 
 /** One client and everything that happens in their chat. */
@@ -11,6 +12,10 @@ export type Project = {
   basic: boolean;
   messages: string[];
   review: Review | null;
+  /** The kind of business the freelancer picked. Null lets the app work it out from the message. */
+  kind: Kind | null;
+  /** Suggested questions the freelancer picked for the client. They can reword them. */
+  asks: Question[];
   /** Everything the freelancer understood, in their own words. */
   notes: string;
   /** The notes as points and questions, which the freelancer checks before sending. */
@@ -52,6 +57,8 @@ export const newProject = (name: string): Project => ({
   basic: false,
   messages: [],
   review: null,
+  kind: null,
+  asks: [],
   notes: "",
   plan: null,
   planBasic: false,
@@ -66,6 +73,17 @@ export const newProject = (name: string): Project => ({
   spellOut: false,
   alerts: {},
 });
+
+/** The four stages of a project, as the freelancer sees them. */
+export const STAGES = ["Request", "Understanding", "Comparison", "Brief"] as const;
+
+/** The stage the project is in now, from 1 to 4. A change nobody has answered yet keeps it in the comparison. */
+export function stageOf(p: Project) {
+  if (!p.messages.length) return 1;
+  if (!p.items || !p.reviewed) return 2;
+  if (isClosed(p.brief)) return 4;
+  return p.briefOpen && !p.items.some(waitsFor) ? 4 : 3;
+}
 
 /** How far the project is, from 0 to 4, with what happens next and who does it. */
 export function progress(p: Project): { done: number; next: string; turn: Role | "nobody" } {

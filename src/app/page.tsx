@@ -88,14 +88,9 @@ export default function Home() {
         </p>
         {role === "freelancer" ? (
           <nav aria-label="Main">
-            <h2>General</h2>
             <button type="button" className="item" aria-current={!open ? "page" : undefined} onClick={() => setOpenId("")}>
               <Icon name="grid" /> Dashboard
             </button>
-            <button type="button" className="item" onClick={() => add("freelancer")}>
-              <Icon name="plus" /> Add client
-            </button>
-            <h2>Clients</h2>
             <ul aria-label="Clients">
               {projects.map((p, i) => (
                 <li key={p.id}>
@@ -109,6 +104,9 @@ export default function Home() {
                 </li>
               ))}
             </ul>
+            <button type="button" className="item" onClick={() => add("freelancer")}>
+              <Icon name="plus" /> Add client
+            </button>
           </nav>
         ) : (
           <nav aria-label="Your project">
@@ -142,7 +140,7 @@ export default function Home() {
         </p>
         {/* shortcut: takes the place of Logout until there are real accounts. */}
         <button type="button" className="leave" onClick={() => go(OTHER[role])}>
-          <Icon name="leave" /> Switch to {OTHER[role]}
+          Switch to {OTHER[role]}
         </button>
       </aside>
 

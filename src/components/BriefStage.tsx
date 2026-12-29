@@ -94,7 +94,7 @@ export function BriefStage({ project, update, tell }: Props) {
               <input type="radio" name="style" disabled={project.basic} checked={!project.basic && !project.spellOut} onChange={() => update({ spellOut: false })} />
               <span>
                 <strong>Summarise it</strong>
-                {project.basic ? "Not available, because this request is handled without AI." : "Google AI writes a short overview and tidies each line. Google may use the text to improve its products."}
+                {project.basic ? "Not available, because this request is handled without AI." : "AI (Google, with Groq as a backup) writes a short overview and tidies each line. Google may use the text to improve its products."}
               </span>
             </label>
             <label>

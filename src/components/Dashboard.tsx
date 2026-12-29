@@ -1,8 +1,10 @@
 "use client";
 
 import { buildBrief } from "@/lib/brief";
+import { readTime, totalTime } from "@/lib/time";
 import { score } from "@/lib/understanding";
-import { progress, type Project } from "./project";
+import { Clock, Curious, Paper, Person } from "./Drawings";
+import { progress, STAGES, stageOf, type Project } from "./project";
 import { Icon } from "./ui";
 
 export const initials = (name: string) => (name.match(/\b[\p{L}\p{N}]/gu) ?? ["?"]).slice(0, 2).join("").toUpperCase();
@@ -10,7 +12,14 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 type Props = { projects: Project[]; search: string; onOpen: (id: string) => void; onAdd: () => void };
 
-/** Freelancer: every client at a glance, with what to do next. */
+const Figure = ({ value, name }: { value: string | number; name: string }) => (
+  <div>
+    <dd>{value}</dd>
+    <dt>{name}</dt>
+  </div>
+);
+
+/** Freelancer: every client and the stage they are in, then the totals. */
 export function Dashboard({ projects, search, onOpen, onAdd }: Props) {
   if (!projects.length)
     return (
@@ -27,140 +36,112 @@ export function Dashboard({ projects, search, onOpen, onAdd }: Props) {
   const found = projects.filter((p) => [p.name, ...p.messages, ...(p.items ?? []).map((i) => i.text)].some((text) => text.toLowerCase().includes(find)));
   const color = (p: Project) => `c${(projects.length - projects.indexOf(p)) % 4}`;
   const turns = (who: string) => projects.filter((p) => progress(p).turn === who).length;
-  const totals = score(projects.flatMap((p) => (p.reviewed && p.items) || []));
-  const unsettled = projects.flatMap((p) => (p.reviewed && p.items ? buildBrief(p.items, p.edits, p.added) : [])).filter((l) => l.label === "to_be_confirmed").length;
+  const reviewed = projects.filter((p) => p.reviewed && p.items);
+  const totals = score(reviewed.flatMap((p) => p.items!));
+  const unsettled = reviewed.flatMap((p) => buildBrief(p.items!, p.edits, p.added)).filter((l) => l.label === "to_be_confirmed").length;
+  const finalized = projects.filter((p) => p.brief?.status === "confirmed").length;
+  const timed = projects.filter((p) => readTime(p.estimate));
+  const untimed = projects.length - timed.length;
+  const changes = totals.hours ? `${plural(totals.hours, "hour")} for changes` : "";
   const hour = new Date().getHours();
 
   return (
     <div className="overview">
-      <div>
-        <h1>Good {hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}, Freelancer</h1>
-        <p className="muted">
-          You have {plural(projects.length, "client")}. {turns("freelancer") ? `${turns("freelancer")} ${turns("freelancer") === 1 ? "is" : "are"} waiting for you.` : "Nobody is waiting for you."}
-        </p>
+      <h1>Good {hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}, Freelancer</h1>
+      <p className="muted">
+        You have {plural(projects.length, "client")}. {turns("freelancer") ? `${turns("freelancer")} ${turns("freelancer") === 1 ? "is" : "are"} waiting for you.` : "Nobody is waiting for you."}
+      </p>
 
-        {!find && (
-          <div className="stats">
-            <section className="block yellow">
-              <h2>Clients</h2>
-              <dl>
-                <div>
-                  <dd>{turns("freelancer")}</dd>
-                  <dt>Your turn</dt>
-                </div>
-                <div>
-                  <dd>{turns("client")}</dd>
-                  <dt>Their turn</dt>
-                </div>
-                <div>
-                  <dd>{turns("nobody")}</dd>
-                  <dt>Finished</dt>
-                </div>
-              </dl>
-            </section>
-            <section className="block pink">
-              <h2>What you understood</h2>
-              <dl>
-                <div>
-                  <dd>
-                    {totals.right} of {totals.total}
-                  </dd>
-                  <dt>Right</dt>
-                </div>
-                <div>
-                  <dd>{totals.changed}</dd>
-                  <dt>Different</dt>
-                </div>
-              </dl>
-              <progress max={totals.total || 1} value={totals.right} aria-label="Points and questions you got right" />
-            </section>
-            <section className="block green">
-              <h2>Extra time</h2>
-              <dl>
-                <div>
-                  <dd>
-                    {totals.hours > 0 && "+"}
-                    {plural(totals.hours, "hour")}
-                  </dd>
-                  <dt>For changes, from your estimates</dt>
-                </div>
-              </dl>
-            </section>
-            <section className="block blue">
-              <h2>Final briefs</h2>
-              <dl>
-                <div>
-                  <dd>{turns("nobody")}</dd>
-                  <dt>Confirmed</dt>
-                </div>
-                <div>
-                  <dd>{unsettled}</dd>
-                  <dt>Details to confirm</dt>
-                </div>
-              </dl>
-            </section>
-          </div>
-        )}
-
-        <h2>{find ? "Search results" : "Client list"}</h2>
-        <ul className="clients">
-          {found.map((p) => {
-            const { done, next } = progress(p);
-            const total = p.reviewed && p.items ? score(p.items) : null;
-            return (
-              <li key={p.id} className="card">
-                <div className="row">
-                  <span className={`avatar ${color(p)}`} aria-hidden="true">
-                    {initials(p.name)}
-                  </span>
-                  <h3>{p.name}</h3>
-                  <span className="tag">{p.alerts.freelancer ? "New" : next}</span>
-                </div>
-                <p>{p.messages[0] ?? "No request yet"}</p>
-                <progress max={4} value={done} aria-label={`${done} of 4 stages`} />
-                <div className="row">
-                  <span className="muted">
-                    {done} of 4 stages{total && `, ${total.right} of ${total.total} right${total.hours ? `, +${plural(total.hours, "hour")}` : ""}`}
-                  </span>
-                  <button type="button" className="main" aria-label={`Open ${p.name}`} onClick={() => onOpen(p.id)}>
-                    Open
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-        {!found.length && (
-          <p className="note" role="status">
-            Nothing matches &quot;{search.trim()}&quot;.
-          </p>
-        )}
-      </div>
-
-      <aside className="next" aria-label="What happens next">
-        <button type="button" className="dark" onClick={onAdd}>
-          <Icon name="plus" /> Add client
-        </button>
-        <h2>What happens next</h2>
-        <ol>
-          {projects.map((p) => {
-            const { next, turn } = progress(p);
-            return (
-              <li key={p.id}>
-                <button type="button" className={turn === "freelancer" ? "now" : ""} onClick={() => onOpen(p.id)}>
-                  <span className={`avatar ${color(p)}`} aria-hidden="true">
-                    {initials(p.name)}
-                  </span>
-                  <span>
-                    <strong>{p.name}</strong>
-                    {p.alerts.freelancer ?? next}
-                  </span>
+      <h2>{find ? "Search results" : "Your clients"}</h2>
+      <ul className="clients">
+        {found.map((p) => {
+          const { next, turn } = progress(p);
+          const stage = stageOf(p);
+          const finished = turn === "nobody";
+          const total = p.reviewed && p.items ? score(p.items) : null;
+          const time = readTime(p.estimate) ? totalTime([p.estimate], total?.hours) : total?.hours ? `+${plural(total.hours, "hour")}` : "";
+          return (
+            <li key={p.id} className="card">
+              <div className="row">
+                <span className={`avatar ${color(p)}`} aria-hidden="true">
+                  {initials(p.name)}
+                </span>
+                <h3>{p.name}</h3>
+                <span className={`tag ${turn === "freelancer" ? "now" : ""}`}>{p.alerts.freelancer ? "New" : next}</span>
+              </div>
+              <p>{p.messages[0] ?? "No request yet"}</p>
+              <ol className="track" aria-label="Stages">
+                {STAGES.map((name, i) => {
+                  const state = finished || i + 1 < stage ? "done" : i + 1 === stage ? "here" : "";
+                  return (
+                    <li key={name} className={state} aria-current={state === "here" ? "step" : undefined}>
+                      <span aria-hidden="true">{state === "done" ? <Icon name="check" /> : i + 1}</span>
+                      {name}
+                      {state === "done" && <span className="sr-only"> done</span>}
+                    </li>
+                  );
+                })}
+              </ol>
+              <div className="row">
+                <span className="muted">{[finished ? "All stages done" : `Stage ${stage} of 4`, total && `${total.right} of ${total.total} right`, time].filter(Boolean).join(", ")}</span>
+                <button type="button" className="main" aria-label={`Open ${p.name}`} onClick={() => onOpen(p.id)}>
+                  Open
                 </button>
-              </li>
-            );
-          })}
-        </ol>
-      </aside>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {!found.length && (
+        <p className="note" role="status">
+          Nothing matches &quot;{search.trim()}&quot;.
+        </p>
+      )}
+
+      {!find && (
+        <div className="stats">
+          <section className="block clients-box">
+            <h2>Clients</h2>
+            <Person />
+            <dl>
+              <Figure value={projects.filter((p) => p.messages.length).length} name="Requested" />
+              <Figure value={projects.filter((p) => p.brief?.version).length} name="Briefed" />
+              <Figure value={finalized} name="Finalized" />
+            </dl>
+          </section>
+          <section className="block understood-box">
+            <h2>What you understood</h2>
+            <Curious />
+            <dl>
+              <Figure value={`${totals.right} of ${totals.total}`} name="Right" />
+              <Figure value={totals.changed} name="Different" />
+            </dl>
+            <progress max={totals.total || 1} value={totals.right} aria-label="Points and questions you got right" />
+          </section>
+          <section className="block time-box">
+            <h2>Total time</h2>
+            <Clock />
+            <dl>
+              <Figure
+                value={timed.length ? totalTime(timed.map((p) => p.estimate), totals.hours) : "Not set yet"}
+                name={
+                  timed.length
+                    ? `To build your projects${changes && `, with ${changes}`}${untimed ? `. ${plural(untimed, "client")} not counted yet` : ""}`
+                    : `Add your time to build in stage 2${changes && `. So far, ${changes}`}`
+                }
+              />
+            </dl>
+          </section>
+          <section className="block brief-box">
+            <h2>Final briefs</h2>
+            <Paper />
+            <dl>
+              <Figure value={finalized} name="Confirmed" />
+              <Figure value={unsettled} name="Details to confirm" />
+            </dl>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

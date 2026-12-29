@@ -1,5 +1,5 @@
 import { checkSummary, isSettled, type Summary } from "@/lib/document";
-import { askGemini } from "@/lib/gemini";
+import { askAI } from "@/lib/ai";
 import { tooMany } from "@/lib/limit";
 import { maskContacts } from "@/lib/quotes";
 import { BriefInput, RawBrief } from "@/lib/types";
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
 
   const { lines } = input.data;
   const prompt = lines.map((l, i) => `<line id="L${i + 1}" topic="${l.topic}" status="${isSettled(l) ? "agreed" : "proposed"}">${l.question ? `Question: ${l.question} Answer: ` : ""}${l.text}</line>`).join("\n");
-  const raw = await askGemini(INSTRUCTION, maskContacts(prompt), RawBrief, 1.8);
+  const raw = await askAI(INSTRUCTION, maskContacts(prompt), RawBrief, 1.8);
   const result: Summary = raw
     ? { ...checkSummary(raw, lines), mode: "ai" }
     : { overview: "", texts: {}, mode: "basic", notice: "The AI is busy right now, so every detail is spelled out instead. You can try the summary again in a minute." };

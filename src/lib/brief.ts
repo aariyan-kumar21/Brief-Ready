@@ -1,3 +1,4 @@
+import { isSuggested } from "./checklists";
 import { findVague, NEGATIVE, UNSURE } from "./quotes";
 import { TOPIC_KEYS, type Item, type Topic } from "./types";
 import { agreedChange, clientWords } from "./understanding";
@@ -33,7 +34,9 @@ const untouched = (items: Item[]): BriefLine[] =>
 
 /** Builds the brief. Changing a line makes it Proposed, because the client has not agreed to the new wording. */
 export function buildBrief(items: Item[], edits: Record<string, string>, added: BriefLine[]): BriefLine[] {
-  return [...items.map(toLine), ...untouched(items), ...added].map((line) => {
+  // Our own suggestions only count once the client has answered them.
+  const asked = items.filter((i) => !isSuggested(i) || clientWords(i) || agreedChange(i));
+  return [...asked.map(toLine), ...untouched(asked), ...added].map((line) => {
     const edit = edits[line.id];
     if (edit === undefined || edit === line.text) return line;
     return edit.trim() ? { ...line, text: edit, label: "proposed" } : { ...line, text: "", label: "to_be_confirmed" };

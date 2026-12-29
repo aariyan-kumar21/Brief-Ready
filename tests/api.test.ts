@@ -15,6 +15,7 @@ const website = { topic: "deliverable", text: "Website", status: "confirmed", qu
 
 beforeEach(() => {
   vi.stubEnv("GEMINI_API_KEY", "test-key");
+  vi.stubEnv("GROQ_API_KEY", "");
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 afterEach(() => {
@@ -44,6 +45,23 @@ it("retries, then uses the basic check", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => gemini({ wrong: "shape" })));
   const data = await (await review(send({ message: MESSAGE, basic: false }))).json();
   expect(data).toMatchObject({ mode: "basic", notice: expect.stringContaining("unavailable") });
+});
+
+it("switches to the backup AI when Gemini is at its limit", async () => {
+  vi.stubEnv("GROQ_API_KEY", "backup-key");
+  const fetch = vi.fn(async (url: string, _init: RequestInit) =>
+    url.includes("groq.com") ? Response.json({ choices: [{ message: { content: JSON.stringify({ points: [website] }) } }] }) : new Response("", { status: 429 }),
+  );
+  vi.stubGlobal("fetch", fetch);
+  expect((await (await review(send({ message: MESSAGE, basic: false }))).json()).mode).toBe("ai");
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(fetch.mock.calls[1][1].body).not.toContain("me@shop.com");
+  expect(fetch.mock.calls[1][1].headers).not.toHaveProperty("x-goog-api-key");
+  // Without a backup, a model at its limit is not asked twice.
+  vi.stubEnv("GROQ_API_KEY", "");
+  fetch.mockClear();
+  await review(send({ message: MESSAGE, basic: false }));
+  expect(fetch.mock.calls.map((c) => JSON.parse(c[1].body as string).model)).toEqual(["gemini-3.5-flash-lite", "gemini-3.8-flash"]);
 });
 
 it("sends nothing to the AI in the basic check or without a key", async () => {

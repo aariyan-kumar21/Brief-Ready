@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { CHECKLISTS, findKind, keepFitting, KINDS, suggest, type Kind } from "@/lib/checklists";
 import { TOPICS, type Point } from "@/lib/types";
 import type { Project, Update } from "./project";
 import { Icon } from "./ui";
@@ -30,6 +32,55 @@ const GROUPS = [
   { status: "unclear", title: "Unclear", empty: "Nothing is unclear." },
   { status: "missing", title: "Missing", empty: "Nothing important is missing." },
 ] as const;
+
+/** What similar websites have and the client never mentioned. The freelancer picks which questions the client gets. */
+function Suggestions({ project, update }: { project: Project; update: Update }) {
+  const [all, setAll] = useState(false);
+  const { asks } = project;
+  const { message } = project.review!;
+  const kind = project.kind ?? findKind(message);
+  const items = suggest(message, kind);
+  if (!items.length) return null;
+  const picked = (id: string) => asks.some((a) => a.id === id);
+  const shown = items.filter((s) => all || s.first || picked(s.id));
+  const pick = ({ id, topic, text }: (typeof items)[number]) => update({ asks: picked(id) ? asks.filter((a) => a.id !== id) : [...asks, { id, topic, text }] });
+
+  return (
+    <div className="suggested">
+      <h4>Suggested, not mentioned by the client</h4>
+      <label>
+        Type of business
+        <select value={kind} onChange={(e) => update({ kind: e.target.value as Kind, asks: keepFitting(asks, message, e.target.value as Kind) })}>
+          {KINDS.map((k) => (
+            <option key={k} value={k}>
+              {CHECKLISTS[k].label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p>{kind === "general" && !project.kind ? "The message does not clearly fit a type, so this is the general list. Pick a type if one fits." : "Tick what you want to ask the client."}</p>
+      <ul>
+        {shown.map((s) => (
+          <li key={s.id}>
+            <label className="pick">
+              <input type="checkbox" checked={picked(s.id)} onChange={() => pick(s)} />
+              <span>
+                <strong>{s.name}</strong>
+                {s.text}
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      {(all || shown.length < items.length) && (
+        <button type="button" className="link" aria-expanded={all} onClick={() => setAll(!all)}>
+          {all ? "Show less" : `Show ${items.length - shown.length} more`}
+        </button>
+      )}
+      {asks.length > 0 && <p role="status">{asks.length === 1 ? "1 question" : `${asks.length} questions`} added to stage 2</p>}
+    </div>
+  );
+}
 
 /** What the message settles, leaves unclear and never mentions. Labels can be corrected until the understanding is sent. */
 export function Findings({ project, update }: { project: Project; update: Update }) {
@@ -80,6 +131,7 @@ export function Findings({ project, update }: { project: Project; update: Update
                   </li>
                 ))}
               </ul>
+              {status === "missing" && !fixed && <Suggestions project={project} update={update} />}
             </section>
           );
         })}

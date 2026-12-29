@@ -85,7 +85,7 @@ flowchart LR
 - **No proof, no point.** Code throws away any AI point whose quote is not in the client's message.
 - **Numbers and "no" are protected.** If the AI changes a number or drops a "no" while tidying the brief, the original wording stays.
 - **Gaps stay visible.** Unanswered details say "To be confirmed". They are never filled with a guess.
-- **It works without AI.** If Gemini is busy, the app retries, tries a second free model, then uses a basic check.
+- **It works without AI.** If Gemini is busy, the app retries or switches to Groq (optional backup), tries a second free model, then uses a basic check.
 
 ## How it is different
 
@@ -170,7 +170,7 @@ Open http://localhost:3000. **It works without an API key**, using the basic che
 
 | Check | Result |
 |---|---|
-| Automated tests | **32 of 32** pass. They cover quotes, lost numbers, "no", hidden contacts, AI failures and approvals. |
+| Automated tests | **41 of 41** pass. They cover quotes, lost numbers, "no", hidden contacts, AI failures and approvals. |
 | Screen sizes | The full workflow works at desktop and phone width (375 px) |
 | Real AI summaries in stage 2 | **4 of 5** worked, in 3 to 10 seconds. In the fifth, Google was busy and the basic version was used. |
 | Real AI briefs in stage 4 | **4 of 4** worked |
@@ -178,7 +178,7 @@ Open http://localhost:3000. **It works without an API key**, using the basic che
 The AI rows are small trials from development, not an accuracy score.
 
 <details>
-<summary><b>See all 32 automated tests</b></summary>
+<summary><b>See all 41 automated tests</b></summary>
 
 These run with `npm test`. They use made-up AI replies, so they are free and give the same result every time.
 
@@ -230,6 +230,21 @@ These run with `npm test`. They use made-up AI replies, so they are free and giv
 30. Bad input and too many requests are refused
 31. The notes summary hides contacts and still works when the AI fails
 32. The final brief hides contacts and says when the AI is unavailable
+33. The backup AI is used when Gemini is at its limit, and a model at its limit is not asked twice
+
+**Suggestions by kind of business, without AI**
+
+34. 20 sample messages open the right checklist, and nothing the client already said is suggested
+35. 54 more messages, written in many ways, are matched to the right kind of business
+36. Every suggestion has its own id
+37. A picked question is dropped once the client mentions it
+38. A suggestion stays out of the brief until the client answers it
+
+**Dashboard**
+
+39. Typed times such as "3 weeks" and "2-3 days" are added up correctly
+40. A time that is not clear is left out, not guessed
+41. Every client shows the stage they are really in
 
 </details>
 
@@ -238,6 +253,7 @@ These run with `npm test`. They use made-up AI replies, so they are free and giv
 - **One browser for now.** The Client and Freelancer switch shows both sides on one computer. There are no accounts or separate logins yet.
 - **Hours are estimates.** The freelancer types them. They are not measured.
 - **A matching quote is not full understanding.** It proves the client wrote those words. People should still read every label.
+- **The kind of business is a guess from words.** On 14 ordinary messages it had not seen, it got 10 right. The freelancer can change it with one click.
 - **The basic check** knows common English requests only.
 - **The request limit** is counted per server, so it is approximate when hosted.
 - **Confirming a brief is not a legal contract.**
@@ -246,6 +262,7 @@ These run with `npm test`. They use made-up AI replies, so they are free and giv
 
 - On the free tier, Google may use submitted text to improve its products. The app says this before anything is sent.
 - Emails and phone numbers are hidden from the AI. Names and addresses are not detected.
+- If you add the optional Groq key, the same text goes to Groq when Gemini fails.
 - The basic check sends nothing to an AI.
 - There is no database. Clients stay in your browser until you delete them, so anyone using the same browser can see them.
 
@@ -259,7 +276,8 @@ These run with `npm test`. They use made-up AI replies, so they are free and giv
 | `src/lib/quotes.ts`, `src/lib/review.ts` | Check that every quote is real |
 | `src/lib/understanding.ts` | Guess Check: answers, changes and the score |
 | `src/lib/brief.ts`, `src/lib/document.ts` | Build the brief and check the AI's wording |
-| `src/lib/gemini.ts` | The free AI models and what happens when they fail |
+| `src/lib/ai.ts` | The free AI models and what happens when they fail |
+| `src/lib/checklists.ts` | Suggestions for five kinds of business, without AI |
 | `src/app/globals.css` | Colours, fonts and layout |
 | `tests/` | Automated tests |
 | `docs/` | [Product](docs/PRD.md) · [Technical](docs/TRD.md) · [Design](docs/Design.md) · [Plan](docs/Implementation-Plan.md) |
@@ -273,7 +291,7 @@ npm run build       # production version
 ## Built with
 
 - **Libraries:** Next.js, React, TypeScript, Zod and Vitest
-- **AI inside the product:** Google Gemini, free tier
+- **AI inside the product:** Google Gemini, free tier, with Groq's free plan as an optional backup
 - **AI used to build it:** Claude helped with research, planning, code, tests and documentation, with the [Ponytail](https://github.com/DietrichGebert/ponytail) skill used to keep the code short
 
 ## Sources

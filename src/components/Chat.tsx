@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { findKind, keepFitting } from "@/lib/checklists";
 import { MAX_TEXT, type Review, type Role } from "@/lib/types";
 import { BriefStage, ClientBrief } from "./BriefStage";
 import { CompareStage } from "./CompareStage";
 import { post } from "./post";
-import { GAP, type Project, type Tell, type Update } from "./project";
+import { GAP, STAGES, type Project, type Tell, type Update } from "./project";
 import { Findings, Marked } from "./RequestStage";
 import { Icon, Stage } from "./ui";
 import { ClientReview, SentUnderstanding, UnderstandForm } from "./UnderstandStage";
@@ -60,7 +61,7 @@ export function Chat({ project, role, status, setStatus, update, tell, switchTo 
     try {
       const next = await post<Review>("/api/review", { message: all.join(GAP), basic });
       const labels = new Map(review?.points.filter((p) => p.edited).map((p) => [p.id, p.status]));
-      update({ review: { ...next, points: next.points.map((p) => (labels.has(p.id) ? { ...p, status: labels.get(p.id)!, edited: true } : p)) } });
+      update({ review: { ...next, points: next.points.map((p) => (labels.has(p.id) ? { ...p, status: labels.get(p.id)!, edited: true } : p)) }, asks: keepFitting(project.asks, next.message, project.kind ?? findKind(next.message)) });
       setStatus({ busy: false, error: "" });
     } catch (e) {
       setStatus({ busy: false, error: (e as Error).message });
@@ -109,7 +110,7 @@ export function Chat({ project, role, status, setStatus, update, tell, switchTo 
       {freelancer && messages.length > 0 && (
         <div className="bar" ref={bar}>
           <div className="tabs" role="group" aria-label="Go to a stage">
-            {["Request", "Understanding", "Comparison", "Brief"].map((name, i) => (
+            {STAGES.map((name, i) => (
               <button
                 key={name}
                 type="button"
@@ -241,7 +242,7 @@ export function Chat({ project, role, status, setStatus, update, tell, switchTo 
           </div>
           <label className="privacy">
             <input type="checkbox" checked={!basic} onChange={(e) => update({ basic: !e.target.checked })} />
-            <span>Check with Google AI. Google may use the text to improve its products, so leave out private details.</span>
+            <span>Check with AI (Google, with Groq as a backup). Google may use the text to improve its products, so leave out private details.</span>
           </label>
         </form>
       )}

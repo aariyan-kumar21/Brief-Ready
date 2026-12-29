@@ -54,7 +54,8 @@ src/lib/understanding.ts          Builds the points to review and counts the res
 src/lib/brief.ts                  Builds the lines of the brief
 src/lib/document.ts               Turns the lines into the finished brief and checks the AI wording
 src/app/api/brief/route.ts        Summary endpoint for the final brief
-src/lib/gemini.ts                 The only file that calls Gemini
+src/lib/ai.ts                     The only file that calls the AI: Gemini, then Groq as a backup
+src/lib/checklists.ts             Suggestions for each kind of business, without AI
 src/lib/limit.ts                  Requests allowed per visitor
 tests/                            Automated tests
 ```
@@ -79,7 +80,7 @@ Checked in Google's documentation on 28 December 2026:
 - Requests use the Interactions API with a JSON schema, low thinking and `store: false`.
 - On 28 December 2026, Flash-Lite answered three out of three timing requests in 1 to 2 seconds. The two larger models failed all three. Accuracy across 20 messages is still to be tested.
 
-**Failure order:** Flash-Lite, one retry, `gemini-3.8-flash`, then the basic check. The user always sees which mode produced the result.
+**Failure order:** Flash-Lite, one retry, `gemini-3.8-flash`, then the basic check. If `GROQ_API_KEY` is set, Groq's `openai/gpt-oss-120b` (Free plan) takes the place of the retry. A busy model gets a one second pause before a retry, and a model at its limit is skipped. The user always sees which mode produced the result.
 
 ## 4. Data model
 

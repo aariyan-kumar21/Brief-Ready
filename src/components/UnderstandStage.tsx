@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { isSuggested } from "@/lib/checklists";
 import { isClosed } from "@/lib/document";
 import { MAX_TEXT, TOPICS, TOPIC_KEYS, type Item, type Plan, type PlanPoint, type Point, type Question, type Topic } from "@/lib/types";
 import { agreedChange, applyRevision, clientWords, makeItems, openPoints, startRevision, waitsFor } from "@/lib/understanding";
@@ -58,6 +59,7 @@ function Lines<T extends PlanPoint | Question>({ lines, name, placeholder, ai, s
               <textarea rows={1} maxLength={1000} aria-label={`${name} ${i + 1}`} placeholder={placeholder} value={l.text} onChange={(e) => edit(l.id, { text: e.target.value })} />
               {"quote" in l && l.quote && plain(l.quote) !== plain(l.text) && <p className="muted">You wrote: &quot;{l.quote}&quot;</p>}
               {ai && name === "Point" && l.id.startsWith("point-") && !("quote" in l && l.quote) && <p className="muted">Check this one. It does not match your words exactly.</p>}
+              {isSuggested(l) && <p className="muted">Suggested in stage 1, not mentioned by the client.</p>}
             </div>
             <button type="button" className="icon small" aria-label={`Remove ${name.toLowerCase()} ${i + 1}`} onClick={() => set(lines.filter((o) => o.id !== l.id))}>
               <Icon name="close" />
@@ -74,7 +76,7 @@ function Lines<T extends PlanPoint | Question>({ lines, name, placeholder, ai, s
 
 /** Freelancer: write everything you understood, turn it into points and questions, check them and send. */
 export function UnderstandForm({ project, update, tell }: { project: Project; update: Update; tell: Tell }) {
-  const { notes, estimate } = project;
+  const { notes, estimate, asks } = project;
   const review = project.review!;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -84,7 +86,9 @@ export function UnderstandForm({ project, update, tell }: { project: Project; up
   // If the client chose not to use AI, their words are not sent to it here either.
   const basic = project.basic || project.planBasic;
   const setPlan = (change: Partial<Plan>) => update({ plan: { ...plan!, ...change } });
-  const items = plan ? makeItems(review.points, plan) : [];
+  // The questions picked in stage 1 come after the ones made from the notes.
+  const allQuestions = plan ? [...plan.questions, ...asks] : [];
+  const items = plan ? makeItems(review.points, { points: plan.points, questions: allQuestions }) : [];
   const written = items.filter((i) => i.from === "freelancer");
   const questions = written.filter((i) => !i.text);
 
@@ -92,7 +96,7 @@ export function UnderstandForm({ project, update, tell }: { project: Project; up
     setBusy(true);
     setError("");
     try {
-      const next = await post<Plan>("/api/plan", { notes: notes.trim(), message: review.message, open: openPoints(review.points), basic });
+      const next = await post<Plan>("/api/plan", { notes: notes.trim(), message: review.message, open: openPoints(review.points), asked: asks.map((a) => a.text), basic });
       // Never swap a summary the freelancer already has for the weaker version made when the AI is down.
       if (next.notice && plan) throw new Error("The AI is busy right now, so your summary below was kept. Please try again in a minute.");
       update({ plan: next });
@@ -136,7 +140,7 @@ export function UnderstandForm({ project, update, tell }: { project: Project; up
           ) : (
             <label className="privacy">
               <input type="checkbox" checked={!basic} onChange={(e) => update({ planBasic: !e.target.checked })} />
-              <span>Use Google AI. Google may use the text to improve its products, so leave out private details.</span>
+              <span>Use AI (Google, with Groq as a backup). Google may use the text to improve its products, so leave out private details.</span>
             </label>
           )}
           <button className={plan ? "" : "main"} disabled={busy || notes.trim().length < 10}>
@@ -146,7 +150,7 @@ export function UnderstandForm({ project, update, tell }: { project: Project; up
       </form>
 
       <div role="status" className="sr-only">
-        {busy ? "Summarising your text. This can take up to half a minute." : plan ? `${plan.points.length} points and ${plan.questions.length} questions are ready to check` : ""}
+        {busy ? "Summarising your text. This can take up to half a minute." : plan ? `${plan.points.length} points and ${allQuestions.length} questions are ready to check` : ""}
       </div>
 
       {plan && (
@@ -168,7 +172,13 @@ export function UnderstandForm({ project, update, tell }: { project: Project; up
               <h4>Questions for {project.name}</h4>
               {questions.length > 0 && <CopyButton label="Copy questions" text={questions.map((q, i) => `${i + 1}. ${q.question}`).join("\n")} />}
             </div>
-            <Lines lines={plan.questions} name="Question" placeholder="What would you like to ask?" ai={false} set={(questions) => setPlan({ questions })} />
+            <Lines
+              lines={allQuestions}
+              name="Question"
+              placeholder="What would you like to ask?"
+              ai={false}
+              set={(questions) => update({ plan: { ...plan, questions: questions.filter((q) => !isSuggested(q)) }, asks: questions.filter(isSuggested) })}
+            />
           </section>
           <div className="actions spread">
             <label className="inline">
