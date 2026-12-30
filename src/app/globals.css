@@ -83,7 +83,7 @@ progress::-moz-progress-bar { background: var(--ink); }
 .sidebar { display: flex; flex-direction: column; padding: 22px 12px 14px; border-radius: 22px; background: var(--side); color: #d3cfc5; white-space: nowrap; }
 .sidebar svg { flex: none; width: 22px; height: 22px; stroke-width: 1.8; }
 .sidebar :focus-visible { outline-color: var(--pink); }
-.brand { display: flex; align-items: center; gap: 12px; padding: 0 5px 18px; overflow: hidden; color: #ffffff; font-size: 25px; font-weight: 600; letter-spacing: -0.03em; }
+.brand, .brand:hover:not(:disabled) { flex: none; justify-content: flex-start; gap: 12px; min-height: 46px; padding: 0 5px 18px; border: 0; background: none; overflow: hidden; color: #ffffff; font-size: 25px; font-weight: 600; letter-spacing: -0.03em; }
 .brand img { flex: none; }
 .sidebar nav { display: flex; flex: 1; flex-direction: column; gap: 4px; min-height: 0; }
 .sidebar h2 { padding: 10px 14px 4px; color: #a5a095; font-size: 14px; font-weight: 400; }
@@ -429,6 +429,15 @@ mark.unclear { background: var(--unclear); }
 .toast .main { flex: none; }
 @keyframes drop { from { transform: translateY(-24px); opacity: 0; } }
 
+/* The guide through the Test Client */
+.tour { position: fixed; right: 36px; bottom: 28px; z-index: 4; display: grid; gap: 12px; width: 400px; padding: 18px 22px 20px; border: 2px solid var(--ink); border-radius: 18px; background: var(--stage-comparison); box-shadow: 5px 5px 0 var(--ink); }
+.tour h2 { margin-bottom: 4px; font-size: 22px; letter-spacing: -0.02em; text-wrap: balance; }
+.tour .steps { display: flex; gap: 7px; }
+.tour i { width: 26px; height: 9px; border: var(--edge); border-radius: 9px; background: var(--card); }
+.tour i.past { background: var(--ink); }
+/* Room to scroll the last button above the guide. */
+.frame:has(.tour) .thread { padding-bottom: 300px; }
+
 /* These stack earlier than the page, because the sidebar takes part of the width. */
 @media (max-width: 1000px) {
   .lines li, .add { grid-template-columns: minmax(0, 1fr); }
@@ -472,6 +481,8 @@ mark.unclear { background: var(--unclear); }
   .lines-edit li > div { grid-row: 2; grid-column: 1 / -1; }
   .check .actions > .main, .notes .actions > button { width: 100%; }
   .toast { position: fixed; top: 12px; right: 18px; left: 14px; }
+  .tour { right: 17px; bottom: 14px; left: 14px; width: auto; padding: 14px 16px 16px; }
+  .tour h2 { font-size: 19px; }
   .toast > div { flex-wrap: wrap; }
   .toast p { flex-basis: 100%; }
 }

@@ -189,11 +189,13 @@ India alone had about **7.7 million** gig workers in 2020–21, expected to reac
 
 Nothing to install and no login. You play both sides, using the **Client** and **Freelancer** buttons at the top right.
 
+<img src="docs/img/0-landing.jpg" alt="The landing page: turn messy requests into clear briefs, with Start free and Guide me" width="880">
+
 ### The quick way: open the Test Client
 
-The app opens with a **Test Client**, a made-up restaurant owner. Stages 1 to 3 are already filled in, and you finish the last one.
+The dashboard already has a **Test Client**, a made-up restaurant owner. Stages 1 to 3 are already filled in, and you finish the last one.
 
-1. **Press Open** on the Test Client card. It opens at stage 3. Use the tabs at the top to go back.
+1. **Press Guide me** on the landing page. A small guide card walks you through the stages. To look around alone, press **Start free** and then **Open** on the Test Client card.
 2. **Request:** the client's message, with 6 details Confirmed, 4 Unclear and 3 Missing.
 3. **Understanding:** the 6 points and 4 questions the freelancer sent.
 4. **Comparison:** 7 of 10 right. The freelancer guessed WhatsApp orders and dark colours. The client wants a cart with online payment and light colours, which adds 15 hours. One question is still open.
@@ -204,7 +206,7 @@ The Test Client's text is sample data, not a real person or real feedback. Delet
 
 ### The full way: start with your own request
 
-1. **Add a client.** Press **Add client** on the dashboard. You can change the name at the top.
+1. **Add a client.** Press **Create your first brief** at the end of the landing page, or **Add client** on the dashboard. You can change the name at the top.
 2. **Send a request.** Switch to **Client**, paste this and press Enter:
    > Hi, I want a modern website for my restaurant in Bangalore. Customers should be able to order food and book a table. Need it before 20 February. My budget is around 25,000 rupees. We will send the photos.
 3. **Check the request.** Switch to **Freelancer** to see what is Confirmed, Unclear and Missing.
@@ -335,7 +337,8 @@ These run with `npm test`. They use made-up AI replies, so they are free and giv
 |---|---|
 | `src/app/page.tsx` | The sidebar, search and Client or Freelancer switch |
 | `src/app/api/` | The four AI steps: `review` (request), `plan` (understanding), `reply` (pasted reply), `brief` (final brief) |
-| `src/components/` | The dashboard and one file for each stage |
+| `src/components/Landing.tsx` | The landing page and the change to the dashboard |
+| `src/components/` | The dashboard, the guide and one file for each stage |
 | `src/lib/quotes.ts`, `src/lib/review.ts` | Check that every quote is real |
 | `src/lib/understanding.ts` | Guess Check: answers, changes and the score |
 | `src/lib/reply.ts` | Checks which words of a pasted reply answer which point |

@@ -3,14 +3,18 @@
 import { useEffect, useState } from "react";
 import { Chat, type Status } from "@/components/Chat";
 import { Dashboard, initials } from "@/components/Dashboard";
+import { Landing, type Way } from "@/components/Landing";
 import { newProject, OTHER, progress, type Project } from "@/components/project";
 import { sampleProject } from "@/components/sample";
+import { Tour } from "@/components/Tour";
 import { Icon } from "@/components/ui";
 import type { Role } from "@/lib/types";
 
 const SAVED = "briefready-clients-v1";
 /** Set once the sample was added, so a deleted sample never comes back. */
 const SAMPLED = "briefready-sample-v1";
+/** In the address while the app is open, so a refresh stays there and the Back button returns to the landing page. */
+const APP = "#app";
 const IDLE: Status = { busy: false, error: "" };
 const ROLES: { role: Role; name: string }[] = [
   { role: "client", name: "Client" },
@@ -45,9 +49,19 @@ export default function Home() {
   const [toast, setToast] = useState<{ id: string; to: Role; news: string } | null>(null);
   const [unsaved, setUnsaved] = useState(false);
   const [search, setSearch] = useState("");
+  /** "leaving": the app is open underneath the landing page while that page lifts away. */
+  const [view, setView] = useState<"landing" | "leaving" | "app">("landing");
+  /** The client the guide is about. */
+  const [tour, setTour] = useState("");
 
   // shortcut: both sides share this browser, move projects to a database when the client gets their own link.
-  useEffect(() => setProjects(load()), []);
+  useEffect(() => {
+    setProjects(load());
+    const show = () => setView(location.hash === APP ? "app" : "landing");
+    show();
+    addEventListener("popstate", show);
+    return () => removeEventListener("popstate", show);
+  }, []);
   useEffect(() => {
     if (!projects) return;
     try {
@@ -91,14 +105,36 @@ export default function Home() {
     setToast(null);
     setOpenId("");
   };
+  const enter = (way: Way) => {
+    const name = sampleProject().name;
+    let sample = projects.find((p) => p.name === name);
+    if (way === "guide" && !sample) {
+      sample = sampleProject();
+      setProjects([...projects, sample]);
+    }
+    setTour(way === "guide" ? sample!.id : "");
+    if (way === "new") add("freelancer");
+    else if (way === "client") go("client", sample?.id);
+    else {
+      setToast(null);
+      setRole("freelancer");
+      setOpenId(way === "dashboard" ? "" : ((sample ?? projects[0])?.id ?? ""));
+    }
+    history.pushState(null, "", APP);
+    setView("leaving");
+  };
+  const home = () => {
+    history.pushState(null, "", location.pathname);
+    setView("landing");
+  };
   const waiting = (as: Role) => projects.filter((p) => p.alerts[as]).length;
 
-  return (
+  const app = view !== "landing" && (
     <main className={`frame ${open ? "chatting" : ""}`}>
       <aside className="sidebar">
-        <p className="brand">
+        <button type="button" className="brand" aria-label="BriefReady, back to the start page" onClick={home}>
           <img src="/logo.png" alt="" width={46} height={28} /> BriefReady
-        </p>
+        </button>
         {role === "freelancer" ? (
           <nav aria-label="Main">
             <button type="button" className="item" aria-current={!open ? "page" : undefined} onClick={() => setOpenId("")}>
@@ -249,6 +285,13 @@ export default function Home() {
           </div>
         )}
       </div>
+      {tour && open?.id === tour && role === "freelancer" && <Tour onClose={() => setTour("")} />}
     </main>
+  );
+  return (
+    <>
+      {app}
+      {view !== "app" && <Landing onEnter={enter} onDone={() => setView("app")} />}
+    </>
   );
 }

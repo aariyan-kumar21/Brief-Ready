@@ -54,7 +54,11 @@ src/components/CompareStage.tsx   Stage 3: comparison
 src/components/BriefStage.tsx     Stage 4: details, preview, sending and the client's answer
 src/components/BriefDocument.tsx  The brief as a document, the same for both sides
 src/components/Roadmap.tsx        The stages on a client card
-src/components/Drawings.tsx       Line drawings on the dashboard
+src/components/Landing.tsx        The landing page and the change to the app
+src/components/StageMap.tsx       The road with four stages on the landing page
+src/components/landing.css        Styles for the landing page only
+src/components/Tour.tsx           The guide through the Test Client
+src/components/Drawings.tsx       Line drawings on the dashboard and landing page
 src/components/sample.ts          The Test Client, built with the same checks as real requests
 src/components/ui.tsx             Wavy line, comments, icons and labels
 src/lib/types.ts                  Topics, shared types and Zod schemas

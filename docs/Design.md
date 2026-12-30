@@ -39,6 +39,18 @@ Related: [Round 2 report](Round-2.md) | [PRD](PRD.md) | [TRD](TRD.md) | [Impleme
 - **Notification:** a pop-up at the top right with a button to switch sides.
 - **Wavy line:** separates every stage and carries its name.
 
+### Landing page
+
+It opens first, and follows a picture Aariyan provided on 31 December 2026. The app opens at `#app`, so a refresh stays there and the Back button or the BR logo returns to the landing page.
+
+- **Top bar:** one white bar with the logo, Dashboard, Freelancer and Client. **Get started** stands beside it.
+- **First screen:** the headline, **Start free** and **Guide me**, next to two cards from the dashboard.
+- **4 Simple Stages:** a road that draws itself once when it comes into view.
+- **Three pillars:** capture requests, check alignment, finalize and hand off.
+- **Last card:** a client asks for something "modern" and a freelancer does not understand.
+- **Change to the dashboard:** scrolling on grows the green card until it fills the screen and both people smile, "On the same page." Then it lifts like a cover and the dashboard is underneath. The buttons play the same change. With reduced motion, the app opens at once.
+- **Guide me:** opens the Test Client with a small card for each of the four stages.
+
 ## 3. The stages
 
 | Stage | Client sees | Freelancer sees |

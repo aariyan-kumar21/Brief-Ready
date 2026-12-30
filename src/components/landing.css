@@ -1,0 +1,180 @@
+/* The landing page. Colours come from globals.css. Everything is nested, so no name here can reach the app. */
+.landing {
+  overflow-x: clip;
+  --wide: 1300px;
+  --thick: 2px solid var(--ink);
+  --shadow: 5px 5px 0 var(--ink);
+
+  & > :is(.top, .hero, .stages-part) { width: min(var(--wide), 100% - 48px); margin-inline: auto; }
+  .line { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  h2 { letter-spacing: -0.03em; text-wrap: balance; }
+  .block { position: relative; border: var(--thick); box-shadow: var(--shadow); }
+  .drawing { right: 8px; width: 122px; height: 122px; }
+
+  /* One plain white bar, with Get started beside it. */
+  .top { position: sticky; top: 20px; z-index: 5; display: flex; align-items: stretch; gap: 16px; margin-top: 24px; }
+  .topbar { display: flex; flex: 1; align-items: center; gap: 6px; min-width: 0; height: 64px; padding: 0 14px 0 22px; border: var(--thick); border-radius: 14px; background: var(--card); box-shadow: var(--shadow); }
+  .topbar .mark { display: flex; align-items: center; gap: 12px; margin-right: auto; font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
+  .mark img, .ending footer img { filter: invert(1); }
+  .topbar button, .topbar button:hover:not(:disabled) { padding: 0 16px; border: 0; background: none; }
+  .topbar button:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .top > .main { min-height: 64px; padding: 0 30px; border: var(--thick); border-radius: 14px; font-size: 17px; }
+  .top > .main:not(:disabled) { box-shadow: var(--shadow); }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 36px; min-height: min(860px, 100dvh - 88px); }
+  .hero > div:first-child { justify-self: center; }
+  .hero h1 { font-size: 56px; line-height: 1.34; letter-spacing: -0.045em; white-space: nowrap; }
+  .hero mark { display: inline-block; padding: 0 14px 4px; border: var(--thick); border-radius: 14px; background: var(--stage-understanding); color: inherit; line-height: 1.12; box-shadow: var(--hard); }
+  .hero mark:last-child { background: var(--stage-brief); }
+  .hero h1 + p { max-width: 470px; margin: 22px 0 30px; font-size: 20px; }
+  .calls { display: flex; flex-wrap: wrap; gap: 16px; }
+  .calls button, .ready .dark { min-height: 54px; padding: 0 26px; border-radius: 12px; font-size: 18px; box-shadow: 4px 4px 0 var(--ink); }
+  .calls button:not(:disabled) { box-shadow: 4px 4px 0 var(--ink); }
+  .collage { position: relative; width: 540px; height: 487px; }
+  .collage > * { position: absolute; }
+  .collage .block { position: absolute; padding: 18px 20px; }
+  .collage strong { display: block; max-width: 150px; margin-bottom: 12px; font-size: 23px; line-height: 1.25; }
+  .collage p { margin-bottom: 9px; line-height: 1.5; }
+  .collage b { display: block; font-size: 32px; font-weight: 600; line-height: 1.1; }
+  .collage i { display: block; width: 190px; height: 12px; margin-top: 16px; border: var(--thick); border-radius: 9px; background: linear-gradient(90deg, var(--ink) 70%, var(--card) 70%); }
+  .collage .clients-box { top: 192px; left: 0; width: 250px; height: 290px; }
+  .collage .understood-box { top: 64px; left: 140px; width: 350px; height: 290px; }
+  .collage .sides { top: 0; left: 150px; display: flex; border: var(--edge); border-radius: 10px; background: var(--card); box-shadow: var(--hard); overflow: hidden; font-weight: 600; }
+  .sides span { padding: 9px 18px; }
+  .sides span + span { border-left: var(--edge); background: var(--lavender); }
+  .chip { padding: 11px 17px; border: var(--thick); border-radius: 12px; background: var(--card); box-shadow: 4px 4px 0 var(--ink); font-weight: 600; }
+  .chip.right { top: 164px; right: 0; display: flex; align-items: center; gap: 8px; background: var(--confirmed); }
+  .chip.ask { top: 384px; left: 276px; width: 215px; }
+  .loop { top: 116px; left: 58px; width: 66px; }
+  .stars { top: 282px; left: 508px; width: 48px; }
+  .more { display: grid; justify-items: center; gap: 4px; position: relative; width: max-content; margin: -58px auto 0; padding: 6px 12px; color: var(--muted); font-size: 15px; text-decoration: none; }
+
+  .stages-part { padding-top: 60px; scroll-margin-top: 60px; }
+  .heading { display: flex; align-items: center; justify-content: center; gap: 22px; margin-bottom: 26px; }
+  .heading h2 { font-size: 38px; }
+  .stage-map { border: var(--thick); border-radius: 22px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+  .stage-map svg { display: block; width: 100%; height: auto; }
+  .stage-map text { fill: currentColor; stroke: none; font-size: 40px; font-weight: 600; }
+  .pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 56px; }
+  .pillars .block { min-height: 226px; padding: 24px 130px 24px 24px; }
+  .pillars .block:nth-child(1) { background: var(--stage-request); }
+  .pillars .block:nth-child(2) { background: var(--stage-understanding); }
+  .pillars .block:nth-child(3) { background: var(--lavender); }
+  .pillars h3 { margin-bottom: 8px; font-size: 23px; }
+  .pillars :is(h3, p) { text-wrap: balance; }
+
+  /* The last card. --p goes from 0 (a card) to 1 (the whole screen, both sides smiling). */
+  .finale { height: calc(100dvh + 110vh); margin-top: 40px; }
+  .ending { --p: 0; --rest: calc(1 - var(--p)); --tall: 470px; --foot: 96px; --side: max(24px, (100% - var(--wide)) / 2); --low: max(var(--foot), (100dvh - var(--tall)) / 2); --size: 270px; position: sticky; top: 0; z-index: 6; height: 100dvh; background: var(--back); overflow: hidden; }
+  .same-page { position: absolute; top: calc(max(16px, 100dvh - var(--tall) - var(--low)) * var(--rest)); right: calc(var(--side) * var(--rest)); bottom: calc(var(--low) * var(--rest)); left: calc(var(--side) * var(--rest)); border: var(--thick); border-radius: calc(26px * var(--rest)); background: var(--stage-brief); box-shadow: var(--shadow); text-align: center; overflow: hidden; }
+  .person { position: absolute; bottom: -2px; width: var(--size); height: var(--size); }
+  .person .drawing { inset: 0; width: 100%; height: 100%; }
+  .person.client { left: calc(24px * var(--rest) + (50% - var(--size)) * var(--p)); }
+  .person.freelancer { right: calc(24px * var(--rest) + (50% - var(--size)) * var(--p)); }
+  .person .drawing:first-child { opacity: calc(1 - (var(--p) - 0.4) * 8); }
+  .person .drawing:last-child { opacity: calc((var(--p) - 0.4) * 8); }
+  .says { position: absolute; width: 236px; padding: 13px 18px; border: var(--thick); border-radius: 16px; background: var(--card); box-shadow: 4px 4px 0 var(--ink); font-size: 18px; font-weight: 600; line-height: 1.35; text-align: left; }
+  .says::after { content: ""; position: absolute; bottom: -11px; width: 18px; height: 18px; border: solid var(--ink); border-width: 0 2px 2px 0; background: var(--card); rotate: 45deg; }
+  .says.client { top: 78px; left: 46px; }
+  .says.client::after { left: 56px; }
+  .says.freelancer { top: 92px; right: 46px; width: 200px; }
+  .says.freelancer::after { right: 50px; }
+  .tangle { position: absolute; bottom: 30px; left: calc(50% - 288px); width: 576px; }
+  .ready { position: absolute; inset: calc(66px * var(--rest) + (50% - 180px) * var(--p)) max(24px, 50% - 290px) auto; }
+  .ready h2 { font-size: 47px; line-height: 1.12; opacity: calc(1 - (var(--p) - 0.55) * 8); }
+  .ready p { margin: 16px 0 24px; font-size: 19px; }
+  :is(.says, .tangle, .ready p, .ready .dark) { opacity: calc(1 - var(--p) * 5); }
+  [data-growing] .ready { pointer-events: none; }
+  [data-growing] .ready .dark { visibility: hidden; }
+  .together { position: absolute; top: calc(50% - 90px); right: 0; left: 0; font-size: clamp(38px, 5.6vw, 78px); font-weight: 600; line-height: 1.1; letter-spacing: -0.045em; opacity: calc((var(--p) - 0.75) * 6); }
+  .ending footer { position: absolute; right: var(--side); bottom: 0; left: var(--side); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; padding: 14px 0 18px; border-top: var(--thick); font-size: 15px; }
+  .ending footer strong { display: flex; align-items: center; gap: 10px; }
+  .ending footer nav { display: flex; align-items: center; gap: 18px; }
+  .ending footer :is(a, .link) { color: inherit; font-weight: 500; text-decoration: none; }
+  .ending footer :is(a, .link):hover { text-decoration: underline; }
+
+  /* The green page on top of everything, while the app gets ready underneath. */
+  &:is(.open, .over) .ending { position: fixed; inset: 0; z-index: 20; }
+  /* From a button, the words wait until there is room for them. */
+  &.open .together { animation: arrive 0.25s 0.4s both; }
+  &.over { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+  &.over > :not(.finale) { display: none; }
+  &.over .ending { overflow: visible; background: none; }
+  &.over .same-page { border: 0; box-shadow: 0 9px 0 var(--ink); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .way { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s ease-in-out; }
+    .rest { opacity: 0; transition: opacity 0.5s 1.5s; }
+    .stop { opacity: 0; transform: translateY(-14px); transition: opacity 0.3s, transform 0.3s; transition-delay: calc(var(--i) * 0.5s + 0.1s); }
+    .settled { opacity: 0; transition: opacity 0.3s 0.6s; }
+    .pillars .block { opacity: 0; transform: translateY(26px); transition: opacity 0.45s, transform 0.45s; }
+    .pillars .block:nth-child(2) { transition-delay: 0.12s; }
+    .pillars .block:nth-child(3) { transition-delay: 0.24s; }
+    [data-seen] .way { stroke-dashoffset: 0; }
+    [data-seen] :is(.rest, .settled) { opacity: 1; }
+    [data-seen] .stop, .pillars[data-seen] .block { opacity: 1; transform: none; }
+  }
+
+  /* Bigger on wide screens. The cards also need enough height. */
+  @media (min-width: 1260px) {
+    .hero h1 { font-size: 62px; }
+    .hero h1 + p { max-width: 530px; margin: 24px 0 34px; font-size: 22px; }
+    .calls button { min-height: 60px; padding: 0 29px; font-size: 20px; }
+  }
+  @media (min-width: 1260px) and (min-height: 700px) {
+    .collage { zoom: 1.1; }
+  }
+  @media (max-width: 1180px) {
+    .hero { grid-template-columns: minmax(0, 1fr); justify-items: center; min-height: 0; padding: 56px 0 30px; }
+    .more { margin-top: 0; }
+    .pillars { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .pillars .block { min-height: 170px; }
+    .says, .tangle { display: none; }
+    .ending { --size: 210px; }
+    .ready { inset-inline: 24px; }
+  }
+  @media (max-width: 700px) {
+    & > :is(.top, .hero, .stages-part) { width: calc(100% - 34px); }
+    .top { top: 12px; gap: 12px; margin-top: 14px; }
+    .topbar { height: 54px; padding: 0 14px; }
+    .topbar button { display: none; }
+    .topbar .mark { gap: 8px; font-size: 18px; }
+    .top > .main { min-height: 54px; padding: 0 16px; font-size: 16px; }
+    .hero { justify-items: start; padding-top: 44px; }
+    .hero h1 { font-size: min(43px, 11.4vw); white-space: normal; }
+    .hero mark { padding: 0 9px 3px; }
+    .hero h1 + p { margin: 16px 0 22px; font-size: 18px; }
+    .collage { zoom: 0.62; }
+    .more { display: none; }
+    .heading { gap: 12px; margin-bottom: 20px; }
+    .heading h2 { font-size: 27px; white-space: nowrap; }
+    .stages-part { padding-top: 20px; }
+    .stage-map svg { width: 148%; margin-left: -25.6%; }
+    .stage-map text { font-size: 54px; }
+    .settled { display: none; }
+    .pillars { margin-top: 34px; }
+    .ending { --side: 17px; --tall: 570px; --foot: 116px; --size: 165px; }
+    .person.client { left: calc(2px * var(--rest) + (50% - var(--size)) * var(--p)); }
+    .person.freelancer { right: calc(2px * var(--rest) + (50% - var(--size)) * var(--p)); }
+    .ready { inset: calc(30px * var(--rest) + (50% - 150px) * var(--p)) 14px auto; }
+    .ready h2 { font-size: 31px; }
+    .ready p { margin: 10px 0 18px; font-size: 17px; }
+    .says { top: auto; bottom: 186px; display: block; padding: 10px 12px; font-size: 15px; }
+    .says.client { top: auto; left: 12px; width: 152px; }
+    .says.freelancer { top: auto; right: 14px; width: 132px; }
+    .ending footer { justify-content: center; padding: 10px 0 12px; }
+    .ending footer strong { display: none; }
+  }
+  /* Short screens: leave out what would overlap. */
+  @media (max-height: 580px) {
+    .says, .tangle { display: none; }
+    .ending { --size: 130px; }
+    .ready { inset-block-start: calc(20px * var(--rest) + (50% - 140px) * var(--p)); }
+    .ready h2 { font-size: 30px; }
+    .ready p { margin: 6px 0 12px; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing) { scroll-behavior: smooth; }
+}
+@keyframes arrive { from { opacity: 0; } }

@@ -70,6 +70,7 @@ None of these is in the app today. Each one adds something new the product can d
 9. **Dashboard:** every client's stage, search and notifications.
 10. **Works without AI** from start to finish.
 11. **Test Client:** a sample project filled in up to stage 3, so a new visitor sees every stage at once.
+12. **Landing page and guide:** explains the four stages, then leads into the app. **Guide me** walks through the Test Client.
 
 ## 4. What changed from the original plan, and why
 
