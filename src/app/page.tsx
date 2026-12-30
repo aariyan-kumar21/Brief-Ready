@@ -9,8 +9,8 @@ import { Icon } from "@/components/ui";
 import type { Role } from "@/lib/types";
 
 const SAVED = "briefready-clients-v1";
-/** Set after the first visit, so a deleted sample never comes back. */
-const VISITED = "briefready-visited-v1";
+/** Set once the sample was added, so a deleted sample never comes back. */
+const SAMPLED = "briefready-sample-v1";
 const IDLE: Status = { busy: false, error: "" };
 const ROLES: { role: Role; name: string }[] = [
   { role: "client", name: "Client" },
@@ -22,12 +22,16 @@ function load(): Project[] {
   try {
     const saved = JSON.parse(localStorage.getItem(SAVED) ?? "[]");
     const projects: Project[] = Array.isArray(saved) ? saved.map((p) => ({ ...newProject("Client"), ...p })) : [];
-    if (localStorage.getItem(VISITED)) return projects;
-    localStorage.setItem(VISITED, "yes");
-    if (projects.length) return projects;
-    const sample = [sampleProject()];
-    localStorage.setItem(SAVED, JSON.stringify(sample));
-    return sample;
+    if (localStorage.getItem(SAMPLED)) return projects;
+    const sample = sampleProject();
+    const all = projects.some((p) => p.name === sample.name) ? projects : [...projects, sample];
+    try {
+      localStorage.setItem(SAVED, JSON.stringify(all));
+      localStorage.setItem(SAMPLED, "yes");
+      return all;
+    } catch {
+      return projects; // Storage is full: keep the person's own clients.
+    }
   } catch {
     return [];
   }
