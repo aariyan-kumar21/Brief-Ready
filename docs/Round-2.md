@@ -44,7 +44,6 @@ None of these is in the app today. Each one adds something new the product can d
 | 20 test requests with real figures | Done | [AI use, section 5](AI-Use.md#5-measured-results) |
 | Choose the AI by testing | Partly | Speed and cost were compared. Accuracy was measured only for the chosen model. |
 | Live website | **Not yet** | Deployment to Vercel is the next step |
-| Feedback from 5+ freelancers | **Not yet** | No freelancer has tested it yet |
 
 ### Planned for Round 3
 
