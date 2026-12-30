@@ -13,20 +13,25 @@ None of these is in the app today. Each one adds something new the product can d
 ### Improvement 1: Private client link
 
 - **Problem today:** both sides use the same browser, or the client's reply is pasted in.
-- **What we will add:** the freelancer sends a private link. The client answers and approves on their own phone, without an account.
-- **Done when:** a client on a second device can answer every point and confirm the brief, and never sees the freelancer's extra hours.
+- **What we will add:** the freelancer creates a private link (`/c/[token]`). The client opens it on their own phone, without a login, answers the Guess Check and confirms the brief. The freelancer's hours stay completely hidden.
+- **Share on WhatsApp:** one click opens WhatsApp with the link written in a message, and the freelancer picks the chat.
+- **Reference links and moodboard:** in stages 1 and 2, the client can attach two or three website links or screenshots, so a word like "modern" has a picture behind it.
+- **Voice notes:** in stage 1, the client can upload a WhatsApp voice note. It is turned into text with Groq's `whisper-large-v3-turbo`, then sorted into Confirmed, Unclear and Missing like any other message. The freelancer can also play it.
+- **Done when:** a client on a second device can answer every point and confirm the brief, and the freelancer's hours are never sent to that device. A real WhatsApp voice note gives a text the client can check before it is used.
 
 ### Improvement 2: Change Check
 
 - **Problem today:** after the brief is agreed, clients still write "can you also add...". BriefReady stops at the agreed brief.
-- **What we will add:** the freelancer pastes the new message. BriefReady compares it with the agreed brief and shows what is **already included**, what is **new** and what **changes something agreed**. The freelancer adds the extra hours, and the client approves the change.
-- **Done when:** a new message leads to an approved, updated brief with the extra hours recorded.
+- **What we will add:** the freelancer pastes the new message. BriefReady compares it with the agreed brief and shows what is **already included**, what is **new work** and what **conflicts with something agreed**. The freelancer adds the extra hours, which the client does not see. The client then signs off brief v1.1.
+- **PDF of each version:** today only the current brief can be downloaded. Every version will be kept, so v1 or v1.1 can be downloaded with the stamp "Confirmed by client on [date and time]". It is a record, not a legal signature.
+- **Done when:** a new message leads to a confirmed v1.1 with the extra hours recorded, and v1 can still be downloaded unchanged.
 
-### Improvement 3: Your guessing habits
+### Improvement 3: Guessing habits and scope report
 
 - **Problem today:** each Guess Check score belongs to one project, so freelancers can repeat the same mistake.
-- **What we will add:** a view across all clients of what a freelancer often gets wrong, such as "You guessed wrong about payments in 3 of 5 projects. Ask about it first." New projects then put that question first.
-- **Done when:** the numbers come from the freelancer's real projects, and nothing is shown until there are enough of them.
+- **What we will add:** a view across all projects that shows how often the first guess was right, what is often guessed wrong (such as payments or hosting) and the total rework hours avoided. It is plain code and uses no AI.
+- **Sample History:** a switch that fills the view with made-up projects, so a new visitor sees it working. It is always labelled as sample data and never mixed with real numbers.
+- **Done when:** the numbers match the freelancer's saved projects. "Rework hours avoided" adds up the hours the freelancer entered for each change, so it is shown as an estimate.
 
 ## 2. Round 1 promises, checked one by one
 
@@ -41,7 +46,7 @@ None of these is in the app today. Each one adds something new the product can d
 | Up to 5 ranked questions | Done | Stage 2, ordered by how much rework a wrong guess could cause. Questions picked from the suggestions are added to these. |
 | Guess Check | Done | Stages 2 and 3 |
 | Client's reply can be pasted in | Done | Stage 2, after sending: "Copy the list", then paste the reply |
-| Editable brief and checklist, with copy | Done | Stage 4 |
+| Editable brief and checklist, with copy | Done | Stage 4. Both sides can also download it as a PDF. |
 | Backup mode if the AI fails | Done | Every AI step has one |
 | 20 test requests with real figures | Done | [AI use, section 5](AI-Use.md#5-measured-results) |
 | Choose the AI by testing | Partly | Speed and cost were compared. Accuracy was measured only for the chosen model. |
@@ -54,8 +59,9 @@ None of these is in the app today. Each one adds something new the product can d
 | Two versions side by side | **Built early**, stage 3 |
 | "You will get / You won't get" | **Built early**, as "Deliverables checklist" and "Not included" in the brief |
 | Client approval | **Built early**. The client confirms the brief or asks for changes. |
-| Gap report | **Partly**. Stage 3 shows what was right, what was different and the extra hours. There is no separate report to download. |
-| Private client link and guided chat | Round 3, improvement 1 |
+| Gap report | **Partly**. Stage 3 shows what was right, what was different and the extra hours. There is no separate report yet. The scope report is Round 3, improvement 3. |
+| Private client link | Round 3, improvement 1 |
+| Guided chat | Replaced by the private link, where the client answers the Guess Check step by step |
 
 ## 3. Completed features
 
@@ -66,7 +72,7 @@ None of these is in the app today. Each one adds something new the product can d
 5. **Pasted replies:** for clients who answer in WhatsApp or email.
 6. **Guess Check:** score, side-by-side comparison and extra hours.
 7. **Agreed changes:** a later change counts only when the other side says yes.
-8. **Final brief:** a formatted document the client confirms or sends back.
+8. **Final brief:** a formatted document the client confirms or sends back. Both sides can download it as a PDF, which says whether the client has confirmed it.
 9. **Dashboard:** every client's stage, search and notifications.
 10. **Works without AI** from start to finish.
 11. **Test Client:** a sample project filled in up to stage 3, so a new visitor sees every stage at once.

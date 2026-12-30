@@ -96,6 +96,7 @@ In Round 2 both sides run in the same browser. There are no accounts yet.
 | R28 | Show the brief as a formatted document, either summarised by AI or with every detail spelled out | Ours |
 | R29 | Let the client confirm the brief or request changes, and tell the freelancer when work can start | Ours |
 | R18 | Copy the brief and the questions | Problem statement |
+| R37 | Let both sides download the brief as a PDF that says its version and whether the client confirmed it | Ours |
 
 ### Dashboard and two sides
 
@@ -129,17 +130,31 @@ In Round 2 both sides run in the same browser. There are no accounts yet.
 
 ## 7. Round 3: the three improvements
 
-1. **Private client link:** the client answers and approves on their own device, without an account.
-2. **Change Check:** paste a message that arrives after the brief is agreed, and see what is already included, what is new and what changes something agreed, with the extra hours.
-3. **Your guessing habits:** across all clients, show what the freelancer often gets wrong and ask about it first next time.
+None of these is built yet.
+
+| ID | Requirement |
+|---|---|
+| | **1. Private client link** |
+| N1 | Create a private link (`/c/[token]`). The client answers the Guess Check and confirms the brief on their own device, without a login |
+| N2 | Never send the freelancer's hours to the client's device |
+| N3 | Let the client attach two or three website links or screenshots in stages 1 and 2 (reference links and moodboard) |
+| N4 | Let the client upload a voice note in stage 1, turn it into text, and let them check the text before it is sorted. The freelancer can also play it |
+| N10 | Open WhatsApp with the client's link in a message, in one click |
+| | **2. Change Check** |
+| N5 | Compare a message that arrives after the brief is agreed with that brief: already included, new work, or conflicts with something agreed |
+| N6 | Let the freelancer add hours, and let the client sign off the new version, such as v1.1 |
+| N7 | Keep every version, and download any of them as a PDF with the date and time the client confirmed it |
+| | **3. Guessing habits and scope report** |
+| N8 | Across all projects, show how often the first guess was right, what is often guessed wrong and the total rework hours avoided, without AI |
+| N9 | Offer a Sample History that is always labelled as sample data and kept apart from real projects |
 
 Why each one matters and when it is done: [Round 2 report, section 1](Round-2.md#1-three-improvements-for-round-3). The comparison, the "You will get / You won't get" brief and client approval were planned for Round 3 but are already built.
 
 ## 8. Not building
 
-Instant messaging, user accounts, payments, integrations, price estimates, file uploads and mobile apps.
+Instant messaging, user accounts, payments, integrations, price estimates and mobile apps. File uploads are not in Round 2. Round 3 adds only screenshots and voice notes.
 
-**Possible later:** full support for Hinglish and other Indian languages, a gap report to download, and more project types.
+**Possible later:** full support for Hinglish and other Indian languages, and more project types.
 
 ## 9. Main example
 

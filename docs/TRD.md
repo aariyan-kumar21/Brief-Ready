@@ -14,7 +14,7 @@ Related: [Round 2 report](Round-2.md) | [Research](Research.md) | [AI use](AI-Us
 | Styling | Plain CSS with variables | The look can change without touching the logic |
 | Tests | Vitest | Fast checks of the core rules |
 | Hosting | Vercel | Simple public deployment: [live app](https://briefready-blackorder.vercel.app) |
-| Database | None in Round 2, Supabase in Round 3 | Only the client link needs storage |
+| Database | None in Round 2, Supabase in Round 3 | Only the client link and its files need storage |
 
 ## 2. Architecture
 
@@ -176,6 +176,7 @@ This is the most important code in the product. It treats all AI output as untru
 - Each line stores who wrote it (`by`), because "you" and "we" depend on the speaker. If the AI names the client or the freelancer differently from the line, or guesses who does something, the original wording stays.
 - An overview that says who does what, or has a number nobody agreed to, is left out, and the client's own request is shown instead.
 - Lines the freelancer added or changed appear under "Changes to approve". The client cannot confirm until each one is accepted. Accepted lines are not asked again in the next version.
+- **Download PDF** uses the browser's own print window (`print()`), so the text stays sharp and selectable and no library is needed. Print styles in `globals.css` hide everything except the brief. The person chooses "Save as PDF".
 - Earlier stages are locked while the client has the brief and after it is confirmed.
 
 ## 8. API
@@ -223,11 +224,27 @@ Errors return a short plain message and a suitable status: 400 for bad input, 42
 ## 12. Round 3 additions
 
 - Supabase stores a brief only when the freelancer creates a client link.
-- Links use long random tokens and expire. Stored briefs can be deleted.
+- Links look like `/c/[token]`, use long random tokens and expire. Stored briefs can be deleted.
 - The client's page never receives the freelancer's hours. In Round 2 they are hidden on screen but stored in the same browser.
 - An approval records the brief version, name and time. It is a record of agreement, not a legal signature.
-- **Change Check** compares a new message with the lines of the confirmed brief. The same quote checker applies, and a change counts only once both sides agree.
-- **Guessing habits** counts results by topic across the saved clients. This is plain code and needs no AI.
+- **Share on WhatsApp** opens a `wa.me` link with the message filled in. It cannot attach files.
+- **Reference links and moodboard:** two or three links or images for each brief, with limits on size and type. Links are only shown. The server never opens them.
+- **Voice notes:** a new endpoint sends the audio to Groq's `whisper-large-v3-turbo`, then the text goes through the normal stage 1 check. The client checks the text first. If Groq fails, they can type instead.
+- **Change Check** compares a new message with the lines of the confirmed brief: already included, new work, or conflict. The same quote checker applies, and a change counts only once both sides agree.
+- **Versions:** a confirmed brief is never edited. A change creates the next version, such as v1.1. Each version can be downloaded as a PDF with the time it was confirmed.
+- **Guessing habits and scope report** counts results by topic across the saved projects. This is plain code and needs no AI. "Rework hours avoided" is the sum of the hours the freelancer entered for changes.
+- **Sample History** uses separate made-up data and is never added to real totals.
+
+**Groq voice limits**, read on 31 December 2026:
+
+| Limit | Value | Source |
+|---|---|---|
+| Requests | 10 a minute, 100 a day | [Rate limits](https://console.groq.com/docs/rate-limits) |
+| Audio | 30 minutes an hour, 2 hours a day | Same page |
+| File size on the free tier | 25 MB | [Speech to text](https://console.groq.com/docs/speech-to-text) |
+
+- The rate limits page does not say clearly which plan its table is for, so the first two rows must be checked in our own Groq account before building.
+- `ogg` files are accepted, but `opus` is not listed. WhatsApp voice notes usually use Opus, so a real one must be tested first.
 
 ## 13. Run it on your own computer
 

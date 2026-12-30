@@ -12,16 +12,30 @@ const LABELS: Record<Role, Record<Label, string>> = {
 
 type Props = { name: string; brief: Brief; asked: string; role: Role; onDecide?: (entry: Entry, answer: Pick<Entry, "ok" | "reply">) => void; onSend?: () => void };
 
+/** Opens the browser's print window, which saves the brief as a PDF. The print styles hide everything else on the page. */
+function downloadPdf(name: string, version: number) {
+  const title = document.title;
+  addEventListener("afterprint", () => (document.title = title), { once: true });
+  document.title = `${name} - project brief v${version}`; // browsers use the title as the file name
+  print();
+}
+
 /** The finished brief as people read it. Both sides see the same document. */
 export function BriefDocument({ name, brief, asked, role, onDecide, onSend }: Props) {
   const label = (e: Entry) => <span className={`tag ${e.label}`}>{LABELS[role][e.label]}</span>;
+  const version = brief.version || 1;
   return (
     <article className="card document" aria-label={`Project brief for ${name}`}>
       <header>
-        <p className="muted">Project brief</p>
+        <div className="row">
+          <p className="muted">Project brief</p>
+          <button type="button" className="pdf" title="Choose Save as PDF in the window that opens" onClick={() => downloadPdf(name, version)}>
+            Download PDF
+          </button>
+        </div>
         <h3>{name}</h3>
         <p className="muted">
-          {new Date(brief.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}, version {brief.version || 1}
+          {new Date(brief.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}, version {version}, {brief.status === "confirmed" ? "confirmed by the client" : "not confirmed yet"}
         </p>
       </header>
       {brief.overview ? (

@@ -85,7 +85,19 @@ These are small trials and not a promise for every message.
 - Client text is treated as data. The instructions tell the AI to ignore commands inside it, and the code checks still apply.
 - API keys stay on the server and are never in the repository.
 
-## 7. AI used to build BriefReady
+## 7. AI planned for Round 3
+
+Not in the app yet.
+
+| Step | What the AI will do | What stops a mistake |
+|---|---|---|
+| **Voice notes** | Turn a client's voice note into text with Groq's `whisper-large-v3-turbo` | The client checks the text before it is used, and the normal quote checks follow |
+| **Change Check** | Suggest which parts of a new message are already included, new, or in conflict with the agreed brief | Quotes are checked by code, and both sides must agree |
+
+- **Privacy:** contact details cannot be hidden inside a recording before it is sent, so the app must say this first.
+- The guessing habits and scope report will use no AI.
+
+## 8. AI used to build BriefReady
 
 **Claude** (Anthropic) helped with research, planning, code, tests, documentation and testing. The [Ponytail](https://github.com/DietrichGebert/ponytail) skill was used to keep the code short.
 

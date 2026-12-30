@@ -439,13 +439,13 @@ mark.unclear { background: var(--unclear); }
 .frame:has(.tour) .thread { padding-bottom: 300px; }
 
 /* These stack earlier than the page, because the sidebar takes part of the width. */
-@media (max-width: 1000px) {
+@media screen and (max-width: 1000px) {
   .lines li, .add { grid-template-columns: minmax(0, 1fr); }
   .lines li { gap: 6px; }
   .lines label { padding: 0; }
   .lines .tag { justify-self: start; margin: 0; }
 }
-@media (max-width: 860px) {
+@media screen and (max-width: 860px) {
   .panel > header { flex-wrap: wrap; gap: 12px; padding: 14px 14px 10px; }
   .search { flex-basis: 100%; margin-right: 4px; }
   .switch { width: 100%; margin-right: 3px; }
@@ -486,7 +486,7 @@ mark.unclear { background: var(--unclear); }
   .toast > div { flex-wrap: wrap; }
   .toast p { flex-basis: 100%; }
 }
-@media (max-width: 600px) {
+@media screen and (max-width: 600px) {
   .frame { padding: 8px; overflow-y: auto; }
   .chatting .sidebar { display: none; }
   /* The client list and dashboard scroll together as one page. */
@@ -499,4 +499,18 @@ mark.unclear { background: var(--unclear); }
 @media (prefers-reduced-motion: reduce) {
   .toast > div { animation: none; }
   button, .search, .sidebar, .panel > header, .title, .bar { transition: none; }
+}
+
+/* The brief as a PDF: only the document is printed, so everything around it is hidden or loses its box. */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html { background: #ffffff; print-color-adjust: exact; }
+  body :has(.document) { display: contents; }
+  body :not(:has(.document), .document, .document *), .document :is(.pdf, .choices, .reply) { display: none; }
+  .document { display: block; margin: 0; padding: 0; border: 0; box-shadow: none; font-size: 15px; }
+  .document > * + * { margin-top: 24px; }
+  .document .facts { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .document table { box-decoration-break: clone; }
+  .document h4 { break-after: avoid; }
+  .document :is(tr, li, .facts) { break-inside: avoid; }
 }

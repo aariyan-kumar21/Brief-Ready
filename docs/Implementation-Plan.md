@@ -65,6 +65,7 @@ Each phase ends with something that works. Later phases can be cut without break
 - [x] Formatted brief with an AI summary or every detail spelled out
 - [x] Sending the brief, and the client confirming it or requesting changes
 - [x] Editing, labels and copying
+- [x] PDF download for both sides
 
 **Done when:** R14 to R18 work and the whole main example runs from start to finish.
 
@@ -109,11 +110,17 @@ Each phase ends with something that works. Later phases can be cut without break
 
 ## 4. Round 3 build order
 
-1. **Private client link**, with Supabase to store the brief
-2. **Change Check** for messages that arrive after the brief is agreed
-3. **Your guessing habits** across all clients
-4. Feedback from freelancers, testing, accessibility and documentation
-5. Gap report to download, only if everything above is finished
+The main part of each improvement comes first, and the extras follow.
+
+1. **Private client link:** Supabase, `/c/[token]` and the client's view without the freelancer's hours
+2. **Change Check:** compare a new message with the agreed brief, then sign off v1.1
+3. **Guessing habits and scope report**, with the Sample History switch
+4. **PDF of each version** with the time the client confirmed it
+5. **Share on WhatsApp**, then **reference links and moodboard**
+6. **Voice notes:** first check the limits in our Groq account and test a real WhatsApp file
+7. Feedback from freelancers, testing, accessibility and documentation
+
+**If time runs short, cut first:** voice notes, then the moodboard.
 
 No Round 3 work starts until that window officially opens.
 

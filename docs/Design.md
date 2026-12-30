@@ -91,6 +91,7 @@ Colour is never the only signal. Each label also has text.
 | Reading a pasted reply | "Reading, please wait…", then "4 of 5 answered" with the matched words marked in the reply |
 | Pasted reply, AI unavailable | "Only answers that start with their number were matched" |
 | Not answered | The point or question stays in the brief as "To be confirmed" |
+| Download PDF | The browser's print window opens. The page has only the brief on A4, and says "not confirmed yet" until the client confirms it. |
 | Copied | "Copied" for two seconds. If copying fails, the text is selected for manual copying. |
 
 ## 6. How the design changed
@@ -137,3 +138,15 @@ Every colour is a variable at the top of `src/app/globals.css`.
 - Results and errors are announced to screen readers.
 - Reduced motion settings are respected.
 
+## 10. Planned for Round 3
+
+Not built yet. Each screen will use the same style and colours.
+
+| Screen | What it shows |
+|---|---|
+| **Client's link** | Only the client's side, made for a phone, with no sidebar, no switch and no hours |
+| **Reference links and moodboard** | Small previews under the client's message, next to the vague word they explain |
+| **Voice note** | An upload button in stage 1, then the text to check before sending |
+| **Change Check** | Three blocks: green for already included, yellow for new work, coral for conflicts |
+| **Brief versions** | v1 and v1.1, each with a PDF button and the time the client confirmed it |
+| **Guessing habits and scope report** | First guesses that were right, topics often guessed wrong and hours avoided. A clear "Sample data" label shows while Sample History is on. |

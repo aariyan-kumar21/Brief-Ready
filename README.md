@@ -64,7 +64,7 @@ The second row matters most. **Clients believe they were clear, so nobody thinks
 | **1. Request** | Client | Describes the project in their own words. The freelancer sees what is **Confirmed**, **Unclear** and **Missing**, highlighted in the original message. |
 | **2. Understanding** | Both | The freelancer writes what they understood. The client answers "Yes, that's right" or says what they want instead, in the app or in a message the freelancer pastes in. |
 | **3. Guess Check** | Freelancer | Sees what they got right, what was different, and the extra hours each change needs. |
-| **4. Final brief** | Both | The freelancer sends a formatted brief. The client confirms it or requests changes. After that, the freelancer sees "You can start the project". |
+| **4. Final brief** | Both | The freelancer sends a formatted brief. The client confirms it or requests changes, and both can download it as a PDF. After that, the freelancer sees "You can start the project". |
 
 <table>
 <tr>
@@ -169,9 +169,9 @@ These are planned and not in the app yet.
 
 | | What it adds | Why it matters |
 |---|---|---|
-| **1. Private client link** | The client answers and approves on their own phone, without an account | Today both sides share one browser |
-| **2. Change Check** | Paste a message that arrives after the brief is agreed, and see what is included, what is new and what changes something agreed | "Can you also add..." is where extra unpaid work begins |
-| **3. Your guessing habits** | Shows what a freelancer often gets wrong across all their clients, and asks about it first next time | Today each score belongs to one project, so mistakes repeat |
+| **1. Private client link** | The client opens a private link on their own phone, without a login, answers the Guess Check and confirms the brief. The freelancer's hours stay hidden.<br>**Also:** send the link on WhatsApp in one click, reference links and images, and voice notes the freelancer can play or read. | Today both sides share one browser |
+| **2. Change Check** | Paste a message that arrives after the brief is agreed. See what is already included, what is new and what conflicts with something agreed. The client signs off brief v1.1.<br>**Also:** every version kept as its own PDF, stamped with the date and time the client confirmed it. | "Can you also add..." is where extra unpaid work begins |
+| **3. Guessing habits and scope report** | Across all projects: how often the first guess was right, what is often guessed wrong, and the rework hours avoided.<br>**Also:** a clearly labelled Sample History, so a new visitor can see it working. | Today each score belongs to one project, so mistakes repeat |
 
 ## Who it helps
 
