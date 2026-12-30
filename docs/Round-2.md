@@ -69,6 +69,7 @@ None of these is in the app today. Each one adds something new the product can d
 8. **Final brief:** a formatted document the client confirms or sends back.
 9. **Dashboard:** every client's stage, search and notifications.
 10. **Works without AI** from start to finish.
+11. **Test Client:** a sample project filled in up to stage 3, so a new visitor sees every stage at once.
 
 ## 4. What changed from the original plan, and why
 
@@ -94,7 +95,7 @@ None of these is in the app today. Each one adds something new the product can d
 | Website and server | Next.js 16, React 19, TypeScript |
 | Checking data | Zod 4 |
 | AI | Google Gemini free tier, optional Groq backup. See [AI use](AI-Use.md) |
-| Tests | Vitest, 48 automated tests |
+| Tests | Vitest, 49 automated tests |
 | Storage | The browser. No database in Round 2 |
 | Hosting | Vercel: [live app](https://briefready-blackorder.vercel.app) |
 

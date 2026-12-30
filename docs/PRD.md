@@ -115,6 +115,7 @@ In Round 2 both sides run in the same browser. There are no accounts yet.
 |---|---|---|
 | R32 | Suggest questions the client did not mention, for a restaurant, online shop, portfolio, clinic, salon or any other business, without AI | Ours, from [25 websites](Website-Research.md) |
 | R33 | Let the freelancer pick which suggestions to ask, and keep them out of the brief until the client answers | Ours |
+| R34 | Show a Test Client on the first visit, filled in up to stage 3, that people can finish or delete | Ours |
 
 ### Reliability and trust
 

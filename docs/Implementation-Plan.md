@@ -10,7 +10,7 @@ Related: [Round 2 report](Round-2.md) | [Research](Research.md) | [AI use](AI-Us
 |---|---|
 | Project folder, installed packages and empty git repository | Done on 28 December 2026 |
 | App code | Phases 1 to 5 done, with Client and Freelancer sides, and tested with the real AI |
-| Automated tests | 48, all passing |
+| Automated tests | 49, all passing |
 | Live website | [briefready-blackorder.vercel.app](https://briefready-blackorder.vercel.app), since 30 December 2026 |
 | Feedback from freelancers | None yet |
 | Free Gemini models checked in Google's documentation | Done |
@@ -85,6 +85,7 @@ Each phase ends with something that works. Later phases can be cut without break
 - [x] Aariyan's review of the new design
 - [x] Dashboard with search and a roadmap for each client
 - [x] Suggestions for five kinds of business, from 25 websites
+- [x] Test Client for first-time visitors
 - [ ] Try it with freelancers and fix the most important problems
 
 ### Phase 8: Submit

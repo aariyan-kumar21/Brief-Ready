@@ -55,6 +55,7 @@ src/components/BriefStage.tsx     Stage 4: details, preview, sending and the cli
 src/components/BriefDocument.tsx  The brief as a document, the same for both sides
 src/components/Roadmap.tsx        The stages on a client card
 src/components/Drawings.tsx       Line drawings on the dashboard
+src/components/sample.ts          The Test Client, built with the same checks as real requests
 src/components/ui.tsx             Wavy line, comments, icons and labels
 src/lib/types.ts                  Topics, shared types and Zod schemas
 src/lib/quotes.ts                 Quote checker, vague words and contact masking

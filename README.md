@@ -189,7 +189,22 @@ India alone had about **7.7 million** gig workers in 2020–21, expected to reac
 
 Nothing to install and no login. You play both sides, using the **Client** and **Freelancer** buttons at the top right.
 
-1. **Add a client.** Press **Add your first client**. You can change the name at the top.
+### The quick way: open the Test Client
+
+The app opens with a **Test Client**, a made-up restaurant owner. Stages 1 to 3 are already filled in, and you finish the last one.
+
+1. **Press Open** on the Test Client card. It opens at stage 3. Use the tabs at the top to go back.
+2. **Request:** the client's message, with 6 details Confirmed, 4 Unclear and 3 Missing.
+3. **Understanding:** the 6 points and 4 questions the freelancer sent.
+4. **Comparison:** 7 of 10 right. The freelancer guessed WhatsApp orders and dark colours. The client wants a cart with online payment and light colours, which adds 15 hours. One question is still open.
+5. **Finish it yourself:** press **Confirm the details**, **Create the final brief**, **Create brief** and **Confirm and send to client**.
+6. **Confirm as the client:** switch to **Client** and press **Confirm the brief**. The open question stays "To be confirmed" instead of being guessed.
+
+The Test Client's text is sample data, not a real person or real feedback. Delete it with the bin icon at the top right of its chat, and it will not come back.
+
+### The full way: start with your own request
+
+1. **Add a client.** Press **Add client** on the dashboard. You can change the name at the top.
 2. **Send a request.** Switch to **Client**, paste this and press Enter:
    > Hi, I want a modern website for my restaurant in Bangalore. Customers should be able to order food and book a table. Need it before 20 February. My budget is around 25,000 rupees. We will send the photos.
 3. **Check the request.** Switch to **Freelancer** to see what is Confirmed, Unclear and Missing.
@@ -205,7 +220,7 @@ Nothing to install and no login. You play both sides, using the **Client** and *
 
 | Check | Result |
 |---|---|
-| Automated tests | **48 of 48** pass. They cover quotes, lost numbers, "no", swapped roles, pasted replies, hidden contacts, AI failures and approvals. |
+| Automated tests | **49 of 49** pass. They cover quotes, lost numbers, "no", swapped roles, pasted replies, hidden contacts, AI failures and approvals. |
 | Real AI on 20 test messages | **97.1%** of missing details found (102 of 105), and **0 of 66** Confirmed points without proof. We wrote the messages ourselves, before the run. |
 | Screen sizes | The full workflow works at desktop and phone width (375 px) |
 | Real AI summaries in stage 2 | **4 of 5** worked, in 3 to 10 seconds. In the fifth, Google was busy and the basic version was used. |
@@ -215,7 +230,7 @@ Nothing to install and no login. You play both sides, using the **Client** and *
 The last three rows are small trials from development. Full figures: [measured results](docs/AI-Use.md#5-measured-results).
 
 <details>
-<summary><b>See all 48 automated tests</b></summary>
+<summary><b>See all 49 automated tests</b></summary>
 
 These run with `npm test`. They use made-up AI replies, so they are free and give the same result every time.
 
@@ -292,6 +307,7 @@ These run with `npm test`. They use made-up AI replies, so they are free and giv
 46. Typed times such as "3 weeks" and "2-3 days" are added up correctly
 47. A time that is not clear is left out, not guessed
 48. Every client shows the stage they are really in
+49. The Test Client has clear, unclear and missing details, and its score is right
 
 </details>
 
@@ -325,6 +341,7 @@ These run with `npm test`. They use made-up AI replies, so they are free and giv
 | `src/lib/reply.ts` | Checks which words of a pasted reply answer which point |
 | `src/lib/brief.ts`, `src/lib/document.ts` | Build the brief and check the AI's wording |
 | `src/lib/ai.ts` | The free AI models and what happens when they fail |
+| `src/components/sample.ts` | The Test Client a first visitor sees |
 | `src/lib/checklists.ts` | Suggestions for five kinds of business, without AI |
 | `src/app/globals.css` | Colours, fonts and layout |
 | `tests/` | Automated tests, and the 20 messages in `tests/accuracy/` |

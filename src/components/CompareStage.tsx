@@ -79,7 +79,7 @@ export function CompareStage({ project, update, tell }: { project: Project; upda
                     <h4>{i.from === "client" ? "Taken from their message" : "What you understood"}</h4>
                     <p className="text">{i.text || "You asked"}</p>
                   </div>
-                  <div className={wrong && !change ? "unclear" : "confirmed"}>
+                  <div className={wrong && !change ? "unclear" : change || words || i.verdict === "right" ? "confirmed" : "missing"}>
                     <h4>{change ? "What you both agreed" : "What they want"}</h4>
                     <p className="text">{change ? change : i.verdict === "right" ? "The same" : words || "No answer yet"}</p>
                   </div>

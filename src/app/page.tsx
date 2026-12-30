@@ -4,10 +4,13 @@ import { useEffect, useState } from "react";
 import { Chat, type Status } from "@/components/Chat";
 import { Dashboard, initials } from "@/components/Dashboard";
 import { newProject, OTHER, progress, type Project } from "@/components/project";
+import { sampleProject } from "@/components/sample";
 import { Icon } from "@/components/ui";
 import type { Role } from "@/lib/types";
 
 const SAVED = "briefready-clients-v1";
+/** Set after the first visit, so a deleted sample never comes back. */
+const VISITED = "briefready-visited-v1";
 const IDLE: Status = { busy: false, error: "" };
 const ROLES: { role: Role; name: string }[] = [
   { role: "client", name: "Client" },
@@ -18,7 +21,13 @@ const STAGES = ["Your request", "What they understood", "Your review", "Brief co
 function load(): Project[] {
   try {
     const saved = JSON.parse(localStorage.getItem(SAVED) ?? "[]");
-    return Array.isArray(saved) ? saved.map((p) => ({ ...newProject("Client"), ...p })) : [];
+    const projects: Project[] = Array.isArray(saved) ? saved.map((p) => ({ ...newProject("Client"), ...p })) : [];
+    if (localStorage.getItem(VISITED)) return projects;
+    localStorage.setItem(VISITED, "yes");
+    if (projects.length) return projects;
+    const sample = [sampleProject()];
+    localStorage.setItem(SAVED, JSON.stringify(sample));
+    return sample;
   } catch {
     return [];
   }
