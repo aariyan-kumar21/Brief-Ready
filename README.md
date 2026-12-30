@@ -360,7 +360,7 @@ npm run build       # production version
 
 - **Libraries:** Next.js, React, TypeScript, Zod and Vitest
 - **AI inside the product:** Google Gemini, free tier, with Groq's free plan as an optional backup
-- **AI used to build it:** Claude helped with research, planning, code, tests and documentation, with the [Ponytail](https://github.com/DietrichGebert/ponytail) skill used to keep the code short
+- **AI used to build it:** Claude helped with research, planning, code, tests and documentation, with the [Ponytail](https://github.com/DietrichGebert/ponytail) skill used to keep the code short. Google Gemini made the picture that the landing page design is based on.
 
 ## Sources
 

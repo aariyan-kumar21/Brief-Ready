@@ -4,13 +4,21 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { findKind, keepFitting } from "@/lib/checklists";
 import { MAX_TEXT, type Review, type Role } from "@/lib/types";
 import { BriefStage, ClientBrief } from "./BriefStage";
+import { ClientOverview } from "./ClientOverview";
 import { CompareStage } from "./CompareStage";
 import { post } from "./post";
-import { GAP, STAGES, type Project, type Tell, type Update } from "./project";
+import { CLIENT_STAGES, GAP, STAGES, type Project, type Tell, type Update } from "./project";
 import { PasteReply } from "./PasteReply";
 import { Findings, Marked } from "./RequestStage";
 import { Icon, Stage } from "./ui";
 import { ClientReview, SentUnderstanding, UnderstandForm } from "./UnderstandStage";
+
+/** What a new client can expect, in the colours of the stages. */
+const STEPS = [
+  { title: "You describe it", text: "Use your own words. It does not have to be complete." },
+  { title: "You check it", text: "Your freelancer shows what they understood. You correct it." },
+  { title: "You confirm the brief", text: "Work starts only after you both agree." },
+];
 
 const EXAMPLES = [
   "Build a website where customers can order food.",
@@ -23,6 +31,7 @@ type Props = { project: Project; role: Role; status: Status; setStatus: (s: Stat
 
 export function Chat({ project, role, status, setStatus, update, tell, switchTo }: Props) {
   const thread = useRef<HTMLDivElement>(null);
+  /** The stage being read. On the client side, -1 is the overview above the stages. */
   const [viewing, setViewing] = useState(0);
   /** Reading down hides the search bar and client name. Scrolling back shows them. */
   const [reading, setReading] = useState(false);
@@ -53,6 +62,13 @@ export function Chat({ project, role, status, setStatus, update, tell, switchTo 
   // Open at the newest part: the latest message in stage 1, or the start of the latest stage.
   useEffect(() => {
     last.current = null; // This jump is ours, so it does not count as reading.
+    if (!freelancer) {
+      if (project.revision) return jump(1);
+      setViewing(-1);
+      setReading(false);
+      thread.current?.parentElement?.scrollTo(0, 0); // The overview says what to do next.
+      return;
+    }
     const parts = thread.current?.querySelectorAll(items ? "[data-stage]" : ".bubble");
     if (parts?.length) parts[parts.length - 1].scrollIntoView({ block: "start" });
   }, [role, messages.length, !items, reviewed, !project.revision, briefOpen, project.brief?.status]);
@@ -81,14 +97,14 @@ export function Chat({ project, role, status, setStatus, update, tell, switchTo 
   };
 
   const unread = messages.length > 0 && review?.message !== messages.join(GAP);
-  /** The furthest stage the freelancer can see. */
-  const reached = !review || unread ? 1 : !items || !reviewed ? 2 : briefOpen ? 4 : 3;
+  /** The furthest stage this side can see. */
+  const reached = !freelancer ? (!items ? 1 : project.brief?.version ? 3 : 2) : !review || unread ? 1 : !items || !reviewed ? 2 : briefOpen ? 4 : 3;
   /** Highlights the tab of the stage being read. The end of the page always counts as the last stage. */
   const follow = ({ currentTarget: box }: React.UIEvent<HTMLElement>) => {
     const line = box.getBoundingClientRect().top + size.current.rows + size.current.bar + 60;
     const passed = [...box.querySelectorAll("[data-stage]")].filter((s) => s.getBoundingClientRect().top < line).length;
     const end = box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
-    setViewing(end ? reached - 1 : Math.max(passed - 1, 0));
+    setViewing(end ? reached - 1 : Math.max(passed - 1, freelancer ? 0 : -1));
 
     const moved = last.current === null ? 0 : box.scrollTop - last.current;
     if (last.current !== null && Math.abs(moved) < 8) return;
@@ -102,16 +118,19 @@ export function Chat({ project, role, status, setStatus, update, tell, switchTo 
     if (!stage || !box) return;
     const { rows, bar } = size.current;
     const down = Math.min(stage.offsetTop - bar - 16, box.scrollHeight - box.clientHeight);
-    box.scrollTop = down > box.scrollTop && down > rows ? down : stage.offsetTop - bar - rows;
+    const hide = down > box.scrollTop && down > rows;
+    box.scrollTop = hide ? down : stage.offsetTop - bar - rows;
+    last.current = box.scrollTop;
+    setReading(hide);
   };
   let offset = 0;
 
   return (
-    <div ref={chat} className={`chat ${freelancer && reading ? "reading" : ""}`}>
-      {freelancer && messages.length > 0 && (
+    <div ref={chat} className={`chat ${reading ? "reading" : ""}`}>
+      {messages.length > 0 && (
         <div className="bar" ref={bar}>
           <div className="tabs" role="group" aria-label="Go to a stage">
-            {STAGES.map((name, i) => (
+            {(freelancer ? STAGES : CLIENT_STAGES).map((name, i) => (
               <button
                 key={name}
                 type="button"
@@ -136,19 +155,32 @@ export function Chat({ project, role, status, setStatus, update, tell, switchTo 
                   Open the client side
                 </button>
               ) : (
-                <ul>
-                  {EXAMPLES.map((example, i) => (
-                    <li key={example} className={["confirmed", "unclear", "missing"][i]}>
-                      <button type="button" onClick={() => update({ draft: example })}>
-                        {example}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                <>
+                  <ol className="steps">
+                    {STEPS.map(({ title, text }, i) => (
+                      <li key={title}>
+                        <span aria-hidden="true">{i + 1}</span>
+                        <strong>{title}</strong>
+                        <p>{text}</p>
+                      </li>
+                    ))}
+                  </ol>
+                  <h3>Or start with an example</h3>
+                  <ul>
+                    {EXAMPLES.map((example) => (
+                      <li key={example}>
+                        <button type="button" onClick={() => update({ draft: example })}>
+                          {example}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
               )}
             </div>
           )}
 
+          {!freelancer && messages.length > 0 && <ClientOverview project={project} onGo={jump} />}
           {messages.length > 0 && (
             <Stage title={freelancer ? "Stage 1: What they asked for" : "Stage 1: Your request"}>{null}</Stage>
           )}
@@ -173,11 +205,6 @@ export function Chat({ project, role, status, setStatus, update, tell, switchTo 
             </div>
           )}
           {freelancer && review && !unread && <Findings project={project} update={update} />}
-          {!freelancer && messages.length > 0 && !items && (
-            <p className="note" role="status">
-              Sent to your freelancer. They will write down what they understood, and you can check it here.
-            </p>
-          )}
 
           {freelancer && review && !unread && !items && (
             <Stage title="Stage 2: What you understood">

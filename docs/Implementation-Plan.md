@@ -87,6 +87,7 @@ Each phase ends with something that works. Later phases can be cut without break
 - [x] Dashboard with search and a roadmap for each client
 - [x] Suggestions for five kinds of business, from 25 websites
 - [x] Test Client for first-time visitors
+- [x] Client side overview with the next step
 - [x] Landing page, its change to the dashboard, and a guide
 - [ ] Try it with freelancers and fix the most important problems
 

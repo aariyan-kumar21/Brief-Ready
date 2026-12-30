@@ -221,6 +221,16 @@ h1, .panel .name { font-size: 34px; font-weight: 600; letter-spacing: -0.03em; }
 .drawing .ink { fill: var(--ink); }
 .drawing .tick { stroke: var(--stage-brief); }
 
+/* The client's overview: what happens next, then two smaller boxes. */
+.client-stats { grid-template-columns: 2fr 1fr 1fr; margin: 0 4px 0 0; }
+.client-stats.one { grid-template-columns: minmax(0, 1fr); }
+.client-stats .block:nth-child(n) { grid-column: auto; min-height: 178px; padding-right: 23px; }
+.client-stats .block:first-child { align-items: flex-start; padding-right: 170px; }
+.client-stats .block p { margin-top: 6px; font-size: 17px; }
+.client-stats .time-box .drawing { top: 14px; right: 12px; bottom: auto; width: 62px; height: 62px; }
+.client-stats .time-box h2 { padding-right: 56px; }
+.answers-box { background: var(--card); }
+
 /* Chat */
 .chat { display: flex; flex: 1; flex-direction: column; min-height: 0; }
 .bar { padding: 0 28px 20px; }
@@ -237,6 +247,18 @@ h1, .panel .name { font-size: 34px; font-weight: 600; letter-spacing: -0.03em; }
 .welcome li button { align-items: flex-start; justify-content: flex-start; width: 100%; height: 100%; min-height: 120px; padding: 16px; border-radius: 18px; background: inherit; box-shadow: var(--hard); font-weight: 500; text-align: left; }
 .welcome li { border-radius: 18px; }
 .welcome li button:hover:not(:disabled) { background: var(--card); }
+.welcome li { background: var(--card); }
+.welcome h3 { margin-top: 16px; font-size: 17px; }
+.welcome h3 + ul { margin-top: 0; }
+.welcome ul li button { min-height: 0; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; width: 100%; margin-top: 14px; }
+.steps li { display: grid; align-content: start; justify-items: start; gap: 4px; padding: 16px; border: var(--edge); text-align: left; }
+.steps li:nth-child(1) { background: var(--stage-request); }
+.steps li:nth-child(2) { background: var(--stage-understanding); }
+.steps li:nth-child(3) { background: var(--stage-brief); }
+.steps span { display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 4px; border-radius: 50%; background: var(--ink); color: #ffffff; font-weight: 600; }
+.steps strong { font-size: 19px; }
+.steps p { color: inherit; font-size: 16px; }
 .bubble { justify-self: start; max-width: min(85%, 720px); padding: 12px 18px 14px; border: var(--edge); border-radius: 4px 18px 18px 18px; background: var(--card); box-shadow: var(--hard); font-size: 17px; white-space: pre-wrap; overflow-wrap: anywhere; scroll-margin-top: 72px; }
 .bubble.mine { justify-self: end; margin-right: 3px; border-radius: 18px 4px 18px 18px; background: var(--lavender); }
 .bubble .who, .comments .who { display: block; color: var(--muted); font-size: 14px; }
@@ -304,6 +326,9 @@ mark { padding: 1px 4px; border-radius: 5px; color: inherit; }
 mark.confirmed { background: var(--confirmed); }
 mark.unclear { background: var(--unclear); }
 
+/* Sent answers are only read, so two fit side by side. */
+.review.pairs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.review.pairs .card { align-content: start; }
 /* Cards */
 .card { padding: 18px 20px; border: var(--edge); border-radius: 18px; background: var(--card); }
 .intro { margin-bottom: 8px; }
@@ -440,6 +465,8 @@ mark.unclear { background: var(--unclear); }
 
 /* These stack earlier than the page, because the sidebar takes part of the width. */
 @media screen and (max-width: 1000px) {
+  .client-stats { grid-template-columns: 1fr 1fr; }
+  .client-stats .block:first-child { grid-column: 1 / -1; }
   .lines li, .add { grid-template-columns: minmax(0, 1fr); }
   .lines li { gap: 6px; }
   .lines label { padding: 0; }
@@ -463,11 +490,22 @@ mark.unclear { background: var(--unclear); }
   .stats .block:nth-child(n) { grid-column: 1 / -1; }
   .stats .block { min-height: 187px; padding-right: 118px; }
   .stats .drawing { width: 100px; height: 100px; }
+  .client-stats { gap: 14px; }
+  .client-stats .block:nth-child(n) { min-height: 0; padding: 16px; }
+  .client-stats .block:not(:first-child) { grid-column: auto; }
+  .client-stats .block:first-child { padding-right: 112px; }
+  .client-stats .block:not(:first-child) .drawing { display: none; }
+  .client-stats h2 { padding: 0; font-size: 19px; }
+  .client-stats dd { font-size: 25px; }
   .bar { padding-inline: 14px 17px; }
   .tabs button { font-size: 14px; }
   .welcome { padding: 4vh 14px 0; }
   .welcome :is(h1, h2) { font-size: 29px; }
   .welcome li button { min-height: 0; }
+  .steps { gap: 10px; }
+  .steps li { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 12px; padding: 12px 14px; }
+  .steps span { margin: 0; }
+  .steps p { grid-column: 2; font-size: 15px; }
   .wave h2 { max-width: 60%; }
   .card { padding: 14px; }
   .document { gap: 24px; padding: 20px 16px 22px; }

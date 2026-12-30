@@ -348,15 +348,10 @@ export function ClientReview({ project, update, tell }: { project: Project; upda
           )}
         </div>
       )}
-      {project.estimate.trim() && (
-        <p className="note">
-          Your freelancer expects this to take <strong>{project.estimate.trim()}</strong>.
-        </p>
-      )}
       {groups.map((group) => (
         <section key={group.title} aria-label={group.title}>
           <h3 className="group">{group.title}</h3>
-          <ul className="review">
+          <ul className={`review ${locked ? "pairs" : ""}`}>
             {group.items.map((i) => {
               const asked = !i.text;
               const open = asked || i.verdict === "different";

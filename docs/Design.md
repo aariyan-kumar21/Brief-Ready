@@ -41,7 +41,7 @@ Related: [Round 2 report](Round-2.md) | [PRD](PRD.md) | [TRD](TRD.md) | [Impleme
 
 ### Landing page
 
-It opens first, and follows a picture Aariyan provided on 31 December 2026. The app opens at `#app`, so a refresh stays there and the Back button or the BR logo returns to the landing page.
+It opens first, and follows a picture Aariyan made with Google Gemini and provided on 31 December 2026. The app opens at `#app`, so a refresh stays there and the Back button or the BR logo returns to the landing page.
 
 - **Top bar:** one white bar with the logo, Dashboard, Freelancer and Client. **Get started** stands beside it.
 - **First screen:** the headline, **Start free** and **Guide me**, next to two cards from the dashboard.
@@ -50,6 +50,13 @@ It opens first, and follows a picture Aariyan provided on 31 December 2026. The 
 - **Last card:** a client asks for something "modern" and a freelancer does not understand.
 - **Change to the dashboard:** scrolling on grows the green card until it fills the screen and both people smile, "On the same page." Then it lifts like a cover and the dashboard is underneath. The buttons play the same change. With reduced motion, the app opens at once.
 - **Guide me:** opens the Test Client with a small card for each of the four stages.
+
+### Client side
+
+- **First visit:** three coloured steps show what will happen, then three examples to start from.
+- **Overview:** one card says what to do next, with one button. Beside it are the answers given so far and the time to build.
+- **Three stages:** Your request, Is this right? and Your brief. The comparison is for the freelancer only, so the client never sees that stage.
+- **Sent answers** stand side by side, two in a row on a computer.
 
 ## 3. The stages
 

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Chat, type Status } from "@/components/Chat";
 import { Dashboard, initials } from "@/components/Dashboard";
 import { Landing, type Way } from "@/components/Landing";
-import { newProject, OTHER, progress, type Project } from "@/components/project";
+import { CLIENT_STAGES, clientDone, newProject, OTHER, type Project } from "@/components/project";
 import { sampleProject } from "@/components/sample";
 import { Tour } from "@/components/Tour";
 import { Icon } from "@/components/ui";
@@ -174,9 +174,9 @@ export default function Home() {
             </label>
             <h2>Stages</h2>
             <ol className="stages">
-              {STAGES.map((name, i) => (
-                <li key={name} className={i < (open ? progress(open).done : 0) ? "done" : ""}>
-                  <span aria-hidden="true">{i < (open ? progress(open).done : 0) ? "✓" : i + 1}</span>
+              {CLIENT_STAGES.map((name, i) => (
+                <li key={name} className={open && i < clientDone(open) ? "done" : ""}>
+                  <span aria-hidden="true">{open && i < clientDone(open) ? "✓" : i + 1}</span>
                   {name}
                 </li>
               ))}

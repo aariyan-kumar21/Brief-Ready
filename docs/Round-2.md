@@ -73,7 +73,7 @@ None of these is in the app today. Each one adds something new the product can d
 6. **Guess Check:** score, side-by-side comparison and extra hours.
 7. **Agreed changes:** a later change counts only when the other side says yes.
 8. **Final brief:** a formatted document the client confirms or sends back. Both sides can download it as a PDF, which says whether the client has confirmed it.
-9. **Dashboard:** every client's stage, search and notifications.
+9. **Dashboard:** every client's stage, search and notifications. The client has their own overview, which says what to do next.
 10. **Works without AI** from start to finish.
 11. **Test Client:** a sample project filled in up to stage 3, so a new visitor sees every stage at once.
 12. **Landing page and guide:** explains the four stages, then leads into the app. **Guide me** walks through the Test Client.

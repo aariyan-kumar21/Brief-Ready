@@ -99,6 +99,6 @@ Not in the app yet.
 
 ## 8. AI used to build BriefReady
 
-**Claude** (Anthropic) helped with research, planning, code, tests, documentation and testing. The [Ponytail](https://github.com/DietrichGebert/ponytail) skill was used to keep the code short.
+**Claude** (Anthropic) helped with research, planning, code, tests, documentation and testing. The [Ponytail](https://github.com/DietrichGebert/ponytail) skill was used to keep the code short. **Google Gemini** made the picture that the landing page design is based on. The page itself was then built in code with Claude.
 
 **Aariyan Kumar** chose the problem, picked Guess Check as the main feature, decided the workflow and what each stage should do, chose the design direction and references, approved or rejected each change, and tested the app.

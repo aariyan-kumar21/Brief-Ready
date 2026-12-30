@@ -77,6 +77,12 @@ export const newProject = (name: string): Project => ({
 /** The four stages of a project, as the freelancer sees them. */
 export const STAGES = ["Request", "Understanding", "Comparison", "Brief"] as const;
 
+/** The three stages the client sees. The comparison is for the freelancer only. */
+export const CLIENT_STAGES = ["Your request", "Is this right?", "Your brief"] as const;
+
+/** How many of their three stages the client has finished. */
+export const clientDone = (p: Project) => [p.messages.length > 0, p.reviewed, p.brief?.status === "confirmed"].filter(Boolean).length;
+
 /** The stage the project is in now, from 1 to 4. A change nobody has answered yet keeps it in the comparison. */
 export function stageOf(p: Project) {
   if (!p.messages.length) return 1;

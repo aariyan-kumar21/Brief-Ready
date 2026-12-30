@@ -50,6 +50,7 @@ src/components/Chat.tsx           Puts the stages together and sends requests
 src/components/RequestStage.tsx   Stage 1: confirmed, unclear and missing
 src/components/UnderstandStage.tsx  Stage 2: freelancer notes, summary and client review
 src/components/PasteReply.tsx     Stage 2: copy the list and paste the client's reply
+src/components/ClientOverview.tsx  What the client should do next, on top of their side
 src/components/CompareStage.tsx   Stage 3: comparison
 src/components/BriefStage.tsx     Stage 4: details, preview, sending and the client's answer
 src/components/BriefDocument.tsx  The brief as a document, the same for both sides
