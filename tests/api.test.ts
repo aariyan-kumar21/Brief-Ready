@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { POST as brief } from "@/app/api/brief/route";
 import { POST as plan } from "@/app/api/plan/route";
+import { POST as reply } from "@/app/api/reply/route";
 import { POST as review } from "@/app/api/review/route";
 
 vi.mock("server-only", () => ({}));
@@ -111,4 +112,18 @@ it("tidies the brief, hides contacts and says when the AI is unavailable", async
   vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })));
   expect(await (await brief(send({ lines }))).json()).toMatchObject({ mode: "basic", texts: {}, notice: expect.stringContaining("busy") });
   expect((await brief(send({ lines: [] }))).status).toBe(400);
+});
+
+it("reads a pasted reply without sending contacts, and still matches numbered answers when the AI fails", async () => {
+  const body = { reply: "1. Yes\n2. Mail me@shop.com", items: [{ id: "a", text: "The website has a menu.", question: "" }, { id: "b", text: "", question: "How do we contact you?" }], basic: false };
+  const fetch = vi.fn(async (_url: string, _init: RequestInit) => gemini({ answers: [{ id: "I2", agrees: false, quote: "Mail •••••••••••" }, { id: "I1", agrees: true, quote: "invented words" }] }));
+  vi.stubGlobal("fetch", fetch);
+  const read = await (await reply(send(body))).json();
+  expect(fetch.mock.calls[0][1].body).not.toContain("me@shop.com");
+  expect(read).toMatchObject({ mode: "ai", answers: [{ id: "b", right: false, quote: "Mail me@shop.com" }] });
+
+  vi.stubGlobal("fetch", vi.fn(async () => gemini({ wrong: "shape" })));
+  const basic = await (await reply(send(body))).json();
+  expect(basic).toMatchObject({ mode: "basic", notice: expect.stringContaining("unavailable"), answers: [{ id: "a", right: true }, { id: "b", quote: "Mail me@shop.com" }] });
+  expect((await reply(send({ ...body, reply: " " }))).status).toBe(400);
 });

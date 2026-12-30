@@ -74,7 +74,7 @@ export function BriefDocument({ name, brief, asked, role, onDecide, onSend }: Pr
             <ul className="bullets">
               {s.rows.map((r) => (
                 <li key={r.id}>
-                  {s.kind === "list" ? r.text : TOPICS[r.topic].label}
+                  {s.kind === "list" ? r.text : `${TOPICS[r.topic].label}${r.about ? `: ${r.about}` : ""}`}
                   {s.kind === "open" && r.quote && <span className="muted"> ({role === "client" ? "you" : "they"} said: &quot;{r.quote}&quot;)</span>}
                 </li>
               ))}

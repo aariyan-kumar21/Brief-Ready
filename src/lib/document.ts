@@ -135,7 +135,7 @@ export const documentText = (name: string, brief: Brief, asked: string) =>
       ...(s.facts ?? []).map((f) => `- ${f.name}: ${f.text}`),
       ...s.rows.map((r) => {
         const topic = TOPICS[r.topic].label;
-        if (s.kind === "open") return `- ${topic}: ${TBC}${r.quote ? ` (client said: "${r.quote}")` : ""}`;
+        if (s.kind === "open") return `- ${topic}: ${r.about ? `${r.about} ` : ""}${TBC}${r.quote ? ` (client said: "${r.quote}")` : ""}`;
         return `${s.title === "Deliverables checklist" ? "[ ]" : "-"} ${topic}: ${r.text} (${NOTES[r.label]})`;
       }),
     ]),

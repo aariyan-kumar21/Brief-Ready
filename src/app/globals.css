@@ -316,6 +316,11 @@ mark.unclear { background: var(--unclear); }
 .notes h3, .check h3 { font-size: 22px; }
 .notes > textarea { min-height: 220px; padding: 16px; background: var(--back); font-size: 17px; }
 .notes .actions { justify-content: space-between; }
+.reply { display: grid; gap: 12px; }
+.reply textarea { padding: 14px 16px; background: var(--back); font-size: 17px; }
+.reply .actions { justify-content: space-between; }
+.reply .privacy { flex: 1 1 300px; padding: 0; }
+.check .plain .muted { overflow-wrap: anywhere; }
 .notes .privacy { flex: 1 1 300px; padding: 0; }
 .guide { display: grid; gap: 12px; }
 .guide > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; }
@@ -324,7 +329,7 @@ mark.unclear { background: var(--unclear); }
 .guide .tag { max-width: 100%; overflow-wrap: anywhere; white-space: normal; border-radius: 14px; }
 .check section { display: grid; justify-items: start; gap: 10px; }
 .check section > * { max-width: 100%; }
-.check section > .row, .lines-edit { width: 100%; }
+.check section > .row, .check section > .plain, .lines-edit { width: 100%; }
 .check h4, .group { font-size: 18px; }
 .group { margin-bottom: 12px; }
 .lines-edit { display: grid; }

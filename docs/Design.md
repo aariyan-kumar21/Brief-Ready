@@ -1,6 +1,6 @@
 # BriefReady: Design
 
-Related: [PRD](PRD.md) | [TRD](TRD.md) | [Implementation plan](Implementation-Plan.md)
+Related: [Round 2 report](Round-2.md) | [PRD](PRD.md) | [TRD](TRD.md) | [Implementation plan](Implementation-Plan.md)
 
 **Approach:** a light dashboard with two sides, Client and Freelancer, based on two reference images chosen by Aariyan on 28 December 2026. The layout, black sidebar and pastel cards come from a medical dashboard. The black outlines, hard shadows and tabs come from a neubrutalist app. It replaced the earlier designs.
 
@@ -42,7 +42,7 @@ Related: [PRD](PRD.md) | [TRD](TRD.md) | [Implementation plan](Implementation-Pl
 | Stage | Client sees | Freelancer sees |
 |---|---|---|
 | 1. Request | A text box and three examples | The request with marked words, and three colour blocks |
-| 2. Understanding | Each point with "Yes, that's right" and "Not quite". Answers are saved with Enter or a tick, and can be edited. Once sent, everything is locked until the client chooses "Edit responses" at the top | What is missing, unclear and confirmed, one large text box, then editable points and questions |
+| 2. Understanding | Each point with "Yes, that's right" and "Not quite". Answers are saved with Enter or a tick, and can be edited. Once sent, everything is locked until the client chooses "Edit responses" at the top | What is missing, unclear and confirmed, one large text box, then editable points and questions. After sending: "Copy the list", a box to paste the client's reply, and the matched answers to check |
 | 3. Comparison | Nothing | Right, different and extra time, then both versions side by side with changes to accept |
 | 4. Final brief | The finished brief as a document, with "Yes, this is okay" and "No, request change" on each proposed change (a text box opens right there), then "Confirm the brief" or "Request changes" | Editable details, a choice to summarise or spell out everything, a preview, then "Confirm and send to client" |
 
@@ -74,10 +74,22 @@ Colour is never the only signal. Each label also has text.
 | Summary fails when one already exists | The old summary is kept, with a message to try again |
 | Request not checked | "This request has not been checked yet", with a button to try again |
 | Waiting | Who has to act next |
-| Not answered | The question stays in the brief as "To be confirmed" |
+| Reading a pasted reply | "Reading, please wait…", then "4 of 5 answered" with the matched words marked in the reply |
+| Pasted reply, AI unavailable | "Only answers that start with their number were matched" |
+| Not answered | The point or question stays in the brief as "To be confirmed" |
 | Copied | "Copied" for two seconds. If copying fails, the text is selected for manual copying. |
 
-## 6. Style
+## 6. How the design changed
+
+| Version | Why it changed |
+|---|---|
+| Separate steps, one screen each | It was hard to follow one client from start to finish |
+| Dashboard with one chat per client | The two sides were not clear |
+| Client and Freelancer sides, dark theme | It did not match the look Aariyan wanted |
+| Light page, pastel cards, black outlines | **Kept.** Each colour has a meaning |
+| Roadmap on every client card | Added so each client's stage is visible at a glance |
+
+## 7. Style
 
 Every colour is a variable at the top of `src/app/globals.css`.
 
@@ -95,7 +107,7 @@ Every colour is a variable at the top of `src/app/globals.css`.
 | Client's words | Blue, `#b4c9ef` |
 | Font | Instrument Sans, 16 px, line height 1.5 |
 
-## 7. Phone layout
+## 8. Phone layout
 
 - The sidebar stays open above the dashboard, because phones have no hover.
 - The client list and the chat are separate views, with a back button.
@@ -103,7 +115,7 @@ Every colour is a variable at the top of `src/app/globals.css`.
 - The text box stays at the bottom.
 - Nothing scrolls sideways at 375 px.
 
-## 8. Accessibility
+## 9. Accessibility
 
 - Every input has a visible label.
 - The whole workflow can be completed with a keyboard, with visible focus.

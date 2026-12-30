@@ -7,6 +7,7 @@ import { BriefStage, ClientBrief } from "./BriefStage";
 import { CompareStage } from "./CompareStage";
 import { post } from "./post";
 import { GAP, STAGES, type Project, type Tell, type Update } from "./project";
+import { PasteReply } from "./PasteReply";
 import { Findings, Marked } from "./RequestStage";
 import { Icon, Stage } from "./ui";
 import { ClientReview, SentUnderstanding, UnderstandForm } from "./UnderstandStage";
@@ -187,12 +188,7 @@ export function Chat({ project, role, status, setStatus, update, tell, switchTo 
             <Stage title={freelancer ? "Stage 2: What you understood" : "Stage 2: Is this what you want?"}>
               {freelancer ? <SentUnderstanding items={items} estimate={project.estimate} /> : <ClientReview project={project} update={update} tell={tell} />}
               {freelancer && !reviewed && (
-                <div className="note row wrap" role="status">
-                  <span>Sent. Waiting for {project.name} to review it.</span>
-                  <button type="button" onClick={() => switchTo("client")}>
-                    Open the client side
-                  </button>
-                </div>
+                <PasteReply project={project} update={update} openClient={() => switchTo("client")} />
               )}
             </Stage>
           )}

@@ -1,0 +1,107 @@
+# BriefReady: Round 2 report
+
+**Team:** Black Order (Aariyan Kumar, solo) | **Event:** HackTheFuture, BuildX | **Date:** 30 December 2026
+
+Related: [Research](Research.md) | [AI use](AI-Use.md) | [PRD](PRD.md) | [TRD](TRD.md) | [Design](Design.md) | [Plan](Implementation-Plan.md)
+
+## 1. Three improvements for Round 3
+
+None of these is in the app today. Each one adds something new the product can do.
+
+### Improvement 1: Private client link
+
+- **Problem today:** both sides use the same browser, or the client's reply is pasted in.
+- **What we will add:** the freelancer sends a private link. The client answers and approves on their own phone, without an account.
+- **Done when:** a client on a second device can answer every point and confirm the brief, and never sees the freelancer's extra hours.
+
+### Improvement 2: Change Check
+
+- **Problem today:** after the brief is agreed, clients still write "can you also add...". BriefReady stops at the agreed brief.
+- **What we will add:** the freelancer pastes the new message. BriefReady compares it with the agreed brief and shows what is **already included**, what is **new** and what **changes something agreed**. The freelancer adds the extra hours, and the client approves the change.
+- **Done when:** a new message leads to an approved, updated brief with the extra hours recorded.
+
+### Improvement 3: Your guessing habits
+
+- **Problem today:** each Guess Check score belongs to one project, so freelancers can repeat the same mistake.
+- **What we will add:** a view across all clients of what a freelancer often gets wrong, such as "You guessed wrong about payments in 3 of 5 projects. Ask about it first." New projects then put that question first.
+- **Done when:** the numbers come from the freelancer's real projects, and nothing is shown until there are enough of them.
+
+## 2. Round 1 promises, checked one by one
+
+### Promised for Round 2
+
+| Promise | Status | Where to find it |
+|---|---|---|
+| Paste a message | Done | Stage 1, on either side |
+| Labels with checked quotes | Done | Stage 1: Confirmed, Unclear and Missing, marked in the client's message |
+| Vague-word flags | Done | Stage 1: words such as "modern" and "ASAP" are Unclear |
+| Missing-details checklist | Done | Stage 1, plus suggestions for five kinds of business |
+| Up to 5 ranked questions | Done | Stage 2, ordered by how much rework a wrong guess could cause. Questions picked from the suggestions are added to these. |
+| Guess Check | Done | Stages 2 and 3 |
+| Client's reply can be pasted in | Done | Stage 2, after sending: "Copy the list", then paste the reply |
+| Editable brief and checklist, with copy | Done | Stage 4 |
+| Backup mode if the AI fails | Done | Every AI step has one |
+| 20 test requests with real figures | Done | [AI use, section 5](AI-Use.md#5-measured-results) |
+| Choose the AI by testing | Partly | Speed and cost were compared. Accuracy was measured only for the chosen model. |
+| Live website | **Not yet** | Deployment to Vercel is the next step |
+| Feedback from 5+ freelancers | **Not yet** | No freelancer has tested it yet |
+
+### Planned for Round 3
+
+| Feature | Status |
+|---|---|
+| Two versions side by side | **Built early**, stage 3 |
+| "You will get / You won't get" | **Built early**, as "Deliverables checklist" and "Not included" in the brief |
+| Client approval | **Built early**. The client confirms the brief or asks for changes. |
+| Gap report | **Partly**. Stage 3 shows what was right, what was different and the extra hours. There is no separate report to download. |
+| Private client link and guided chat | Round 3, improvement 1 |
+
+## 3. Completed features
+
+1. **Request check:** every point shows the client's own words as proof.
+2. **Suggestions by kind of business:** restaurant, online shop, portfolio, clinic, salon, or any other business.
+3. **Freelancer's notes turned into clear points and questions** to check before sending.
+4. **Client review:** "Yes, that's right" or "Not quite", with room to explain.
+5. **Pasted replies:** for clients who answer in WhatsApp or email.
+6. **Guess Check:** score, side-by-side comparison and extra hours.
+7. **Agreed changes:** a later change counts only when the other side says yes.
+8. **Final brief:** a formatted document the client confirms or sends back.
+9. **Dashboard:** every client's stage, search and notifications.
+10. **Works without AI** from start to finish.
+
+## 4. What changed from the original plan, and why
+
+| Round 1 plan | What we built | Why |
+|---|---|---|
+| The freelancer uses the app, and the client's reply is pasted in | A **Client side and a Freelancer side** you can switch between, and pasting still works | Judges and users can see both views, and the client link can use the same screens |
+| The freelancer notes one assumption per question | The freelancer **writes everything in their own words**, and AI turns it into points | It is closer to how people think, and it catches guesses nobody asked about |
+| Side-by-side comparison in Round 3 | Built in Round 2 | Guess Check is hard to understand without it |
+| Client approval in Round 3 | Built in Round 2 | A brief is only useful if both sides agree to it |
+| Freelancer estimates hours for each guess first | Hours are added **only to changes** | Estimating every point was extra work with little use |
+| A fixed checklist of missing details | The checklist **plus suggestions from 25 real websites** | A client who writes one sentence needs more specific questions |
+| One AI provider with a backup mode | Google, an optional second company, then the backup mode | Google's free models were often busy during testing |
+| One screen for each step | A **dashboard** with one conversation per client | Freelancers have several clients at once |
+| Nothing planned for who does what | A check that the AI never **swaps the client and the freelancer** | We found this mistake while testing |
+| Simple design | Redesigned several times | Earlier versions were hard to read |
+
+**Moved to Round 3:** the private client link stays as planned. The other two improvements replace features that were finished early.
+
+## 5. Technology
+
+| Part | Choice |
+|---|---|
+| Website and server | Next.js 16, React 19, TypeScript |
+| Checking data | Zod 4 |
+| AI | Google Gemini free tier, optional Groq backup. See [AI use](AI-Use.md) |
+| Tests | Vitest, 48 automated tests |
+| Storage | The browser. No database in Round 2 |
+| Hosting | Vercel, not deployed yet |
+
+Details: [TRD](TRD.md).
+
+## 6. Known limits
+
+- Both sides share one browser until the private link is built.
+- Extra hours are the freelancer's own estimates.
+- We have not measured how much time BriefReady saves.
+- The Groq backup is covered by automated tests, but not yet tried with a real key.

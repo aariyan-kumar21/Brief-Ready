@@ -60,6 +60,12 @@ export type Plan = { request: string; notes: string; points: PlanPoint[]; questi
 /** The AI's wording for the final brief, before document.ts has checked it. */
 export const RawBrief = z.object({ overview: z.string(), lines: z.array(z.object({ id: z.string(), text: z.string() })) });
 
+/** Which part of a pasted reply answers which line, before reply.ts has checked it. */
+export const RawReply = z.object({ answers: z.array(z.object({ id: z.string(), agrees: z.boolean(), quote: z.string() })) });
+/** `quote` is the client's own words, starting at `start` in their reply. */
+export type ReplyAnswer = { id: string; right: boolean; quote: string; start: number };
+export type Reply = { reply: string; answers: ReplyAnswer[]; mode: Mode; notice?: string };
+
 export type Role = "client" | "freelancer";
 /** `answer` is what the other side said to a change. `whole` means the text replaces the old answer instead of adding to it. */
 export type Note = { by: Role; text: string; answer?: "yes" | "no"; whole?: boolean };
@@ -91,6 +97,11 @@ export const ReviewInput = z.object({ message: z.string().trim().min(10).max(MAX
 const OpenPoint = z.object({ id: z.string(), topic: z.enum(TOPIC_KEYS), text: z.string().max(MAX_TEXT), status: z.enum(["unclear", "missing"]), question: z.string().max(1000) });
 export type OpenPoint = z.infer<typeof OpenPoint>;
 export const PlanInput = z.object({ notes: z.string().trim().min(10).max(MAX_TEXT), message: z.string().max(MAX_TEXT), open: z.array(OpenPoint).max(60), asked: z.array(z.string().max(1000)).max(20).default([]), basic: z.boolean() });
+export const ReplyInput = z.object({
+  reply: z.string().trim().min(1).max(MAX_TEXT),
+  items: z.array(z.object({ id: z.string(), text: z.string().max(1000), question: z.string().max(1000) })).min(1).max(100),
+  basic: z.boolean(),
+});
 export const BriefInput = z.object({
   lines: z
     .array(z.object({ id: z.string(), topic: z.enum(TOPIC_KEYS), text: z.string().min(1).max(MAX_TEXT), label: z.enum(["confirmed", "agreed", "answered", "proposed"]), quote: z.string().max(MAX_TEXT).optional(), question: z.string().max(MAX_TEXT).optional(), by: z.enum(["client", "freelancer"]).optional() }))

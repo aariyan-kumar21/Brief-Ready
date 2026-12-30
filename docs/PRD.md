@@ -1,8 +1,8 @@
 # BriefReady: Product Requirements (PRD)
 
-**Team:** Black Order (Aariyan Kumar, solo) | **Event:** HackTheFuture, BuildX | **Status:** Updated on 28 December 2026 for the two-sided version
+**Team:** Black Order (Aariyan Kumar, solo) | **Event:** HackTheFuture, BuildX | **Status:** Updated on 30 December 2026 to match the app
 
-Related: [TRD](TRD.md) | [Design](Design.md) | [Implementation plan](Implementation-Plan.md)
+Related: [Round 2 report](Round-2.md) | [Research](Research.md) | [AI use](AI-Use.md) | [TRD](TRD.md) | [Design](Design.md) | [Implementation plan](Implementation-Plan.md)
 
 ## 1. Summary
 
@@ -14,7 +14,7 @@ Its main feature, **Guess Check**, asks the freelancer to write down what they t
 
 Clients often send short requests such as "Build a website where customers can order food." Important details are left out, so the freelancer guesses. A wrong guess means the client gets something they did not want and the freelancer redoes the work.
 
-Evidence used in Round 1:
+Evidence (all sources and limits are in [Research](Research.md)):
 
 - 48% of 228 companies reported incomplete or hidden requirements, and 41% reported communication flaws with the customer (NaPiRE survey, 2014/15, arXiv 1611.10288).
 - 80% of marketers think they write good briefs. Only 10% of agencies agree (BetterBriefs Project, 2021).
@@ -37,7 +37,7 @@ Evidence used in Round 1:
 | Be useful to real people | Feedback from at least 5 freelancers |
 | Keep working if the AI fails | The full workflow can be finished without AI |
 
-These are targets, not results. Real figures will be reported after testing.
+Measured so far: see [AI use, section 5](AI-Use.md#5-measured-results). No freelancer has tested the app yet.
 
 ## 5. The workflow
 
@@ -48,7 +48,7 @@ The Client and Freelancer buttons switch sides. Each time one side sends somethi
 | 1. Request | Client | Describes what they want |
 | | Freelancer | Sees what is Confirmed, Unclear and Missing |
 | 2. Understanding | Freelancer | Writes everything they understood, checks the points and questions made from it, then sends them |
-| | Client | Confirms each point, or comments with what they want instead |
+| | Client | Confirms each point, or comments with what they want instead. If they answer in WhatsApp or email, the freelancer pastes the reply. |
 | 3. Comparison | Freelancer only | Sees what was right, what was different and the extra time for changes, then accepts changes or suggests others |
 | 4. Final brief | Freelancer | Edits the details, creates the brief, checks the preview and sends it |
 | | Client | Accepts or refuses each proposed change, then confirms the brief or asks for changes |
@@ -79,6 +79,7 @@ In Round 2 both sides run in the same browser. There are no accounts yet.
 | R9 | Turn the freelancer's own text into points and questions with AI, and let them check and edit everything before it is sent | Ours |
 | R10 | Show what is missing and unclear while the freelancer writes, and let them give a time to build | Ours |
 | R11 | Let the client confirm each point or explain what they want. Sent responses are locked, and can be reopened, changed and sent again. Each side accepts or answers the changes the other side asks for | Ours |
+| R30 | Copy the points and questions as a numbered list, paste the client's reply, and match it to them using only the client's own words. The freelancer checks the matches before they count, and anything unanswered stays open | Ours, promised in Round 1 |
 | R12 | Compare both versions for the freelancer only, and let them overrule a result | Ours |
 | R13 | Show how many points and questions were right, how many changed and the extra time for the changes | Ours |
 
@@ -104,7 +105,14 @@ In Round 2 both sides run in the same browser. There are no accounts yet.
 | R25 | Switch between the Client and Freelancer sides | Ours |
 | R26 | Notify the other side when something is sent | Ours |
 | R27 | Never show the extra hours for changes or the comparison to the client | Ours |
-| R28 | Search clients by name, request or feature | Ours |
+| R31 | Search clients by name, request or feature | Ours |
+
+### Suggestions by kind of business
+
+| ID | Requirement | Source |
+|---|---|---|
+| R32 | Suggest questions the client did not mention, for a restaurant, online shop, portfolio, clinic, salon or any other business, without AI | Ours, from [25 websites](Website-Research.md) |
+| R33 | Let the freelancer pick which suggestions to ask, and keep them out of the brief until the client answers | Ours |
 
 ### Reliability and trust
 
@@ -116,17 +124,17 @@ In Round 2 both sides run in the same browser. There are no accounts yet.
 
 ## 7. Round 3: the three improvements
 
-The side-by-side comparison was planned for Round 3 but is now built. The list must be chosen again before the Round 2 submission.
+1. **Private client link:** the client answers and approves on their own device, without an account.
+2. **Change Check:** paste a message that arrives after the brief is agreed, and see what is already included, what is new and what changes something agreed, with the extra hours.
+3. **Your guessing habits:** across all clients, show what the freelancer often gets wrong and ask about it first next time.
 
-1. **Private client link:** the client uses their own page on their own device.
-2. **Approved Handoff:** a "You will get / You won't get" brief that the client approves.
-3. **To be decided.**
+Why each one matters and when it is done: [Round 2 report, section 1](Round-2.md#1-three-improvements-for-round-3). The comparison, the "You will get / You won't get" brief and client approval were planned for Round 3 but are already built.
 
 ## 8. Not building
 
 Instant messaging, user accounts, payments, integrations, price estimates, file uploads and mobile apps.
 
-**Possible later:** Hinglish and other Indian languages, contradiction checks and more project types.
+**Possible later:** full support for Hinglish and other Indian languages, a gap report to download, and more project types.
 
 ## 9. Main example
 
@@ -149,7 +157,7 @@ The 20 hours is an example entered by the freelancer, not a measured figure.
 - The main example gives the result above, with AI and with the basic check.
 - An invented quote can never be shown as Confirmed. Automated tests prove this.
 - The site is live at a public link and the source code can be opened by the judges.
-- The README covers the architecture, AI use, libraries, limits and contributions.
+- The README and the linked documents cover the architecture, research, AI use, libraries, limits and contributions.
 
 ## 11. Risks
 

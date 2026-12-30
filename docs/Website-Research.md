@@ -1,6 +1,6 @@
 # What real websites have: research for BriefReady
 
-**Checked on 29 December 2026.** Status: waiting for Aariyan's review. Nothing here is in the app yet.
+**Checked on 29 December 2026.** Status: reviewed by Aariyan and used in stage 1 of the app. Summary of all our research: [Research](Research.md).
 
 ## In short
 

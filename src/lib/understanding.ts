@@ -101,7 +101,7 @@ export const compared = (items: Item[]) => items.filter((i) => i.from === "freel
 export function score(items: Item[]) {
   const all = compared(items);
   const changed = all.filter(isChanged);
-  const open = all.filter((i) => !i.text && !standing(i)).length;
+  const open = all.filter((i) => !standing(i)).length;
   return {
     total: all.length,
     right: all.length - changed.length - open,

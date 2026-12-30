@@ -1,0 +1,250 @@
+{
+  "date": "2026-12-30",
+  "answeredByAI": 20,
+  "missingDetails": {
+    "expected": 105,
+    "found": 102,
+    "percent": 97.1,
+    "wronglyCalledMissing": 2
+  },
+  "confirmedPoints": {
+    "total": 66,
+    "withoutProof": 0
+  },
+  "seconds": {
+    "middle": 2.462,
+    "slowest": 7.418
+  },
+  "messages": [
+    {
+      "id": 1,
+      "mode": "ai",
+      "seconds": 2.462,
+      "expected": 5,
+      "found": 5,
+      "overlooked": [],
+      "wrongly": [],
+      "confirmed": 4,
+      "unproven": 0
+    },
+    {
+      "id": 2,
+      "mode": "ai",
+      "seconds": 4.046,
+      "expected": 7,
+      "found": 7,
+      "overlooked": [],
+      "wrongly": [],
+      "confirmed": 1,
+      "unproven": 0
+    },
+    {
+      "id": 3,
+      "mode": "ai",
+      "seconds": 4.332,
+      "expected": 6,
+      "found": 6,
+      "overlooked": [],
+      "wrongly": [],
+      "confirmed": 5,
+      "unproven": 0
+    },
+    {
+      "id": 4,
+      "mode": "ai",
+      "seconds": 1.992,
+      "expected": 4,
+      "found": 4,
+      "overlooked": [],
+      "wrongly": [],
+      "confirmed": 5,
+      "unproven": 0
+    },
+    {
+      "id": 5,
+      "mode": "ai",
+      "seconds": 2.596,
+      "expected": 6,
+      "found": 6,
+      "overlooked": [],
+      "wrongly": [],
+      "confirmed": 2,
+      "unproven": 0
+    },
+    {
+      "id": 6,
+      "mode": "ai",
+      "seconds": 2.008,
+      "expected": 5,
+      "found": 5,
+      "overlooked": [],
+      "wrongly": [],
+      "confirmed": 3,
+      "unproven": 0
+    },
+    {
+      "id": 7,
+      "mode": "ai",
+      "seconds": 2.186,
+      "expected": 6,
+      "found": 6,
+      "overlooked": [],
+      "wrongly": [],
+      "confirmed": 4,
+      "unproven": 0
+    },
+    {
+      "id": 8,
+      "mode": "ai",
+      "seconds": 1.964,
+      "expected": 4,
+      "found": 4,
+      "overlooked": [],
+      "wrongly": [
+        "pages"
+      ],
+      "confirmed": 3,
+      "unproven": 0
+    },
+    {
+      "id": 9,
+      "mode": "ai",
+      "seconds": 2.058,
+      "expected": 7,
+      "found": 6,
+      "overlooked": [
+        "deliverable"
+      ],
+      "wrongly": [],
+      "confirmed": 2,
+      "unproven": 0
+    },
+    {
+      "id": 10,
+      "mode": "ai",
+      "seconds": 6.994,
+      "expected": 5,
+      "found": 5,
+      "overlooked": [],
+      "wrongly": [],
+      "confirmed": 3,
+      "unproven": 0
+    },
+    {
+      "id": 11,
+      "mode": "ai",
+      "seconds": 3.516,
+      "expected": 5,
+      "found": 5,
+      "overlooked": [],
+      "wrongly": [
+        "features"
+      ],
+      "confirmed": 1,
+      "unproven": 0
+    },
+    {
+      "id": 12,
+      "mode": "ai",
+      "seconds": 4.698,
+      "expected": 4,
+      "found": 4,
+      "overlooked": [],
+      "wrongly": [],
+      "confirmed": 5,
+      "unproven": 0
+    },
+    {
+      "id": 13,
+      "mode": "ai",
+      "seconds": 1.967,
+      "expected": 6,
+      "found": 5,
+      "overlooked": [
+        "responsibilities"
+      ],
+      "wrongly": [],
+      "confirmed": 5,
+      "unproven": 0
+    },
+    {
+      "id": 14,
+      "mode": "ai",
+      "seconds": 2.007,
+      "expected": 5,
+      "found": 5,
+      "overlooked": [],
+      "wrongly": [],
+      "confirmed": 4,
+      "unproven": 0
+    },
+    {
+      "id": 15,
+      "mode": "ai",
+      "seconds": 2.345,
+      "expected": 5,
+      "found": 5,
+      "overlooked": [],
+      "wrongly": [],
+      "confirmed": 2,
+      "unproven": 0
+    },
+    {
+      "id": 16,
+      "mode": "ai",
+      "seconds": 2.148,
+      "expected": 5,
+      "found": 5,
+      "overlooked": [],
+      "wrongly": [],
+      "confirmed": 3,
+      "unproven": 0
+    },
+    {
+      "id": 17,
+      "mode": "ai",
+      "seconds": 3.444,
+      "expected": 6,
+      "found": 6,
+      "overlooked": [],
+      "wrongly": [],
+      "confirmed": 4,
+      "unproven": 0
+    },
+    {
+      "id": 18,
+      "mode": "ai",
+      "seconds": 1.992,
+      "expected": 7,
+      "found": 7,
+      "overlooked": [],
+      "wrongly": [],
+      "confirmed": 1,
+      "unproven": 0
+    },
+    {
+      "id": 19,
+      "mode": "ai",
+      "seconds": 2.732,
+      "expected": 5,
+      "found": 4,
+      "overlooked": [
+        "pages"
+      ],
+      "wrongly": [],
+      "confirmed": 3,
+      "unproven": 0
+    },
+    {
+      "id": 20,
+      "mode": "ai",
+      "seconds": 7.418,
+      "expected": 2,
+      "found": 2,
+      "overlooked": [],
+      "wrongly": [],
+      "confirmed": 6,
+      "unproven": 0
+    }
+  ]
+}

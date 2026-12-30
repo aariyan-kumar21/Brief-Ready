@@ -44,7 +44,7 @@ export function CompareStage({ project, update, tell }: { project: Project; upda
         <div className="block stat unclear">
           <h3>Different from what they want</h3>
           <strong>{total.changed}</strong>
-          <p>{total.open ? `${total.open} ${total.open === 1 ? "question is" : "questions are"} still open` : "Every question is answered"}</p>
+          <p>{total.open ? `${total.open} ${total.open === 1 ? "answer is" : "answers are"} still open` : "Every question is answered"}</p>
         </div>
         <div className="block stat missing">
           <h3>Extra time for changes</h3>
@@ -66,7 +66,7 @@ export function CompareStage({ project, update, tell }: { project: Project; upda
             const changed = isChanged(i);
             const notes = i.thread.slice(i.settled);
             const draft = i.drafts.freelancer;
-            const [kind, name] = waits ? ["to_be_confirmed", waits === "client" ? "Waiting for client" : "Client asked for a change"] : change ? ["agreed", "Change agreed"] : wrong ? ["different", "Different"] : !i.text ? (words ? ["answered", "New answer"] : ["to_be_confirmed", "Still open"]) : ["agreed", "Right"];
+            const [kind, name] = waits ? ["to_be_confirmed", waits === "client" ? "Waiting for client" : "Client asked for a change"] : change ? ["agreed", "Change agreed"] : wrong ? ["different", "Different"] : !i.text || !i.verdict ? (words ? ["answered", "New answer"] : ["to_be_confirmed", "Still open"]) : ["agreed", "Right"];
             return (
               <li key={i.id} className="card">
                 <div className="row">
@@ -111,7 +111,7 @@ export function CompareStage({ project, update, tell }: { project: Project; upda
                     </button>
                   )}
                 </Notes>
-                {!isClosed(project.brief) && (!i.text || i.verdict === "different" || notes.length > 0) && (
+                {!isClosed(project.brief) && (!i.text || i.verdict !== "right" || notes.length > 0) && (
                   <form
                     className="answer box"
                     onSubmit={(e) => {

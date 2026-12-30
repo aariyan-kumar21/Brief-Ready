@@ -1,15 +1,18 @@
 # BriefReady: Implementation Plan
 
-Related: [PRD](PRD.md) | [TRD](TRD.md) | [Design](Design.md)
+Related: [Round 2 report](Round-2.md) | [Research](Research.md) | [AI use](AI-Use.md) | [PRD](PRD.md) | [TRD](TRD.md) | [Design](Design.md)
 
-**Build started on 28 December 2026.**
+**Build started on 28 December 2026. Last updated on 30 December 2026.**
 
 ## 1. Current state
 
 | Item | State |
 |---|---|
 | Project folder, installed packages and empty git repository | Done on 28 December 2026 |
-| App code | Phases 1 to 5 built with Client and Freelancer sides, and tried with a real Gemini review |
+| App code | Phases 1 to 5 done, with Client and Freelancer sides, and tested with the real AI |
+| Automated tests | 48, all passing |
+| Live website | Not deployed yet |
+| Feedback from freelancers | None yet |
 | Free Gemini models checked in Google's documentation | Done |
 | Gemini API key | Added and working |
 | Round 2 deadline | **31 December 2026, 10:00 IST** (confirmed by Aariyan on 28 December) |
@@ -52,6 +55,7 @@ Each phase ends with something that works. Later phases can be cut without break
 - [x] Copying the questions, in stage 2
 - [x] Client review with comments
 - [x] Comparison, overruling and extra time for changes
+- [x] Pasting the client's reply, promised in Round 1
 
 **Done when:** R8 to R13 work from both sides.
 
@@ -66,9 +70,10 @@ Each phase ends with something that works. Later phases can be cut without break
 
 ### Phase 6: Test and go live
 
-- [ ] 20 sample messages with expected results
-- [ ] Compare the free models and choose one
-- [ ] Full test on desktop and phone widths, and by keyboard
+- [x] 20 sample messages with expected results
+- [x] Choose a free model by speed and cost. Accuracy was measured only for the chosen one.
+- [x] Test on desktop and phone widths
+- [ ] Full test by keyboard only
 - [ ] Deploy to Vercel and repeat the main example on the live site
 
 **Done when:** the public link works in a private browser window.
@@ -76,13 +81,17 @@ Each phase ends with something that works. Later phases can be cut without break
 ### Phase 7: UI and feedback
 
 - [x] Two-sided design with stages and notifications
-- [ ] Aariyan's review of the new design
+- [x] Aariyan's review of the new design
+- [x] Dashboard with search and a roadmap for each client
+- [x] Suggestions for five kinds of business, from 25 websites
 - [ ] Try it with freelancers and fix the most important problems
 
 ### Phase 8: Submit
 
-- [ ] README with architecture, decisions, AI use, libraries, limits and contribution
-- [ ] Three improvements named
+- [x] README with architecture, decisions, AI use, libraries and limits
+- [x] Research, AI use and changes to the plan written down
+- [x] Three improvements named
+- [ ] Updated project PDF
 - [ ] Links checked in a private browser window
 - [ ] Make the repository public just before submitting
 - [ ] Submit by 07:00 on 31 December, three hours before the deadline
@@ -97,11 +106,11 @@ Each phase ends with something that works. Later phases can be cut without break
 
 ## 4. Round 3 build order
 
-1. Supabase and private client link
-2. Approved Handoff with "You will get / You won't get"
-3. Third improvement, to be decided
-4. Testing, accessibility and documentation
-5. Gap report, only if everything above is finished
+1. **Private client link**, with Supabase to store the brief
+2. **Change Check** for messages that arrive after the brief is agreed
+3. **Your guessing habits** across all clients
+4. Feedback from freelancers, testing, accessibility and documentation
+5. Gap report to download, only if everything above is finished
 
 No Round 3 work starts until that window officially opens.
 
@@ -125,7 +134,7 @@ Judges may ask Aariyan to explain any part. After each phase, Claude gives a sho
 | Core workflow runs end to end | 30 | Phases 1 to 6 |
 | Technical depth and reliability | 25 | Quote checker, basic check and tests |
 | Progress against the plan | 20 | These documents, commits and the Round 1 deck |
-| The three improvements you named | 15 | PRD section 7 |
+| The three improvements you named | 15 | [Round 2 report, section 1](Round-2.md#1-three-improvements-for-round-3) |
 | Usability so far | 10 | Phase 7 |
 
 ## 7. Rules to follow
@@ -139,5 +148,5 @@ Judges may ask Aariyan to explain any part. After each phase, Claude gives a sho
 
 | Decision | Needed before |
 |---|---|
-| Any further UI changes | Phase 7 |
-| The third Round 3 improvement, because the side-by-side view is already built | Phase 8 |
+| When to deploy to Vercel | Phase 6 |
+| When to make the repository public | Phase 8 |

@@ -1,0 +1,22 @@
+[
+  { "id": 1, "message": "Hi, I need a website for my bakery in Pune. People should see our cakes and send an order request on WhatsApp. We will send the photos and prices. Need it before 14 February.", "missing": ["pages", "budget", "design", "done", "responsibilities"] },
+  { "id": 2, "message": "Build a modern website for my law firm.", "missing": ["features", "pages", "content", "deadline", "budget", "done", "responsibilities"] },
+  { "id": 3, "message": "I want an online shop for handmade candles with a cart and UPI payment. My budget is 30,000 rupees. No login for customers.", "missing": ["pages", "content", "design", "deadline", "done", "responsibilities"] },
+  { "id": 4, "message": "We need a 4 page site: Home, About, Classes and Contact. It is for a yoga studio. Use soft green colours. Budget 18k. Launch on 5 March.", "missing": ["features", "content", "done", "responsibilities"] },
+  { "id": 5, "message": "can you make an app for my tiffin service? customers should pick a weekly plan and pay online. asap please", "missing": ["pages", "content", "design", "budget", "done", "responsibilities"] },
+  { "id": 6, "message": "Looking for a portfolio website to show my wedding photos. I already bought the domain and hosting. It should look elegant. I can pay up to 15000.", "missing": ["features", "pages", "content", "deadline", "done"] },
+  { "id": 7, "message": "Please redesign our school website. It must work on phones and load fast. The principal will write the text. We want it live before the new term on 10 June.", "missing": ["features", "pages", "design", "budget", "done", "responsibilities"] },
+  { "id": 8, "message": "Need a landing page for my gym with a free trial form. Two weeks. Rs 8,000.", "missing": ["content", "design", "done", "responsibilities"] },
+  { "id": 9, "message": "I run a small clinic. Patients should book an appointment and get a reminder. You arrange the domain and hosting please.", "missing": ["deliverable", "pages", "content", "design", "deadline", "budget", "done"] },
+  { "id": 10, "message": "Website for our NGO. Donation button is a must. We have a logo and photos but no text, you write it. The work is done when our trustees approve it.", "missing": ["pages", "design", "deadline", "budget", "responsibilities"] },
+  { "id": 11, "message": "I want something like Zomato but only for my town. Simple and cheap.", "missing": ["pages", "content", "deadline", "done", "responsibilities"] },
+  { "id": 12, "message": "Make a booking website for my salon. Customers choose a stylist and a time slot. Black and gold theme. Budget is around 40,000 rupees and it should be ready by the end of April.", "missing": ["pages", "content", "done", "responsibilities"] },
+  { "id": 13, "message": "Hello, we sell furniture and need a catalogue site. No online payment, people will just call us. About 60 products. My nephew will upload the pictures.", "missing": ["pages", "design", "deadline", "budget", "done", "responsibilities"] },
+  { "id": 14, "message": "I need a blog where I can post recipes and readers can comment. I would like a clean look. I will pay 200 dollars.", "missing": ["pages", "content", "deadline", "done", "responsibilities"] },
+  { "id": 15, "message": "Event website for our college fest on 22 February. Students register and pay the fee online. Pages for schedule, events and sponsors.", "missing": ["content", "design", "budget", "done", "responsibilities"] },
+  { "id": 16, "message": "Website banana hai mere coaching centre ke liye. Students online test de sake. Budget 25000. 1 March tak chahiye.", "missing": ["pages", "content", "design", "done", "responsibilities"] },
+  { "id": 17, "message": "Can you build a dashboard for our delivery team? They should see today's orders and mark them as delivered. We already have a server.", "missing": ["pages", "content", "design", "deadline", "budget", "done"] },
+  { "id": 18, "message": "I need a professional website.", "missing": ["features", "pages", "content", "deadline", "budget", "done", "responsibilities"] },
+  { "id": 19, "message": "Please add a chat button and a photo gallery to my hotel website. I will send 20 photos. It should be finished this week.", "missing": ["pages", "design", "budget", "done", "responsibilities"] },
+  { "id": 20, "message": "Real estate website with search by area and price. Agents add their own listings. Home, listings and contact pages. Budget 1 lakh, deadline 30 May, blue and white design, and we will provide the text.", "missing": ["done", "responsibilities"] }
+]

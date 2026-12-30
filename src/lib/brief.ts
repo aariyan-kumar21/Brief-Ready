@@ -5,7 +5,7 @@ import { agreedChange, clientWords } from "./understanding";
 
 export type Label = "confirmed" | "agreed" | "answered" | "to_be_confirmed" | "proposed";
 /** `by` is who wrote the words, so "you" and "we" can be understood. It is empty when both sides may have written them. */
-export type BriefLine = { id: string; topic: Topic; text: string; label: Label; quote?: string; question?: string; by?: Role };
+export type BriefLine = { id: string; topic: Topic; text: string; label: Label; quote?: string; question?: string; by?: Role; /** What an open line is about. */ about?: string };
 export const TBC = "To be confirmed";
 
 /** "No, a cart on the website" corrects a point, so only "a cart on the website" is what they want. "No, that is not needed" keeps its "No". */
@@ -23,7 +23,7 @@ function toLine(item: Item): BriefLine {
   const said = own(clientWords(item));
   // "As soon as possible" is an answer, but it does not settle a date.
   const settled = said && !UNSURE.test(said) && !findVague(said).some((v) => v.topic === topic);
-  if (!settled) return { id, topic, text: TBC, label: "to_be_confirmed", quote: said || quote };
+  if (!settled) return { id, topic, text: TBC, label: "to_be_confirmed", quote: said || quote, about: text || question };
   // "Yes" means nothing without its question.
   const short = said.split(/\s+/).length < 3;
   return { id, topic, text: short && question ? `${question} ${said}` : said, label: "answered", quote: said, question: short ? undefined : question || undefined, by: "client" };

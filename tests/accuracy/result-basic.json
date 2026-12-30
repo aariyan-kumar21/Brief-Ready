@@ -1,0 +1,285 @@
+{
+  "date": "2026-12-30",
+  "answeredByAI": 0,
+  "missingDetails": {
+    "expected": 105,
+    "found": 105,
+    "percent": 100,
+    "wronglyCalledMissing": 30
+  },
+  "confirmedPoints": {
+    "total": 30,
+    "withoutProof": 0
+  },
+  "seconds": {
+    "middle": 0.706,
+    "slowest": 0.934
+  },
+  "messages": [
+    {
+      "id": 1,
+      "mode": "basic",
+      "seconds": 0.934,
+      "expected": 5,
+      "found": 5,
+      "overlooked": [],
+      "wrongly": [],
+      "confirmed": 3,
+      "unproven": 0
+    },
+    {
+      "id": 2,
+      "mode": "basic",
+      "seconds": 0.594,
+      "expected": 7,
+      "found": 7,
+      "overlooked": [],
+      "wrongly": [],
+      "confirmed": 1,
+      "unproven": 0
+    },
+    {
+      "id": 3,
+      "mode": "basic",
+      "seconds": 0.705,
+      "expected": 6,
+      "found": 6,
+      "overlooked": [],
+      "wrongly": [
+        "deliverable"
+      ],
+      "confirmed": 2,
+      "unproven": 0
+    },
+    {
+      "id": 4,
+      "mode": "basic",
+      "seconds": 0.711,
+      "expected": 4,
+      "found": 4,
+      "overlooked": [],
+      "wrongly": [
+        "deliverable",
+        "budget",
+        "design"
+      ],
+      "confirmed": 2,
+      "unproven": 0
+    },
+    {
+      "id": 5,
+      "mode": "basic",
+      "seconds": 0.727,
+      "expected": 6,
+      "found": 6,
+      "overlooked": [],
+      "wrongly": [],
+      "confirmed": 2,
+      "unproven": 0
+    },
+    {
+      "id": 6,
+      "mode": "basic",
+      "seconds": 0.638,
+      "expected": 5,
+      "found": 5,
+      "overlooked": [],
+      "wrongly": [
+        "budget",
+        "responsibilities"
+      ],
+      "confirmed": 2,
+      "unproven": 0
+    },
+    {
+      "id": 7,
+      "mode": "basic",
+      "seconds": 0.712,
+      "expected": 6,
+      "found": 6,
+      "overlooked": [],
+      "wrongly": [
+        "content"
+      ],
+      "confirmed": 2,
+      "unproven": 0
+    },
+    {
+      "id": 8,
+      "mode": "basic",
+      "seconds": 0.705,
+      "expected": 4,
+      "found": 4,
+      "overlooked": [],
+      "wrongly": [
+        "features",
+        "deadline",
+        "pages"
+      ],
+      "confirmed": 1,
+      "unproven": 0
+    },
+    {
+      "id": 9,
+      "mode": "basic",
+      "seconds": 0.719,
+      "expected": 7,
+      "found": 7,
+      "overlooked": [],
+      "wrongly": [
+        "responsibilities"
+      ],
+      "confirmed": 0,
+      "unproven": 0
+    },
+    {
+      "id": 10,
+      "mode": "basic",
+      "seconds": 0.706,
+      "expected": 5,
+      "found": 5,
+      "overlooked": [],
+      "wrongly": [
+        "features",
+        "content",
+        "done"
+      ],
+      "confirmed": 1,
+      "unproven": 0
+    },
+    {
+      "id": 11,
+      "mode": "basic",
+      "seconds": 0.656,
+      "expected": 5,
+      "found": 5,
+      "overlooked": [],
+      "wrongly": [
+        "features",
+        "deliverable"
+      ],
+      "confirmed": 0,
+      "unproven": 0
+    },
+    {
+      "id": 12,
+      "mode": "basic",
+      "seconds": 0.748,
+      "expected": 4,
+      "found": 4,
+      "overlooked": [],
+      "wrongly": [
+        "deadline",
+        "design"
+      ],
+      "confirmed": 2,
+      "unproven": 0
+    },
+    {
+      "id": 13,
+      "mode": "basic",
+      "seconds": 0.765,
+      "expected": 6,
+      "found": 6,
+      "overlooked": [],
+      "wrongly": [
+        "deliverable",
+        "content"
+      ],
+      "confirmed": 0,
+      "unproven": 0
+    },
+    {
+      "id": 14,
+      "mode": "basic",
+      "seconds": 0.768,
+      "expected": 5,
+      "found": 5,
+      "overlooked": [],
+      "wrongly": [
+        "deliverable"
+      ],
+      "confirmed": 2,
+      "unproven": 0
+    },
+    {
+      "id": 15,
+      "mode": "basic",
+      "seconds": 0.773,
+      "expected": 5,
+      "found": 5,
+      "overlooked": [],
+      "wrongly": [
+        "features",
+        "pages"
+      ],
+      "confirmed": 1,
+      "unproven": 0
+    },
+    {
+      "id": 16,
+      "mode": "basic",
+      "seconds": 0.434,
+      "expected": 5,
+      "found": 5,
+      "overlooked": [],
+      "wrongly": [
+        "features",
+        "budget"
+      ],
+      "confirmed": 1,
+      "unproven": 0
+    },
+    {
+      "id": 17,
+      "mode": "basic",
+      "seconds": 0.327,
+      "expected": 6,
+      "found": 6,
+      "overlooked": [],
+      "wrongly": [
+        "responsibilities"
+      ],
+      "confirmed": 1,
+      "unproven": 0
+    },
+    {
+      "id": 18,
+      "mode": "basic",
+      "seconds": 0.33,
+      "expected": 7,
+      "found": 7,
+      "overlooked": [],
+      "wrongly": [],
+      "confirmed": 1,
+      "unproven": 0
+    },
+    {
+      "id": 19,
+      "mode": "basic",
+      "seconds": 0.413,
+      "expected": 5,
+      "found": 5,
+      "overlooked": [],
+      "wrongly": [],
+      "confirmed": 3,
+      "unproven": 0
+    },
+    {
+      "id": 20,
+      "mode": "basic",
+      "seconds": 0.427,
+      "expected": 2,
+      "found": 2,
+      "overlooked": [],
+      "wrongly": [
+        "features",
+        "pages",
+        "budget",
+        "design"
+      ],
+      "confirmed": 3,
+      "unproven": 0
+    }
+  ]
+}

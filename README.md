@@ -58,7 +58,7 @@ The second row matters most. **Clients believe they were clear, so nobody thinks
 | Stage | Who | What happens |
 |---|---|---|
 | **1. Request** | Client | Describes the project in their own words. The freelancer sees what is **Confirmed**, **Unclear** and **Missing**, highlighted in the original message. |
-| **2. Understanding** | Both | The freelancer writes what they understood. The client answers "Yes, that's right" or says what they want instead. |
+| **2. Understanding** | Both | The freelancer writes what they understood. The client answers "Yes, that's right" or says what they want instead, in the app or in a message the freelancer pastes in. |
 | **3. Guess Check** | Freelancer | Sees what they got right, what was different, and the extra hours each change needs. |
 | **4. Final brief** | Both | The freelancer sends a formatted brief. The client confirms it or requests changes. After that, the freelancer sees "You can start the project". |
 
@@ -126,6 +126,48 @@ A chatbot can write a brief in seconds, and that is the risk: it may fill the ga
 
 BriefReady does not send contracts, take payments, track time or manage leads. HoneyBook and Bonsai do. BriefReady covers the step before them: making sure the thing being sold is the thing the client wants.
 
+## Research behind it
+
+| What we looked at | What it changed |
+|---|---|
+| **4 studies** on unclear requirements | Clients think they were clear, so BriefReady checks what the *freelancer* understood |
+| **5 existing tools** | None of the pages we read had a step like Guess Check, so we built that one and left out contracts and payments |
+| **1 study** on AI and unclear instructions | Every AI point needs a quote, and gaps are never filled |
+| **25 real websites** of restaurants, shops, portfolios, clinics and salons | Suggested questions for each kind of business. "Booking" can be a time slot, a form or a WhatsApp message. |
+
+**Read more:** [all research, sources and limits](docs/Research.md) · [the 25 websites, feature by feature](docs/Website-Research.md)
+
+## How AI is used
+
+| Step | What the AI does | What it cannot do |
+|---|---|---|
+| **Read the request** | Lists what the client said, with a quote for each point | Add anything the client did not write |
+| **Tidy the notes** | Turns the freelancer's notes into points and questions | Change a number or drop a "no" |
+| **Read a pasted reply** | Finds which words answer which point | Answer for the client, or count "yes, but..." as a yes |
+| **Word the brief** | Writes agreed details as clear sentences | Decide what was agreed, or swap who does what |
+
+Missing details, suggestions, the score and the comparison use **no AI**. Every AI step has a version that works without it.
+
+**Read more:** [models, checks, measured results and privacy](docs/AI-Use.md)
+
+## Round 2: what is done and what changed
+
+- **Everything promised for the Round 2 app is built**, and three features planned for Round 3 are finished early: the side-by-side comparison, "You will get / You won't get" and client approval.
+- **Biggest changes to the plan:** two sides to switch between, the freelancer writes freely instead of guessing one question at a time, and hours are added only to changes.
+- **Still to do:** the live link and feedback from real freelancers.
+
+**Read more:** [each promise, each feature, each change and why](docs/Round-2.md)
+
+## Round 3: three improvements
+
+These are planned and not in the app yet.
+
+| | What it adds | Why it matters |
+|---|---|---|
+| **1. Private client link** | The client answers and approves on their own phone, without an account | Today both sides share one browser |
+| **2. Change Check** | Paste a message that arrives after the brief is agreed, and see what is included, what is new and what changes something agreed | "Can you also add..." is where extra unpaid work begins |
+| **3. Your guessing habits** | Shows what a freelancer often gets wrong across all their clients, and asks about it first next time | Today each score belongs to one project, so mistakes repeat |
+
 ## Who it helps
 
 - **Freelancers** know what is settled, what to ask and which changes need more time.
@@ -170,19 +212,23 @@ Open http://localhost:3000. **It works without an API key**, using the basic che
 4. Switch to **Client** and correct it.
 5. Switch back to see your score, then create and send the brief.
 
+**Client not in the app?** In stage 2, press **Copy the list**, send it on WhatsApp or email, and paste the reply back.
+
 ## What has been tested
 
 | Check | Result |
 |---|---|
-| Automated tests | **43 of 43** pass. They cover quotes, lost numbers, "no", swapped roles, hidden contacts, AI failures and approvals. |
+| Automated tests | **48 of 48** pass. They cover quotes, lost numbers, "no", swapped roles, pasted replies, hidden contacts, AI failures and approvals. |
+| Real AI on 20 test messages | **97.1%** of missing details found (102 of 105), and **0 of 66** Confirmed points without proof. We wrote the messages ourselves, before the run. |
 | Screen sizes | The full workflow works at desktop and phone width (375 px) |
 | Real AI summaries in stage 2 | **4 of 5** worked, in 3 to 10 seconds. In the fifth, Google was busy and the basic version was used. |
-| Real AI briefs in stage 4 | **7 of 9** worked. In the other two, Google was busy and every detail was spelled out instead. One of the seven swapped the client and the freelancer, so code now checks for that. |
+| Real AI on pasted replies | **4 of 4** were matched as expected, in 4 to 10 seconds. One mixed Hindi and English. |
+| Real AI briefs in stage 4 | **8 of 11** worked. In the other three, the AI did not answer and every detail was spelled out instead. One of the eight swapped the client and the freelancer, so code now checks for that. |
 
-The AI rows are small trials from development, not an accuracy score.
+The last three rows are small trials from development. Full figures: [measured results](docs/AI-Use.md#5-measured-results).
 
 <details>
-<summary><b>See all 43 automated tests</b></summary>
+<summary><b>See all 48 automated tests</b></summary>
 
 These run with `npm test`. They use made-up AI replies, so they are free and give the same result every time.
 
@@ -218,45 +264,53 @@ These run with `npm test`. They use made-up AI replies, so they are free and giv
 20. An accepted extra comment is added to the answer, not swapped with it
 21. A freelancer's suggestion counts only after the client agrees
 
+**A pasted reply**
+
+22. Only words that are really in the reply are used
+23. A "yes" that changes the point does not count as a yes
+24. Numbered answers such as "1. Yes" are matched without AI
+25. A point the client did not answer stays open
+26. Contacts in the reply never reach the AI, and it still works when the AI fails
+
 **The final brief**
 
-22. Anything the freelancer edits is marked Proposed
-23. Topics nobody mentioned appear as "To be confirmed"
-24. The client is asked only about proposed changes, and not again about one they already accepted
-25. "No, a cart on the website" is read as something the client wants
-26. The AI's wording is used only if every number and "no" is unchanged
-27. The AI's wording is never used if it swaps the client and the freelancer
-28. The brief remembers who wrote each line
+27. Anything the freelancer edits is marked Proposed
+28. Topics nobody mentioned appear as "To be confirmed"
+29. The client is asked only about proposed changes, and not again about one they already accepted
+30. "No, a cart on the website" is read as something the client wants
+31. The AI's wording is used only if every number and "no" is unchanged
+32. The AI's wording is never used if it swaps the client and the freelancer
+33. The brief remembers who wrote each line
 
 **AI connection and safety**
 
-29. Contacts never reach the AI, and details the client never wrote are dropped
-30. A failed AI call is retried, then a second model is tried, then the basic check is used
-31. Nothing is sent to the AI in the basic check or without a key
-32. Bad input and too many requests are refused
-33. The notes summary hides contacts and still works when the AI fails
-34. The final brief hides contacts and says when the AI is unavailable
-35. The backup AI is used when Gemini is at its limit, and a model at its limit is not asked twice
+34. Contacts never reach the AI, and details the client never wrote are dropped
+35. A failed AI call is retried, then a second model is tried, then the basic check is used
+36. Nothing is sent to the AI in the basic check or without a key
+37. Bad input and too many requests are refused
+38. The notes summary hides contacts and still works when the AI fails
+39. The final brief hides contacts and says when the AI is unavailable
+40. The backup AI is used when Gemini is at its limit, and a model at its limit is not asked twice
 
 **Suggestions by kind of business, without AI**
 
-36. 20 sample messages open the right checklist, and nothing the client already said is suggested
-37. 54 more messages, written in many ways, are matched to the right kind of business
-38. Every suggestion has its own id
-39. A picked question is dropped once the client mentions it
-40. A suggestion stays out of the brief until the client answers it
+41. 20 sample messages open the right checklist, and nothing the client already said is suggested
+42. 54 more messages, written in many ways, are matched to the right kind of business
+43. Every suggestion has its own id
+44. A picked question is dropped once the client mentions it
+45. A suggestion stays out of the brief until the client answers it
 
 **Dashboard**
 
-41. Typed times such as "3 weeks" and "2-3 days" are added up correctly
-42. A time that is not clear is left out, not guessed
-43. Every client shows the stage they are really in
+46. Typed times such as "3 weeks" and "2-3 days" are added up correctly
+47. A time that is not clear is left out, not guessed
+48. Every client shows the stage they are really in
 
 </details>
 
 ## Honest limits
 
-- **One browser for now.** The Client and Freelancer switch shows both sides on one computer. There are no accounts or separate logins yet.
+- **One browser for now.** The Client and Freelancer switch shows both sides on one computer, or you paste the client's reply. There are no accounts or separate logins yet.
 - **Hours are estimates.** The freelancer types them. They are not measured.
 - **A matching quote is not full understanding.** It proves the client wrote those words. People should still read every label.
 - **The kind of business is a guess from words.** On 14 ordinary messages it had not seen, it got 10 right. The freelancer can change it with one click.
@@ -277,16 +331,17 @@ These run with `npm test`. They use made-up AI replies, so they are free and giv
 | Path | What it is |
 |---|---|
 | `src/app/page.tsx` | The sidebar, search and Client or Freelancer switch |
-| `src/app/api/` | The three AI steps: `review` (request), `plan` (understanding), `brief` (final brief) |
+| `src/app/api/` | The four AI steps: `review` (request), `plan` (understanding), `reply` (pasted reply), `brief` (final brief) |
 | `src/components/` | The dashboard and one file for each stage |
 | `src/lib/quotes.ts`, `src/lib/review.ts` | Check that every quote is real |
 | `src/lib/understanding.ts` | Guess Check: answers, changes and the score |
+| `src/lib/reply.ts` | Checks which words of a pasted reply answer which point |
 | `src/lib/brief.ts`, `src/lib/document.ts` | Build the brief and check the AI's wording |
 | `src/lib/ai.ts` | The free AI models and what happens when they fail |
 | `src/lib/checklists.ts` | Suggestions for five kinds of business, without AI |
 | `src/app/globals.css` | Colours, fonts and layout |
-| `tests/` | Automated tests |
-| `docs/` | [Product](docs/PRD.md) · [Technical](docs/TRD.md) · [Design](docs/Design.md) · [Plan](docs/Implementation-Plan.md) |
+| `tests/` | Automated tests, and the 20 messages in `tests/accuracy/` |
+| `docs/` | [Round 2 report](docs/Round-2.md) · [Research](docs/Research.md) · [AI use](docs/AI-Use.md) · [Product](docs/PRD.md) · [Technical](docs/TRD.md) · [Design](docs/Design.md) · [Plan](docs/Implementation-Plan.md) |
 
 ```bash
 npm test            # automated tests
