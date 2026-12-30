@@ -13,7 +13,7 @@ Related: [Round 2 report](Round-2.md) | [Research](Research.md) | [AI use](AI-Us
 | AI | Google Gemini, free tier only | Free of charge and supports structured JSON |
 | Styling | Plain CSS with variables | The look can change without touching the logic |
 | Tests | Vitest | Fast checks of the core rules |
-| Hosting | Vercel | Simple public deployment |
+| Hosting | Vercel | Simple public deployment: [live app](https://briefready-blackorder.vercel.app) |
 | Database | None in Round 2, Supabase in Round 3 | Only the client link needs storage |
 
 ## 2. Architecture

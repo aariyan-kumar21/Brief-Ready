@@ -11,7 +11,7 @@ Related: [Round 2 report](Round-2.md) | [Research](Research.md) | [AI use](AI-Us
 | Project folder, installed packages and empty git repository | Done on 28 December 2026 |
 | App code | Phases 1 to 5 done, with Client and Freelancer sides, and tested with the real AI |
 | Automated tests | 48, all passing |
-| Live website | Not deployed yet |
+| Live website | [briefready-blackorder.vercel.app](https://briefready-blackorder.vercel.app), since 30 December 2026 |
 | Feedback from freelancers | None yet |
 | Free Gemini models checked in Google's documentation | Done |
 | Gemini API key | Added and working |
@@ -74,7 +74,8 @@ Each phase ends with something that works. Later phases can be cut without break
 - [x] Choose a free model by speed and cost. Accuracy was measured only for the chosen one.
 - [x] Test on desktop and phone widths
 - [ ] Full test by keyboard only
-- [ ] Deploy to Vercel and repeat the main example on the live site
+- [x] Deploy to Vercel and check that all four AI steps answer there
+- [ ] Repeat the main example from start to finish on the live site
 
 **Done when:** the public link works in a private browser window.
 
@@ -148,5 +149,4 @@ Judges may ask Aariyan to explain any part. After each phase, Claude gives a sho
 
 | Decision | Needed before |
 |---|---|
-| When to deploy to Vercel | Phase 6 |
 | When to make the repository public | Phase 8 |

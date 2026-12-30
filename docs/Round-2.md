@@ -2,6 +2,8 @@
 
 **Team:** Black Order (Aariyan Kumar, solo) | **Event:** HackTheFuture, BuildX | **Date:** 30 December 2026
 
+**Live app:** [briefready-blackorder.vercel.app](https://briefready-blackorder.vercel.app) (no login needed)
+
 Related: [Research](Research.md) | [AI use](AI-Use.md) | [PRD](PRD.md) | [TRD](TRD.md) | [Design](Design.md) | [Plan](Implementation-Plan.md)
 
 ## 1. Three improvements for Round 3
@@ -43,7 +45,7 @@ None of these is in the app today. Each one adds something new the product can d
 | Backup mode if the AI fails | Done | Every AI step has one |
 | 20 test requests with real figures | Done | [AI use, section 5](AI-Use.md#5-measured-results) |
 | Choose the AI by testing | Partly | Speed and cost were compared. Accuracy was measured only for the chosen model. |
-| Live website | **Not yet** | Deployment to Vercel is the next step |
+| Live website | Done | [briefready-blackorder.vercel.app](https://briefready-blackorder.vercel.app) |
 
 ### Planned for Round 3
 
@@ -94,7 +96,7 @@ None of these is in the app today. Each one adds something new the product can d
 | AI | Google Gemini free tier, optional Groq backup. See [AI use](AI-Use.md) |
 | Tests | Vitest, 48 automated tests |
 | Storage | The browser. No database in Round 2 |
-| Hosting | Vercel, not deployed yet |
+| Hosting | Vercel: [live app](https://briefready-blackorder.vercel.app) |
 
 Details: [TRD](TRD.md).
 

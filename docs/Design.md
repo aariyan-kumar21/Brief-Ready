@@ -1,5 +1,7 @@
 # BriefReady: Design
 
+**Live app:** [briefready-blackorder.vercel.app](https://briefready-blackorder.vercel.app)
+
 Related: [Round 2 report](Round-2.md) | [PRD](PRD.md) | [TRD](TRD.md) | [Implementation plan](Implementation-Plan.md)
 
 **Approach:** a light dashboard with two sides, Client and Freelancer, based on two reference images chosen by Aariyan on 28 December 2026. The layout, black sidebar and pastel cards come from a medical dashboard. The black outlines, hard shadows and tabs come from a neubrutalist app. It replaced the earlier designs.

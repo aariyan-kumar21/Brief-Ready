@@ -2,6 +2,8 @@
 
 **Team:** Black Order (Aariyan Kumar, solo) | **Event:** HackTheFuture, BuildX | **Status:** Updated on 30 December 2026 to match the app
 
+**Live app:** [briefready-blackorder.vercel.app](https://briefready-blackorder.vercel.app)
+
 Related: [Round 2 report](Round-2.md) | [Research](Research.md) | [AI use](AI-Use.md) | [TRD](TRD.md) | [Design](Design.md) | [Implementation plan](Implementation-Plan.md)
 
 ## 1. Summary

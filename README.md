@@ -11,6 +11,10 @@
 
 BriefReady turns a client's message into a project brief that both sides have checked. The freelancer writes down what they understood, the client corrects it, and only then does the work start.
 
+### [Open the live app](https://briefready-blackorder.vercel.app)
+
+No login needed: briefready-blackorder.vercel.app
+
 <p>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/logos/nextjs-dark.svg"><img src="docs/img/logos/nextjs.svg" alt="Next.js" title="Next.js" height="44"></picture>&nbsp;&nbsp;&nbsp;
 <img src="docs/img/logos/react.svg" alt="React" title="React" height="44">&nbsp;&nbsp;&nbsp;
@@ -154,7 +158,8 @@ Missing details, suggestions, the score and the comparison use **no AI**. Every 
 
 - **Everything promised for the Round 2 app is built**, and three features planned for Round 3 are finished early: the side-by-side comparison, "You will get / You won't get" and client approval.
 - **Biggest changes to the plan:** two sides to switch between, the freelancer writes freely instead of guessing one question at a time, and hours are added only to changes.
-- **Still to do:** the live link and feedback from real freelancers.
+- **Live:** [briefready-blackorder.vercel.app](https://briefready-blackorder.vercel.app)
+- **Still to do:** feedback from real freelancers.
 
 **Read more:** [each promise, each feature, each change and why](docs/Round-2.md)
 
@@ -179,6 +184,8 @@ India alone had about **7.7 million** gig workers in 2020–21, expected to reac
 > We have not measured how many hours BriefReady saves. The numbers above show the size of the problem, not our results.
 
 ## Run it in 2 minutes
+
+The quickest way is the [live app](https://briefready-blackorder.vercel.app). To run it on your own computer:
 
 You need [Node.js](https://nodejs.org) 20.9 or newer.
 
