@@ -20,7 +20,6 @@ const ROLES: { role: Role; name: string }[] = [
   { role: "client", name: "Client" },
   { role: "freelancer", name: "Freelancer" },
 ];
-const STAGES = ["Your request", "What they understood", "Your review", "Brief confirmed"];
 
 function load(): Project[] {
   try {
@@ -127,11 +126,12 @@ export default function Home() {
     history.pushState(null, "", location.pathname);
     setView("landing");
   };
+  const done = open ? clientDone(open) : 0;
   const waiting = (as: Role) => projects.filter((p) => p.alerts[as]).length;
 
   const app = view !== "landing" && (
     <main className={`frame ${open ? "chatting" : ""}`}>
-      <aside className="sidebar">
+      <aside className={`sidebar ${role === "client" ? "slim" : ""}`}>
         <button type="button" className="brand" aria-label="BriefReady, back to the start page" onClick={home}>
           <img src="/logo.png" alt="" width={46} height={28} /> BriefReady
         </button>
@@ -159,37 +159,44 @@ export default function Home() {
           </nav>
         ) : (
           <nav aria-label="Your project">
-            <label>
-              You are viewing as
-              <select value={openId} onChange={(e) => {
-                  go("client", e.target.value);
-                  e.target.blur();
-                }}>
-                {projects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <h2>Projects</h2>
+            <ul>
+              {projects.map((p, i) => (
+                <li key={p.id}>
+                  <button type="button" className={`avatar c${(projects.length - i) % 4}`} title={p.name} aria-label={p.name} aria-current={p.id === openId ? "page" : undefined} onClick={() => go("client", p.id)}>
+                    {initials(p.name)}
+                    {p.alerts.client && (
+                      <span className="dot">
+                        <span className="sr-only">New</span>
+                      </span>
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
             <h2>Stages</h2>
             <ol className="stages">
               {CLIENT_STAGES.map((name, i) => (
-                <li key={name} className={open && i < clientDone(open) ? "done" : ""}>
-                  <span aria-hidden="true">{open && i < clientDone(open) ? "✓" : i + 1}</span>
-                  {name}
+                <li key={name} title={name} className={i < done ? "done" : ""} aria-current={i === done ? "step" : undefined}>
+                  <span aria-hidden="true">{i < done ? "✓" : i + 1}</span>
+                  <span className="sr-only">
+                    {name}
+                    {i < done && ", finished"}
+                  </span>
                 </li>
               ))}
             </ol>
           </nav>
         )}
-        <p className="profile">
-          <span aria-hidden="true">{role === "freelancer" ? "F" : initials(open?.name ?? "")}</span>
-          {role === "freelancer" ? "Freelancer" : open?.name}
-        </p>
+        {role === "freelancer" && (
+          <p className="profile">
+            <span aria-hidden="true">F</span>
+            Freelancer
+          </p>
+        )}
         {/* shortcut: takes the place of Logout until there are real accounts. */}
-        <button type="button" className="leave" onClick={() => go(OTHER[role])}>
-          <Icon name="leave" /> Switch to {OTHER[role]}
+        <button type="button" className="leave" title={`Switch to ${OTHER[role]}`} onClick={() => go(OTHER[role])}>
+          <Icon name="leave" /> <span>Switch to {OTHER[role]}</span>
         </button>
       </aside>
 

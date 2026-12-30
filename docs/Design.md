@@ -34,7 +34,7 @@ Related: [Round 2 report](Round-2.md) | [PRD](PRD.md) | [TRD](TRD.md) | [Impleme
 - **Search bar:** finds clients by name, request or feature, and shows them on the dashboard.
 - **Dashboard:** a greeting, a card for every client with the stage they are in, then four boxes with totals and a line drawing each. Each client card is a small map read from top to bottom: a pin for every stage on a winding road that is dotted ahead and solid once passed. The Add client card is the same size as a client card. On the first visit there is a Test Client, filled in up to stage 3, so nobody starts with an empty app. Once it is deleted it does not come back. Without clients the Add client card takes the full width, below a short message, and the four boxes show zeros. Every stage has its own pastel: blue for the request, butter for understanding, lilac for comparison and time, mint for the final brief. All numbers come from the saved clients.
 - **Stage tabs, freelancer:** jump to a stage and show which one is being read. Stages that have not started are disabled. Scrolling down hides the search bar and client name so only the tabs stay on top. Scrolling back up shows them again.
-- **Sidebar, client:** only their own project and its stages.
+- **Sidebar, client:** a slim strip that never changes size. A round icon for each project switches between them. Below are the three stages as connected circles: a solid line after a finished stage, a dotted line after the others, and the current stage highlighted.
 - **Top right:** the Client and Freelancer buttons, with a count of new activity on the other side.
 - **Notification:** a pop-up at the top right with a button to switch sides.
 - **Wavy line:** separates every stage and carries its name.

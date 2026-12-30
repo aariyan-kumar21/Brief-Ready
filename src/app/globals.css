@@ -104,21 +104,35 @@ progress::-moz-progress-bar { background: var(--ink); }
 .leave { justify-content: flex-start; gap: 21px; flex: none; width: 100%; padding: 0 15px; border: 0; background: none; color: #ff7a70; }
 .leave:hover:not(:disabled) { background: none; text-decoration: underline; text-underline-offset: 4px; }
 .dot { flex: none; min-width: 22px; padding: 0 7px; border: var(--edge); border-radius: 99px; background: var(--pink); color: var(--ink); font-size: 13px; line-height: 19px; text-align: center; }
-.sidebar label { display: block; padding: 0 4px 6px; color: #a5a095; font-size: 14px; }
-.sidebar select { display: block; margin-top: 6px; color: var(--ink); }
-.stages { display: grid; gap: 12px; padding: 6px 0 6px 11px; }
-.stages li { display: flex; align-items: center; gap: 14px; overflow: hidden; }
-.stages li span { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border: 1.5px solid #77736a; border-radius: 50%; font-size: 14px; }
-.stages .done { color: #ffffff; }
-.stages .done span { border-color: transparent; background: var(--green); color: var(--ink); }
+/* The client's sidebar is a slim strip that never changes size, so nothing in it can jump. */
+.slim { align-items: center; }
+.slim nav { align-items: center; width: 100%; }
+.slim h2 { flex: none; padding: 6px 0; font-size: 12px; }
+.slim ul { flex: 0 1 auto; gap: 10px; padding: 5px 7px 9px; }
+.slim .avatar { position: relative; width: 40px; min-height: 40px; padding: 0; }
+.slim .avatar:hover:not(:disabled) { filter: brightness(1.08); }
+.slim .avatar[aria-current] { outline: 2.5px solid #ffffff; outline-offset: 2px; }
+.slim .avatar:focus-visible { outline: 3px solid var(--pink); }
+.slim .dot { position: absolute; top: -3px; right: -4px; min-width: 13px; height: 13px; padding: 0; }
+.slim .leave { justify-content: center; width: 46px; min-height: 46px; padding: 0; }
+.slim .brand { width: 56px; font-size: 0; }
+.slim .leave > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Each finished stage has a solid line to the next one. The others are dotted. */
+.stages { display: grid; flex: none; gap: 34px; padding: 4px 0; }
+.stages li { position: relative; }
+.stages li > span:first-child { display: grid; place-items: center; width: 38px; height: 38px; border: 2px dashed #77736a; border-radius: 50%; font-size: 15px; font-weight: 600; }
+.stages li:not(:last-child)::after { content: ""; position: absolute; top: 42px; left: 18px; height: 26px; border-left: 3px dotted #8b867b; }
+.stages .done > span:first-child { border: 0; background: var(--green); color: var(--ink); }
+.stages .done:not(:last-child)::after { top: 38px; height: 34px; border-left: 3px solid var(--green); }
+.stages [aria-current] > span:first-child { border: 0; background: var(--lavender); box-shadow: 0 0 0 4px rgb(185 167 248 / 0.3); color: var(--ink); }
 @media (min-width: 601px) {
   .sidebar { position: absolute; inset: 16px auto 16px 16px; z-index: 3; width: 248px; transition: width 0.2s ease; }
+  .sidebar.slim { width: 78px; transition: none; }
   .panel { height: 100%; margin-left: 110px; }
   /* A strip of icons that opens over the page on hover or keyboard focus. */
-  .sidebar:not(:hover, :has(:focus-visible), :has(select:focus-within)) { width: 78px; }
-  .sidebar:not(:hover, :has(:focus-visible), :has(select:focus-within)) :is(.leave, label) { display: none; }
-  .sidebar:not(:hover, :has(:focus-visible), :has(select:focus-within)) h2 { padding-inline: 0; overflow: hidden; font-size: 12px; text-align: center; }
-  .sidebar:not(:hover, :has(:focus-visible), :has(select:focus-within)) .item .dot { position: absolute; top: 6px; right: 6px; min-width: 11px; height: 11px; padding: 0; font-size: 0; }
+  .sidebar:not(.slim, :hover, :has(:focus-visible)) { width: 78px; }
+  .sidebar:not(.slim, :hover, :has(:focus-visible)) .leave { display: none; }
+  .sidebar:not(.slim, :hover, :has(:focus-visible)) .item .dot { position: absolute; top: 6px; right: 6px; min-width: 11px; height: 11px; padding: 0; font-size: 0; }
 }
 
 /* Main panel */
