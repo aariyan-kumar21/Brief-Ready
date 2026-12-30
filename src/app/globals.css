@@ -199,7 +199,7 @@ h1, .panel .name { font-size: 34px; font-weight: 600; letter-spacing: -0.03em; }
 .map :is(.done, .here):nth-child(4) .pin path { fill: var(--stage-brief); }
 /* Uneven on purpose: small and big, then big and small. */
 .stats { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; margin: 28px 4px 4px 0; }
-.stats .block { position: relative; display: flex; grid-column: span 7; flex-direction: column; justify-content: space-between; gap: 18px; min-height: 192px; padding: 21px 170px 21px 23px; box-shadow: var(--hard); }
+.stats .block { position: relative; display: flex; grid-column: span 7; flex-direction: column; justify-content: space-between; gap: 18px; min-height: 211px; padding: 21px 170px 21px 23px; box-shadow: var(--hard); }
 .stats .block:nth-child(3n + 1) { grid-column: span 5; }
 .stats dl { display: flex; flex-wrap: wrap; gap: 10px 20px; }
 .stats dl div { display: flex; flex-direction: column; }
@@ -211,7 +211,7 @@ h1, .panel .name { font-size: 34px; font-weight: 600; letter-spacing: -0.03em; }
 .understood-box { background: var(--stage-understanding); }
 .time-box { background: var(--stage-comparison); }
 .brief-box { background: var(--stage-brief); }
-.drawing { position: absolute; right: 16px; bottom: 0; width: 142px; height: 142px; }
+.drawing { position: absolute; right: 16px; bottom: 0; width: 150px; height: 150px; }
 @media (max-width: 1280px) {
   .stats .block { padding-right: 132px; }
   .stats .drawing { right: 10px; width: 118px; height: 118px; }
@@ -451,7 +451,7 @@ mark.unclear { background: var(--unclear); }
   .overview, .thread, .composer { padding-inline: 14px; }
   .clients { grid-template-columns: minmax(0, 1fr); }
   .stats .block:nth-child(n) { grid-column: 1 / -1; }
-  .stats .block { min-height: 170px; padding-right: 118px; }
+  .stats .block { min-height: 187px; padding-right: 118px; }
   .stats .drawing { width: 100px; height: 100px; }
   .bar { padding-inline: 14px 17px; }
   .tabs button { font-size: 14px; }
