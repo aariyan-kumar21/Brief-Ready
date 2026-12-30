@@ -40,7 +40,7 @@ Two automated tests now cover this.
 | Order | Model | Why |
 |---|---|---|
 | 1 | Google `gemini-3.5-flash-lite` | Free tier, and the fastest in our test |
-| 2 | Groq `openai/gpt-oss-120b` if a key is set, otherwise the first model again | A different company, so one outage does not stop the app. **Not yet tested with a real key.** |
+| 2 | Groq `openai/gpt-oss-120b` if a key is set, otherwise the first model again | A different company, so one outage does not stop the app. Tested on 30 December 2026: all four AI steps answered, in 1 to 2 seconds. One example each. |
 | 3 | Google `gemini-3.8-flash` | Free tier, second Google model |
 | 4 | **Basic check, without AI** | The whole workflow can still be finished |
 

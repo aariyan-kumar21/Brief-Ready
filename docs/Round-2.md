@@ -103,4 +103,4 @@ Details: [TRD](TRD.md).
 - Both sides share one browser until the private link is built.
 - Extra hours are the freelancer's own estimates.
 - We have not measured how much time BriefReady saves.
-- The Groq backup is covered by automated tests, but not yet tried with a real key.
+- The Groq backup worked in all four AI steps with a real key, but only one example of each was tried.
