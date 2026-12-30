@@ -22,17 +22,7 @@ const Figure = ({ value, name }: { value: string | number; name: string }) => (
 
 /** Freelancer: every client and the stage they are in, then the totals. */
 export function Dashboard({ projects, search, onOpen, onAdd }: Props) {
-  if (!projects.length)
-    return (
-      <div className="welcome">
-        <h1>Know what to build before you build it</h1>
-        <p>Add a client, read their request, and check what you understood before any work starts.</p>
-        <button type="button" className="main" onClick={onAdd}>
-          <Icon name="plus" /> Add your first client
-        </button>
-      </div>
-    );
-
+  const empty = !projects.length;
   const find = search.trim().toLowerCase();
   const found = projects.filter((p) => [p.name, ...p.messages, ...(p.items ?? []).map((i) => i.text)].some((text) => text.toLowerCase().includes(find)));
   const color = (p: Project) => `c${(projects.length - projects.indexOf(p)) % 4}`;
@@ -48,13 +38,15 @@ export function Dashboard({ projects, search, onOpen, onAdd }: Props) {
 
   return (
     <div className="overview">
-      <h1>Good {hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}, Freelancer</h1>
+      <h1>{empty ? "Know what to build before you build it" : `Good ${hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}, Freelancer`}</h1>
       <p className="muted">
-        You have {plural(projects.length, "client")}. {turns("freelancer") ? `${turns("freelancer")} ${turns("freelancer") === 1 ? "is" : "are"} waiting for you.` : "Nobody is waiting for you."}
+        {empty
+          ? "Add a client, read their request, and check what you understood before any work starts."
+          : `You have ${plural(projects.length, "client")}. ${turns("freelancer") ? `${turns("freelancer")} ${turns("freelancer") === 1 ? "is" : "are"} waiting for you.` : "Nobody is waiting for you."}`}
       </p>
 
       <h2>{find ? "Search results" : "Your clients"}</h2>
-      <ul className="clients">
+      <ul className={`clients ${empty ? "none" : ""}`}>
         {found.map((p) => {
           const { next, turn } = progress(p);
           const stage = stageOf(p);
@@ -85,12 +77,12 @@ export function Dashboard({ projects, search, onOpen, onAdd }: Props) {
           <li className="add-card">
             <button type="button" onClick={onAdd}>
               <Icon name="plus" />
-              Add client
+              {empty ? "Add your first client" : "Add client"}
             </button>
           </li>
         )}
       </ul>
-      {!found.length && (
+      {!found.length && find && (
         <p className="note" role="status">
           Nothing matches &quot;{search.trim()}&quot;.
         </p>
@@ -111,7 +103,7 @@ export function Dashboard({ projects, search, onOpen, onAdd }: Props) {
             <h2>What you understood</h2>
             <Curious />
             <dl>
-              <Figure value={`${totals.right} of ${totals.total}`} name="Right" />
+              <Figure value={totals.total ? `${totals.right} of ${totals.total}` : 0} name="Right" />
               <Figure value={totals.changed} name="Different" />
             </dl>
             <progress max={totals.total || 1} value={totals.right} aria-label="Points and questions you got right" />
