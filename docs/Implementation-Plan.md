@@ -75,7 +75,7 @@ Each phase ends with something that works. Later phases can be cut without break
 - [x] Test on desktop and phone widths
 - [ ] Full test by keyboard only
 - [x] Deploy to Vercel and check that all four AI steps answer there
-- [ ] Repeat the main example from start to finish on the live site
+- [x] Repeat the main example from start to finish on the live site
 
 **Done when:** the public link works in a private browser window.
 

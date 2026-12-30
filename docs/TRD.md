@@ -223,3 +223,28 @@ Errors return a short plain message and a suitable status: 400 for bad input, 42
 - An approval records the brief version, name and time. It is a record of agreement, not a legal signature.
 - **Change Check** compares a new message with the lines of the confirmed brief. The same quote checker applies, and a change counts only once both sides agree.
 - **Guessing habits** counts results by topic across the saved clients. This is plain code and needs no AI.
+
+## 13. Run it on your own computer
+
+You need [Node.js](https://nodejs.org) 20.9 or newer.
+
+```bash
+git clone https://github.com/aariyan-kumar21/Brief-Ready.git
+cd Brief-Ready
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. **It works without an API key**, using the basic check.
+
+<details>
+<summary><b>Turn on the AI (free)</b></summary>
+
+1. Create a key at [Google AI Studio](https://aistudio.google.com/apikey). Use a Google project with **no billing account**, so you can never be charged.
+2. Copy `.env.example` to a new file named `.env.local`
+3. Paste the key after `GEMINI_API_KEY=` and save
+4. Restart `npm run dev`
+
+`.env.local` is ignored by git, so the key is never uploaded.
+
+</details>

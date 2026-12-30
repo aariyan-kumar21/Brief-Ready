@@ -29,7 +29,7 @@ No login needed: briefready-blackorder.vercel.app
 <a href="#the-problem"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/nav/problem-dark.svg"><img src="docs/img/nav/problem.svg" alt="The problem" height="24" align="middle"></picture></a> ·
 <a href="#how-it-works"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/nav/how-dark.svg"><img src="docs/img/nav/how.svg" alt="How it works" height="24" align="middle"></picture></a> ·
 <a href="#how-it-is-different"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/nav/different-dark.svg"><img src="docs/img/nav/different.svg" alt="How it is different" height="24" align="middle"></picture></a> ·
-<a href="#run-it-in-2-minutes"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/nav/run-dark.svg"><img src="docs/img/nav/run.svg" alt="Run it" height="24" align="middle"></picture></a> ·
+<a href="#try-it-in-3-minutes"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/nav/try-dark.svg"><img src="docs/img/nav/try.svg" alt="Try it" height="24" align="middle"></picture></a> ·
 <a href="#honest-limits"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/nav/limits-dark.svg"><img src="docs/img/nav/limits.svg" alt="Limits" height="24" align="middle"></picture></a> ·
 <a href="docs/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/nav/docs-dark.svg"><img src="docs/img/nav/docs.svg" alt="Docs" height="24" align="middle"></picture></a>
 </p>
@@ -183,43 +183,23 @@ India alone had about **7.7 million** gig workers in 2020–21, expected to reac
 
 > We have not measured how many hours BriefReady saves. The numbers above show the size of the problem, not our results.
 
-## Run it in 2 minutes
+## Try it in 3 minutes
 
-The quickest way is the [live app](https://briefready-blackorder.vercel.app). To run it on your own computer:
+### [Open the live app](https://briefready-blackorder.vercel.app)
 
-You need [Node.js](https://nodejs.org) 20.9 or newer.
+Nothing to install and no login. You play both sides, using the **Client** and **Freelancer** buttons at the top right.
 
-```bash
-git clone https://github.com/aariyan-kumar21/Brief-Ready.git
-cd Brief-Ready
-npm install
-npm run dev
-```
-
-Open http://localhost:3000. **It works without an API key**, using the basic check.
-
-<details>
-<summary><b>Turn on the AI (free)</b></summary>
-
-1. Create a key at [Google AI Studio](https://aistudio.google.com/apikey). Use a Google project with **no billing account**, so you can never be charged.
-2. Copy `.env.example` to a new file named `.env.local`
-3. Paste the key after `GEMINI_API_KEY=` and save
-4. Restart `npm run dev`
-
-`.env.local` is ignored by git, so the key is never uploaded.
-
-</details>
-
-### Try this
-
-1. Add a client, switch to **Client** at the top right, and paste:
+1. **Add a client.** Press **Add your first client**. You can change the name at the top.
+2. **Send a request.** Switch to **Client**, paste this and press Enter:
    > Hi, I want a modern website for my restaurant in Bangalore. Customers should be able to order food and book a table. Need it before 20 February. My budget is around 25,000 rupees. We will send the photos.
-2. Switch to **Freelancer** and check the request.
-3. Write what you understood. Get one thing wrong on purpose, such as "Customers order food through WhatsApp".
-4. Switch to **Client** and correct it.
-5. Switch back to see your score, then create and send the brief.
+3. **Check the request.** Switch to **Freelancer** to see what is Confirmed, Unclear and Missing.
+4. **Write what you understood.** Paste this, which has one wrong guess on purpose, then press **Summarise and make questions**. Check the result and press **Send to client**:
+   > The website has 4 pages: Home, Menu, Gallery and Contact. Customers order food through WhatsApp. Customers book a table with a short form. There is no blog.
+5. **Correct the guess.** Switch to **Client**. On the WhatsApp point, choose **Not quite** and write "I want a cart and online payment". Answer the questions, or leave them open. Press **The rest is right**, then **Send review**.
+6. **See your Guess Check score.** Switch to **Freelancer** and add the extra hours for the wrong guess.
+7. **Finish the brief.** Press **Confirm the details**, **Create the final brief**, **Create brief** and **Confirm and send to client**. Then switch to **Client** and press **Confirm the brief**.
 
-**Client not in the app?** In stage 2, press **Copy the list**, send it on WhatsApp or email, and paste the reply back.
+**Client not in the app?** After step 4, press **Copy the list**, send it on WhatsApp or email, and paste their reply back.
 
 ## What has been tested
 
