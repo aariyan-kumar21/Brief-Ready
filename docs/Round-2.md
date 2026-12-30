@@ -10,10 +10,10 @@ Related: [Research](Research.md) | [AI use](AI-Use.md) | [PRD](PRD.md) | [TRD](T
 
 None of these is in the app today. Each one adds something new the product can do.
 
-### Improvement 1: Private client link
+### Improvement 1: Separate client and freelancer workspaces
 
 - **Problem today:** both sides use the same browser, or the client's reply is pasted in.
-- **What we will add:** the freelancer creates a private link (`/c/[token]`). The client opens it on their own phone, without a login, answers the Guess Check and confirms the brief. The freelancer's hours stay completely hidden.
+- **What we will add:** each side works on their own device, at their own time. The freelancer creates a private link (`/c/[token]`). The client opens it on their own phone, without a login, answers the Guess Check and confirms the brief. The freelancer's hours stay completely hidden.
 - **Share on WhatsApp:** one click opens WhatsApp with the link written in a message, and the freelancer picks the chat.
 - **Reference links and moodboard:** in stages 1 and 2, the client can attach two or three website links or screenshots, so a word like "modern" has a picture behind it.
 - **Voice notes:** in stage 1, the client can upload a WhatsApp voice note. It is turned into text with Groq's `whisper-large-v3-turbo`, then sorted into Confirmed, Unclear and Missing like any other message. The freelancer can also play it.
@@ -60,7 +60,7 @@ None of these is in the app today. Each one adds something new the product can d
 | "You will get / You won't get" | **Built early**, as "Deliverables checklist" and "Not included" in the brief |
 | Client approval | **Built early**. The client confirms the brief or asks for changes. |
 | Gap report | **Partly**. Stage 3 shows what was right, what was different and the extra hours. There is no separate report yet. The scope report is Round 3, improvement 3. |
-| Private client link | Round 3, improvement 1 |
+| Private client link | Round 3, improvement 1, now called "Separate client and freelancer workspaces" |
 | Guided chat | Replaced by the private link, where the client answers the Guess Check step by step |
 
 ## 3. Completed features
@@ -93,7 +93,7 @@ None of these is in the app today. Each one adds something new the product can d
 | Nothing planned for who does what | A check that the AI never **swaps the client and the freelancer** | We found this mistake while testing |
 | Simple design | Redesigned several times | Earlier versions were hard to read |
 
-**Moved to Round 3:** the private client link stays as planned. The other two improvements replace features that were finished early.
+**Moved to Round 3:** the private client link stays as planned, as part of "Separate client and freelancer workspaces". The other two improvements replace features that were finished early.
 
 ## 5. Technology
 

@@ -169,7 +169,7 @@ These are planned and not in the app yet.
 
 | | What it adds | Why it matters |
 |---|---|---|
-| **1. Private client link** | The client opens a private link on their own phone, without a login, answers the Guess Check and confirms the brief. The freelancer's hours stay hidden.<br>**Also:** send the link on WhatsApp in one click, reference links and images, and voice notes the freelancer can play or read. | Today both sides share one browser |
+| **1. Separate client and freelancer workspaces** | Each side works on their own device, at their own time. The client opens a private link on their own phone, without a login, answers the Guess Check and confirms the brief. The freelancer's hours stay hidden.<br>**Also:** send the link on WhatsApp in one click, reference links and images, and voice notes the freelancer can play or read. | Today both sides share one browser |
 | **2. Change Check** | Paste a message that arrives after the brief is agreed. See what is already included, what is new and what conflicts with something agreed. The client signs off brief v1.1.<br>**Also:** every version kept as its own PDF, stamped with the date and time the client confirmed it. | "Can you also add..." is where extra unpaid work begins |
 | **3. Guessing habits and scope report** | Across all projects: how often the first guess was right, what is often guessed wrong, and the rework hours avoided.<br>**Also:** a clearly labelled Sample History, so a new visitor can see it working. | Today each score belongs to one project, so mistakes repeat |
 

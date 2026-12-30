@@ -113,7 +113,7 @@ Each phase ends with something that works. Later phases can be cut without break
 
 The main part of each improvement comes first, and the extras follow.
 
-1. **Private client link:** Supabase, `/c/[token]` and the client's view without the freelancer's hours
+1. **Separate client and freelancer workspaces:** Supabase, `/c/[token]` and the client's view without the freelancer's hours
 2. **Change Check:** compare a new message with the agreed brief, then sign off v1.1
 3. **Guessing habits and scope report**, with the Sample History switch
 4. **PDF of each version** with the time the client confirmed it

@@ -135,7 +135,7 @@ None of these is built yet.
 
 | ID | Requirement |
 |---|---|
-| | **1. Private client link** |
+| | **1. Separate client and freelancer workspaces** |
 | N1 | Create a private link (`/c/[token]`). The client answers the Guess Check and confirms the brief on their own device, without a login |
 | N2 | Never send the freelancer's hours to the client's device |
 | N3 | Let the client attach two or three website links or screenshots in stages 1 and 2 (reference links and moodboard) |
